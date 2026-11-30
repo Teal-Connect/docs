@@ -130,6 +130,8 @@ curl --request PUT \
   "recurring_check_frequency": "HOURLY",
   "recurring_check_end_date": "2027-01-10T00:00:00.000Z",
   "hmrc_enabled": true,
+  "hmrc_paye_enabled": true,
+  "hmrc_self_employed_enabled": true,
   "payroll_connections_enabled": true
 }
 ```
@@ -535,7 +537,8 @@ webhook event to be notified when new HMRC income data is available.
 </Note>
 
 **Prerequisites:** Complete User Setup above. HMRC must be enabled for the client/user
-(`hmrc_enabled: true`) and the user must have an active authorisation.
+(`hmrc_paye_enabled: true` for employed applicants, `hmrc_self_employed_enabled: true` for
+self-employed applicants) and the user must have an active authorisation.
 
 #### Connect an HMRC Account `/accounts`
 

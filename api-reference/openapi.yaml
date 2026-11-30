@@ -2642,7 +2642,16 @@ components:
           format: int32
           example: 36
         hmrc_enabled:
-          description: Determines if HMRC (Gov Connect) is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets both, unless the request also sets one of them. In a response it is true when either is on.
+          type: boolean
+          deprecated: true
+          example: false
+        hmrc_paye_enabled:
+          description: Determines if HMRC PAYE, for employed applicants, is enabled for this user. Overrides the same setting if present in client level configuration.
+          type: boolean
+          example: false
+        hmrc_self_employed_enabled:
+          description: Determines if HMRC self-employed (Making Tax Digital), for self-employed applicants, is enabled for this user. Overrides the same setting if present in client level configuration.
           type: boolean
           example: false
         payslip_upload_enabled:
