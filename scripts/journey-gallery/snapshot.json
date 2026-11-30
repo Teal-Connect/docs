@@ -1,0 +1,179 @@
+{
+ "stamp": {
+  "product_commit": "9da0ccfaae534a871b0577ff19a3d434c33223a4",
+  "persona_env": "staging-lucho",
+  "persona_resolved_at": null,
+  "screenshot_run": "20261118T075500Z-full-staging-lucho",
+  "screenshot_date": "2026-11-18",
+  "step_text": "draft"
+ },
+ "gaps": {
+  "missing_screenshots": [
+   "direct-match/v1:ninCapture",
+   "direct-match/v2:ninCapture",
+   "direct-match-nin/v1:ninCapture",
+   "direct-match-nin/v1:result",
+   "employed-hmrc-only/v1:hmrcNonMtd",
+   "employed-hmrc-only/v1:result",
+   "hmrc-failure/v1:result",
+   "hmrc-window-blocked/v1:result",
+   "hmrc-window-blocked/v2:result",
+   "not-listed-payslips/v1:result",
+   "password-reset/v1:result",
+   "payroll-signin-unavailable/v1:result",
+   "payroll-signin-unavailable/v3:hmrcNonMtd",
+   "payroll-signin-unavailable/v3:result",
+   "payroll-signin-unavailable/v4:result",
+   "payroll-signin-unavailable/v6:hmrcNonMtd",
+   "payroll-signin-unavailable/v6:result",
+   "payslips-only/v1:result",
+   "payslips-only/v3:result",
+   "rejected-signin-retry/v1:result",
+   "self-employed-hmrc/v1:hmrcDetails",
+   "self-employed-hmrc/v1:result",
+   "self-employed-hmrc/v2:hmrcDetails",
+   "self-employed-hmrc/v2:result",
+   "summary-add-source/v1:result",
+   "uc-connect/v1:result",
+   "uc-connect/v2:result",
+   "uc-connect/v3:result",
+   "uc-connect/v4:result",
+   "uc-connect/v5:result",
+   "uc-connect/v6:result",
+   "uc-connect/v7:result",
+   "uc-connect/v8:result",
+   "uc-fail-hmrc/v1:hmrcNonMtd",
+   "uc-fail-hmrc/v1:result",
+   "uc-fail-payslips/v1:result",
+   "unlisted-employer-payroll/v1:result"
+  ],
+  "no_persona": [],
+  "abandoned_excluded": [
+   "abandons",
+   "cancel-or-failure-reported"
+  ]
+ },
+ "images": {
+  "bytes_in": 10057775,
+  "bytes_out": 3940216,
+  "images": 288
+ },
+ "bundles": {
+  "direct-match": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-fail-payslips": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "direct-match-nin": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "self-employed-hmrc": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "invalid-link": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "employed-hmrc-only": [
+   "Essentials"
+  ],
+  "direct-identity-mismatch": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "direct-identity-no-income": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "hmrc-window-blocked": [
+   "Essentials"
+  ],
+  "journey-error-retry": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-connect": [
+   "Standard",
+   "Full evidence"
+  ],
+  "payslips-only": [
+   "Standard",
+   "Full evidence"
+  ],
+  "not-listed-payslips": [
+   "Standard",
+   "Full evidence"
+  ],
+  "rejected-signin-retry": [
+   "Standard",
+   "Full evidence"
+  ],
+  "summary-add-source": [
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-gaps": [
+   "Standard",
+   "Full evidence"
+  ],
+  "password-reset": [
+   "Standard",
+   "Full evidence"
+  ],
+  "payroll-signin-unavailable": [
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-fail-hmrc": [
+   "Standard",
+   "Full evidence"
+  ],
+  "unlisted-employer-payroll": [
+   "Standard",
+   "Full evidence"
+  ],
+  "not-working-universal-credit": [
+   "Full evidence"
+  ]
+ },
+ "guides": [
+  "direct-match",
+  "bank-statements-only",
+  "uc-connect",
+  "payslips-only",
+  "not-listed-payslips",
+  "uc-fail-payslips",
+  "direct-match-nin",
+  "no-income-found",
+  "self-employed-hmrc",
+  "rejected-signin-retry",
+  "summary-add-source",
+  "uc-gaps",
+  "invalid-link",
+  "no-match-no-method",
+  "not-working-universal-credit",
+  "password-reset",
+  "payroll-signin-unavailable",
+  "uc-fail-hmrc",
+  "unlisted-employer-payroll",
+  "employed-hmrc-only",
+  "direct-identity-mismatch",
+  "direct-identity-no-income",
+  "hmrc-failure",
+  "hmrc-window-blocked",
+  "journey-error-retry"
+ ]
+}
