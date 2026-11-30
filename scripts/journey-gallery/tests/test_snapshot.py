@@ -37,6 +37,32 @@ class Snapshot(unittest.TestCase):
             for img in shots:
                 self.assertTrue((ROOT / img.lstrip("/")).exists(), img)
 
+    def test_every_screen_has_a_picture(self):
+        # Every built screen inside Teal's app has a screenshot: no "Screenshot missing" placeholder ships.
+        self.assertEqual(SNAP["gaps"]["missing_screenshots"], [])
+        for j in DATA["journeys"]:
+            for v in j["variations"]:
+                if not v["built"]:
+                    continue
+                for s in v["screens"]:
+                    if not s["external"]:
+                        self.assertTrue(s["image"], f"{v['id']}:{s['node']}")
+        for jid in SNAP["guides"]:
+            self.assertNotIn("Screenshot missing", (ROOT / f"journeys/guides/{jid}.mdx").read_text(), jid)
+
+    def test_console_screens_in_every_journey(self):
+        self.assertTrue(DATA["stamp"].get("console_run"))
+        for j in DATA["journeys"]:
+            before = [c["node"] for c in j["console_before"]]
+            self.assertEqual(before[0], "console:setup", j["id"])
+            self.assertEqual(before[-2:], ["console:create", "console:link"], j["id"])
+            self.assertEqual([c["node"] for c in j["console_after"]], ["console:result"], j["id"])
+            for c in j["console_before"] + j["console_after"]:
+                self.assertTrue(c["image"].startswith("/images/journeys/_console/"), c["image"])
+                self.assertTrue((ROOT / c["image"].lstrip("/")).exists(), c["image"])
+            guide = (ROOT / f"journeys/guides/{j['id']}.mdx").read_text()
+            self.assertIn("/images/journeys/_console/", guide, j["id"])
+
     def test_hmrc_and_mtd_journeys_have_guides(self):
         for jid in ["employed-hmrc-only", "hmrc-failure", "hmrc-window-blocked", "self-employed-hmrc",
                     "uc-fail-hmrc", "payroll-signin-unavailable"]:

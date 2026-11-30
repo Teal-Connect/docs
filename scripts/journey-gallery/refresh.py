@@ -9,13 +9,20 @@ environment and the persona catalogue entries, plus compressed screenshots of on
   snippets/journey-gallery/filter.jsx        copy of scripts/journey-gallery/filter.cjs (the filter)
   journeys/guides/<journey>.mdx               one generated guide per journey
   images/journeys/<journey>/*.webp            compressed screenshots
+  images/journeys/_console/*.webp             the lender's Console screens (one console walk run), shared by all journeys
   scripts/journey-gallery/snapshot.json      provenance and gaps (missing screenshots, journeys with no persona)
 
 Abandoned journeys (outcome: abandoned) are never copied.
 
 Usage:
   python3 scripts/journey-gallery/refresh.py --product ~/teal/ws1/product-38 \
-      --screenshots ~/Downloads/webapp-gallery/gallery/img/run/walks [--ref origin/main] [--env staging-lucho]
+      --screenshots <webapp run>/walks [--screenshots <later run>/walks ...] \
+      --console-screenshots <console run>/walks [--ref origin/main] [--env staging-lucho]
+
+Screenshots: a later --screenshots folder wins over an earlier one for the same walk. Take webapp runs with
+`node walk.js --capture-transient` (product qa/walks) so the screens the app leaves by itself (the upload result, the
+HMRC hand-over) have a picture. A screen with no picture in its own walks takes the same screen from another walk of
+the run (marked `fallback`). The refresh fails if any built, non-external screen still has none (--allow-missing).
 
 Needs Python 3.10+, PyYAML, Pillow (WebP) and node (to evaluate filter.cjs).
 """
@@ -139,25 +146,107 @@ def run_id_for(shots: Path, given: str | None) -> str:
                 re.search(r"Run (\d{8}T\d{6}Z[\w-]*)", index.read_text(errors="ignore"))
             if m:
                 return m.group(1)
+    # A product qa/walks run folder (<run id>/walks) names the run itself.
+    if shots.name == "walks" and re.match(r"\d{4}-?\d{2}-?\d{2}T\d{4,6}Z", shots.parent.name):
+        return shots.parent.name
     raise SystemExit("could not find the screenshot run id: pass --run-id")
 
 
 def run_date(run_id: str) -> str:
-    m = re.match(r"(\d{4})(\d{2})(\d{2})T", run_id)
-    return f"{m.group(1)}-{m.group(2)}-{m.group(3)}" if m else run_id
+    # The newest run's date (a refresh may merge runs: "<older> + <newer>").
+    dates = [f"{m.group(1)}-{m.group(2)}-{m.group(3)}" for m in re.finditer(r"(\d{4})-?(\d{2})-?(\d{2})T", run_id)]
+    return max(dates) if dates else run_id
 
 
-def walk_shots(shots: Path, jid: str, walk: str) -> dict[str, Path]:
-    """{node: screenshot} for one walk; the last capture of a node wins (filled over empty)."""
-    d = shots / f"{jid}--{walk}--375"
+SHOT = re.compile(r"(\d+)-([A-Za-z]+)-(\w+)\.png$")
+
+
+def walk_dir(shots: list[Path], name: str) -> Path | None:
+    """The walk folder from the last run that has screenshots of it (a later --screenshots run wins; a walk that was
+    blocked or not run in the later run leaves an empty folder, which does not)."""
+    for root in reversed(shots):
+        d = root / name
+        if d.is_dir() and any(SHOT.match(f.name) for f in d.iterdir()):
+            return d
+    return None
+
+
+def walk_shots(shots: list[Path], jid: str, walk: str) -> dict[str, Path]:
+    """{node: screenshot} for one walk; the last capture of a node wins (filled over empty).
+    A transient capture (--capture-transient) counts only where the walk has no other picture of that node."""
+    d = walk_dir(shots, f"{jid}--{walk}--375")
     out: dict[str, Path] = {}
-    if not d.is_dir():
+    if not d:
         return out
-    for f in sorted(d.iterdir()):
-        m = re.match(r"(\d+)-([A-Za-z]+)-(\w+)\.png$", f.name)
+    files = sorted(d.iterdir())
+    for f in sorted(files, key=lambda f: (bool((m := SHOT.match(f.name)) and m.group(3) != "transient"), f.name)):
+        m = SHOT.match(f.name)
         if m:
             out[m.group(2)] = f
     return out
+
+
+def any_shot(shots: list[Path], node: str, prefer: str, avoid: set[str] = frozenset()) -> Path | None:
+    """The same screen from another walk of the runs, for a fallback picture: journey `prefer` first, journeys in
+    `avoid` (abandoned ones, whose screens show a cancel or failure) last."""
+    names = {}
+    for root in shots:
+        for d in root.iterdir():
+            if d.is_dir() and d.name.endswith("--375"):
+                names[d.name] = d
+    for name in sorted(names, key=lambda n: (not n.startswith(prefer + "--"), n.split("--")[0] in avoid, n)):
+        hits = [f for f in sorted(names[name].iterdir()) if (m := SHOT.match(f.name)) and m.group(2) == node]
+        settled = [f for f in hits if not f.name.endswith("-transient.png")]
+        if settled or hits:
+            return (settled or hits)[-1]
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Console (the lender's side): screens from one console walk run (product qa/walks `--surface console`, 1280 px)
+# ---------------------------------------------------------------------------
+# step -> (title, what the lender does, [(console walk, screenshot file, condition)]). The first entry whose condition
+# holds for the journey's main variation is used. Conditions: None (always) or a requirement key that must be true.
+CREATE_BY_SOURCE = [
+    ("fact.sourcesEnabled.userConnection", "applicant-create--user-connection-only"),
+    ("fact.sourcesEnabled.docScan", "applicant-create--doc-scan-only"),
+    ("fact.sourcesEnabled.hmrc", "applicant-create--gov-connect-only"),
+    ("fact.sourcesEnabled.bankStatement", "applicant-create--bank-statements-only"),
+]
+CONSOLE_STEPS = {
+    "setup": ("Console: choose the sources", "Settings, then Configuration: the income sources the applicant is offered.",
+              [("configuration--products-with-refusal", "06-settingsConfig-empty.png", None)]),
+    "documents": ("Console: supporting documents", "Configuration: the P45, P60 and Universal Credit statement switches.",
+                  [("configuration--products-with-refusal", "07-settingsConfig-filled.png", None)]),
+    "create": ("Console: create the user", "Users, then Create new user: the applicant's details and their sources.",
+               [(walk, "08-userCreate-filled.png", key) for key, walk in CREATE_BY_SOURCE]
+               + [("applicant-create--user-connection-only", "08-userCreate-filled.png", None)]),
+    "link": ("Console: copy the link", "The link for the new user. Send it to the applicant.",
+             [("applicant-create--user-connection-only", "09-shareLink-empty.png", None)]),
+    "result": ("Console: see the result", "The user's page: who they are, their employer and the income they shared.",
+               [("applicant-review--download-payslip-report", "08-userDetail-empty.png", None)]),
+}
+DOC_KEYS = ("trait.config.p45Scan", "trait.config.p60Scan", "trait.config.universalCreditScan")
+
+
+def console_screens(console: Path | None, req: dict, image) -> tuple[list[dict], list[dict]]:
+    """([setup..., create, link], [result]) Console tiles for one journey, from its main variation's requires."""
+    if not console:
+        return [], []
+
+    def tile(step: str) -> dict | None:
+        title, what, options = CONSOLE_STEPS[step]
+        for walk, fname, cond in options:
+            if cond is not None and not req.get(cond):
+                continue
+            src = console / f"{walk}--1280" / fname
+            if src.is_file():
+                return {"node": f"console:{step}", "console": True, "title": title, "what": what,
+                        "image": image("_console", walk, src)}
+        raise SystemExit(f"console run has no screenshot for step {step} ({options[0][0]}): pass another --console-screenshots")
+
+    before = [tile("setup")] + ([tile("documents")] if any(req.get(k) for k in DOC_KEYS) else []) + [tile("create"), tile("link")]
+    return before, [tile("result")]
 
 
 # ---------------------------------------------------------------------------
@@ -205,7 +294,8 @@ def persona_for(pmap_variation: dict | None) -> dict:
     return {"status": "resolved" if (identity or others) else "none_needed", "identity": identity, "others": others}
 
 
-def build(root: Path, commit: str, env: str, shots: Path, run_id: str) -> dict:
+def build(root: Path, commit: str, env: str, shots: list[Path], run_id: str, console: Path | None = None,
+          console_run: str | None = None) -> dict:
     jroot = root / "ui" / "journeys"
     variations = json.loads((jroot / "generated" / "variations.json").read_text())["journeys"]
     nodes = {n["id"]: n for n in yaml.safe_load((jroot / "nodes.yaml").read_text())["nodes"]}
@@ -224,14 +314,19 @@ def build(root: Path, commit: str, env: str, shots: Path, run_id: str) -> dict:
             out = IMAGES / jid / f"{walk}--{src.stem}.webp"
             out.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(src) as im:
-                im.convert("RGB").save(out, "WEBP", quality=70, method=6)
+                im = im.convert("RGB")
+                if im.width > 1000:  # Console captures (1280 px): the docs show them at most ~900 px wide
+                    im = im.resize((1000, round(im.height * 1000 / im.width)), Image.LANCZOS)
+                im.save(out, "WEBP", quality=70 if im.width < 1000 else 78, method=6)
             total["bytes_in"] += src.stat().st_size
             total["bytes_out"] += out.stat().st_size
             total["images"] += 1
             copied[src] = "/" + str(out.relative_to(DOCS))
         return copied[src]
 
-    journeys, missing, no_persona, excluded = [], [], [], []
+    journeys, missing, no_persona, excluded, fallbacks = [], [], [], [], []
+    abandoned = {j["id"] for j in variations
+                 if yaml.safe_load((jroot / "journeys" / f"{j['id']}.yaml").read_text()).get("outcome") == "abandoned"}
     for j in variations:
         meta = yaml.safe_load((jroot / "journeys" / f"{j['id']}.yaml").read_text())
         if meta.get("outcome") == "abandoned":
@@ -247,25 +342,37 @@ def build(root: Path, commit: str, env: str, shots: Path, run_id: str) -> dict:
                 kind = nodes.get(node, {}).get("kind")
                 src_walk = next((w for w in order if node in by_walk[w]), None)
                 shot = image(j["id"], src_walk, by_walk[src_walk][node]) if src_walk else None
+                fallback = False
+                if not shot and kind != "external":
+                    other = any_shot(shots, node, j["id"], abandoned)
+                    if other:
+                        shot = image(j["id"], other.parent.name.rsplit("--", 1)[0], other)
+                        fallback = True
+                        fallbacks.append(f"{v['id']}:{node} <- {other.parent.name}")
                 if not shot and kind != "external" and v["built"]:
                     missing.append(f"{v['id']}:{node}")
-                screens.append({"node": node, "external": kind == "external", "image": shot})
+                screens.append({"node": node, "external": kind == "external", "image": shot,
+                                **({"fallback": True} if fallback else {})})
             persona = persona_for(pvars.get(v["id"]))
             vs.append({"id": v["id"], "n": n, "weight": v["journey_weight"], "built": v["built"],
                        "blocked_by": v["blocked_by"], "requires": config_requires(v["requires"]),
                        "screens": screens, "persona": persona})
         built = [v for v in vs if v["built"]]
+        main_v = max(built or vs, key=lambda v: v["weight"])
+        c_before, c_after = console_screens(console, main_v["requires"], image)
         if built and all(v["persona"]["status"] not in ("resolved", "none_needed") for v in built):
             no_persona.append(j["id"])
         journeys.append({"id": j["id"], "title": meta["title"], "description": " ".join(meta["description"].split()),
-                         "outcome": meta["outcome"], "share": j["entry_share"], "variations": vs})
+                         "outcome": meta["outcome"], "share": j["entry_share"], "variations": vs,
+                         "console_before": c_before, "console_after": c_after})
     journeys.sort(key=lambda x: -x["share"])
     titles = {k: n.get("title", k) for k, n in nodes.items()}
     return {
         "stamp": {"product_commit": commit, "persona_env": env, "persona_resolved_at": pmap.get("resolved_at"),
-                  "screenshot_run": run_id, "screenshot_date": run_date(run_id)},
+                  "screenshot_run": run_id, "screenshot_date": run_date(run_id), "console_run": console_run},
         "journeys": journeys, "node_titles": titles, "outcomes": OUTCOMES, "labels": LABELS,
-        "gaps": {"missing_screenshots": missing, "no_persona": no_persona, "abandoned_excluded": excluded},
+        "gaps": {"missing_screenshots": missing, "fallback_screenshots": fallbacks, "no_persona": no_persona,
+                 "abandoned_excluded": excluded},
         "images": total,
     }
 
@@ -345,7 +452,8 @@ def render_steps(v: dict, text: dict, titles: dict) -> list[str]:
         t = text["screens"].get(node, {"title": titles.get(node, node), "what": "", "do": ""})
         lines.append(f'  <Step title={{{json.dumps(t["title"])}}}>')
         if s["image"]:
-            lines.append(f'    <Frame><img src="{s["image"]}" alt={{{json.dumps(t["title"] + ": " + " ".join(t["what"].split()))}}} '
+            caption = ' caption="The same screen from another walk of this snapshot"' if s.get("fallback") else ""
+            lines.append(f'    <Frame{caption}><img src="{s["image"]}" alt={{{json.dumps(t["title"] + ": " + " ".join(t["what"].split()))}}} '
                          f'loading="lazy" style={{{{ maxHeight: "560px", width: "auto" }}}} /></Frame>')
         elif s["external"]:
             lines.append("    <Info>This happens outside Teal's screens, so there's no screenshot.</Info>")
@@ -389,6 +497,13 @@ def api_body(identity: dict | None, req: dict) -> str:
     return json.dumps(body, indent=2)
 
 
+def console_frame(tile: dict | None, indent: str = "   ") -> list[str]:
+    if not tile:
+        return []
+    return [f'{indent}<Frame caption={{{json.dumps(tile["title"].split(": ", 1)[-1] + " (Console)")}}}><img src="{tile["image"]}" '
+            f'alt={{{json.dumps(tile["title"] + ": " + tile["what"])}}} loading="lazy" /></Frame>', ""]
+
+
 def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: dict) -> str:
     built = [v for v in j["variations"] if v["built"]]
     main = max(built, key=lambda v: v["weight"])
@@ -408,12 +523,18 @@ def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: d
     L += [f"- {x}" for x in lines] if lines else ["- Any setup: this journey doesn't depend on a switch."]
     L += ["", "Set these in the Console under **Settings**, then **Configuration**. Direct Connections is always on.", "",
           "## Test persona", ""] + persona_card(main) + [""]
-    L += ["## Start the journey", "", "<Tabs>", '  <Tab title="Console">', "",
-          "1. In the Console, open **Users** and click **Create new user**.",
+    tiles = {t["node"].split(":", 1)[1]: t for t in j.get("console_before", []) + j.get("console_after", [])}
+    L += ["## Start the journey", "", "<Tabs>", '  <Tab title="Console">', ""]
+    if "setup" in tiles:
+        L += ["0. In the Console, open **Settings**, then **Configuration**, and turn on the sources above. "
+              "Click **Publish changes**.", ""] + console_frame(tiles["setup"]) + console_frame(tiles.get("documents"))
+    L += ["1. In the Console, open **Users** and click **Create new user**.",
           "2. Enter the persona's **Forename**, **Surname**, **Date of birth**, **Postcodes** and, if it has one, "
-          "**NI number**. Leave the user's source switches matching the setup above. Click **Create user**.",
-          "3. On the user, click **Create new link for user**, then **Copy link**.",
-          "4. Open the link in a private browser window. You're now the applicant.", "", "  </Tab>",
+          "**NI number**. Leave the user's source switches matching the setup above. Click **Create user**.", ""]
+    L += console_frame(tiles.get("create"))
+    L += ["3. The Console shows the link for the new user. Click **Copy link** (later, open the user and click "
+          "**Share links**).", ""] + console_frame(tiles.get("link"))
+    L += ["4. Open the link in a private browser window. You're now the applicant.", "", "  </Tab>",
           '  <Tab title="API">', "",
           "Create the user with the persona's details, then create a link for it. Replace `<your-sandbox-api-key>` "
           "with your own sandbox key.", "",
@@ -441,8 +562,12 @@ def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: d
         L += ["</Tabs>"]
     L += ["", "## Check the result", "",
           f"Expected outcome: **{esc(OUTCOMES.get(j['outcome'], j['outcome']))}**.", "",
-          "- **Console:** open **Users**, find the persona and open the user to see what was shared.",
-          "- **API:**", "", "```bash", "curl --request GET \\",
+          "- **Console:** open **Users**, find the persona and open the user to see what was shared.", ""]
+    if "result" in tiles:
+        L += ["  <Frame caption=\"An example user page (Console). Yours shows this persona and this journey's outcome.\">"
+              f'<img src="{tiles["result"]["image"]}" alt={{{json.dumps(tiles["result"]["title"] + ": " + tiles["result"]["what"])}}} '
+              'loading="lazy" /></Frame>', ""]
+    L += ["- **API:**", "", "```bash", "curl --request GET \\",
           "  --url https://api.sandbox.goteal.co/payroll/<user_id> \\",
           "  --header 'X-API-KEY: <your-sandbox-api-key>'", "```", ""]
     return "\n".join(L)
@@ -494,20 +619,28 @@ def main(argv=None) -> int:
     ap.add_argument("--product", required=True, type=Path)
     ap.add_argument("--ref", default="origin/main")
     ap.add_argument("--env", default="staging-lucho", help="persona map environment (observations/personas/<env>.json)")
-    ap.add_argument("--screenshots", required=True, type=Path, help="the run's img/run/walks folder")
-    ap.add_argument("--run-id")
+    ap.add_argument("--screenshots", required=True, type=Path, action="append",
+                    help="a webapp run's walks folder; repeat it, a later run wins for the same walk")
+    ap.add_argument("--console-screenshots", type=Path, help="a console run's walks folder (--surface console)")
+    ap.add_argument("--run-id", help="the screenshot run id(s) to stamp (default: from the run folders)")
+    ap.add_argument("--allow-missing", action="store_true", help="write the snapshot even with screens that have no picture")
     args = ap.parse_args(argv)
-    shots = args.screenshots.expanduser()
-    run_id = run_id_for(shots, args.run_id)
+    shots = [p.expanduser() for p in args.screenshots]
+    run_id = args.run_id or " + ".join(run_id_for(p, None) for p in shots)
+    console = args.console_screenshots.expanduser() if args.console_screenshots else None
+    console_run = run_id_for(console, None) if console else None
     text = yaml.safe_load((HERE / "step-text.yaml").read_text())
     product = args.product.expanduser()
     with tempfile.TemporaryDirectory() as tmp:
         root, commit = product_checkout(product, args.ref, Path(tmp))
         try:
-            data = build(root, commit, args.env, shots, run_id)
+            data = build(root, commit, args.env, shots, run_id, console, console_run)
             raw = persona_entries(root)
         finally:
             remove_checkout(product, root)
+    if data["gaps"]["missing_screenshots"] and not args.allow_missing:
+        raise SystemExit("screens with no picture (re-walk with --capture-transient, or --allow-missing):\n  "
+                         + "\n  ".join(data["gaps"]["missing_screenshots"]))
     bundles = bundles_per_journey(data)
     data["stamp"]["step_text"] = text.get("status", "draft")
     SNIPPETS.mkdir(parents=True, exist_ok=True)
@@ -528,7 +661,8 @@ def main(argv=None) -> int:
     img = data["images"]
     print(f"product {commit[:7]}, personas {args.env}, run {run_id}: {len(data['journeys'])} journeys, "
           f"{img['images']} images {img['bytes_in'] / 1e6:.1f} MB -> {img['bytes_out'] / 1e6:.1f} MB; "
-          f"{len(data['gaps']['missing_screenshots'])} screens without a screenshot; "
+          f"{len(data['gaps']['missing_screenshots'])} screens without a screenshot, "
+          f"{len(data['gaps']['fallback_screenshots'])} from another walk; "
           f"abandoned excluded: {data['gaps']['abandoned_excluded']}")
     return 0
 

@@ -4,8 +4,9 @@ export const GALLERY_DATA = {
   "product_commit": "9da0ccfaae534a871b0577ff19a3d434c33223a4",
   "persona_env": "staging-lucho",
   "persona_resolved_at": null,
-  "screenshot_run": "20261118T075500Z-full-staging-lucho",
-  "screenshot_date": "2026-11-18",
+  "screenshot_run": "20261118T075500Z-full-staging-lucho + 20261130T1910Z-gallery-transient-staging-lucho",
+  "screenshot_date": "2026-11-30",
+  "console_run": "20261118T075535Z-full-staging-lucho-console",
   "step_text": "draft"
  },
  "journeys": [
@@ -32,12 +33,12 @@ export const GALLERY_DATA = {
       {
        "node": "ninCapture",
        "external": false,
-       "image": null
+       "image": "/images/journeys/direct-match/most-common--02-ninCapture-transient.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp"
+       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp"
       },
       {
        "node": "summary",
@@ -79,12 +80,12 @@ export const GALLERY_DATA = {
       {
        "node": "ninCapture",
        "external": false,
-       "image": null
+       "image": "/images/journeys/direct-match/matched-with-gaps--02-ninCapture-transient.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp"
+       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp"
       },
       {
        "node": "payrollGapsOptions",
@@ -114,6 +115,38 @@ export const GALLERY_DATA = {
       },
       "others": []
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -274,6 +307,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--bank-statements-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -321,7 +386,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -413,7 +478,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/employer-then-code--10-result-transient.webp"
       },
       {
        "node": "summary",
@@ -499,7 +564,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/connect-pick-provider--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -586,7 +651,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/connect-pick-provider-then-signin-mfa--09-result-transient.webp"
       },
       {
        "node": "summary",
@@ -677,7 +742,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -739,7 +804,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -791,7 +856,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -848,7 +913,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -866,6 +931,38 @@ export const GALLERY_DATA = {
       "reason": "in-app persona removed by user decision 2026-11-19: the gaps-check failure persona (payroll-api#1909) is deleted from payroll-api and mock-provider, and no mock fakes this failure, so the check cannot fail on a mock environment. The behaviour is unchanged on staging-2, sandbox and production (not walk targets).",
       "unmet": []
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -906,7 +1003,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payslips-only/most-common--04-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1049,7 +1146,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payslips-only/upload-link--03-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1148,6 +1245,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -1190,7 +1319,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/not-listed-payslips/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1313,6 +1442,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -1348,7 +1509,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-fail-payslips/rejected-upload-full-history--11-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1486,6 +1647,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -1513,12 +1706,13 @@ export const GALLERY_DATA = {
       {
        "node": "ninCapture",
        "external": false,
-       "image": null
+       "image": "/images/journeys/direct-match-nin/most-common--02-ninCapture-transient.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp",
+       "fallback": true
       },
       {
        "node": "summary",
@@ -1543,6 +1737,38 @@ export const GALLERY_DATA = {
       },
       "others": []
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -1736,12 +1962,45 @@ export const GALLERY_DATA = {
       {
        "node": "finished",
        "external": false,
-       "image": null
+       "image": "/images/journeys/no-income-found/not-working-universal-credit--most-common--07-finished-empty.webp",
+       "fallback": true
       }
      ],
      "persona": {
       "status": "missing"
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--bank-statements-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -1781,7 +2040,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcDetails",
        "external": false,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/most-common--04-hmrcDetails-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -1791,7 +2050,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/most-common--06-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1866,7 +2125,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcDetails",
        "external": false,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--05-hmrcDetails-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -1876,7 +2135,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1916,6 +2175,38 @@ export const GALLERY_DATA = {
        }
       ]
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -1964,7 +2255,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/rejected-signin-retry/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2013,6 +2304,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -2055,7 +2378,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/summary-add-source/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2099,6 +2422,38 @@ export const GALLERY_DATA = {
        }
       ]
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -2288,6 +2643,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -2327,6 +2714,38 @@ export const GALLERY_DATA = {
        }
       ]
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -2451,6 +2870,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -2498,7 +2949,7 @@ export const GALLERY_DATA = {
       {
        "node": "finished",
        "external": false,
-       "image": "/images/journeys/not-working-universal-credit/most-common--07-finished-empty.webp"
+       "image": "/images/journeys/no-income-found/not-working-universal-credit--most-common--07-finished-empty.webp"
       }
      ],
      "persona": {
@@ -2532,6 +2983,45 @@ export const GALLERY_DATA = {
        }
       ]
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:documents",
+     "console": true,
+     "title": "Console: supporting documents",
+     "what": "Configuration: the P45, P60 and Universal Credit statement switches.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--07-settingsConfig-filled.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -2580,7 +3070,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/password-reset/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2629,6 +3119,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -2673,7 +3195,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2833,7 +3355,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/method-choice-hmrc--05-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -2843,7 +3365,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2928,7 +3450,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/provider-unavailable-upload--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3121,7 +3643,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/provider-unavailable-hmrc--07-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -3131,7 +3653,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3181,6 +3703,38 @@ export const GALLERY_DATA = {
        }
       ]
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -3235,7 +3789,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": null
+       "image": "/images/journeys/uc-fail-hmrc/most-common--08-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -3245,7 +3799,8 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp",
+       "fallback": true
       },
       {
        "node": "summary",
@@ -3308,6 +3863,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -3350,7 +3937,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/unlisted-employer-payroll/most-common--09-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3399,6 +3986,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -3438,7 +4057,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": null
+       "image": "/images/journeys/employed-hmrc-only/most-common--04-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -3448,7 +4067,8 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp",
+       "fallback": true
       },
       {
        "node": "summary",
@@ -3488,6 +4108,38 @@ export const GALLERY_DATA = {
        }
       ]
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--gov-connect-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -3537,6 +4189,38 @@ export const GALLERY_DATA = {
       "others": []
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -3582,6 +4266,38 @@ export const GALLERY_DATA = {
       },
       "others": []
      }
+    }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
     }
    ]
   },
@@ -3637,7 +4353,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/hmrc-failure/most-common--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3696,6 +4412,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -3739,7 +4487,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": "/images/journeys/hmrc-window-blocked/hmrc-popup-blocked--05-hmrcNonMtd-empty.webp"
+       "image": "/images/journeys/hmrc-window-blocked/most-common--05-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -3749,7 +4497,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/hmrc-window-blocked/blocked-then-payslips--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3835,7 +4583,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": null
+       "image": "/images/journeys/hmrc-window-blocked/blocked-then-payslips--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3894,6 +4642,38 @@ export const GALLERY_DATA = {
       ]
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--gov-connect-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   },
   {
@@ -3933,6 +4713,38 @@ export const GALLERY_DATA = {
       "others": []
      }
     }
+   ],
+   "console_before": [
+    {
+     "node": "console:setup",
+     "console": true,
+     "title": "Console: choose the sources",
+     "what": "Settings, then Configuration: the income sources the applicant is offered.",
+     "image": "/images/journeys/_console/configuration--products-with-refusal--06-settingsConfig-empty.webp"
+    },
+    {
+     "node": "console:create",
+     "console": true,
+     "title": "Console: create the user",
+     "what": "Users, then Create new user: the applicant's details and their sources.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
+    },
+    {
+     "node": "console:link",
+     "console": true,
+     "title": "Console: copy the link",
+     "what": "The link for the new user. Send it to the applicant.",
+     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
+    }
+   ],
+   "console_after": [
+    {
+     "node": "console:result",
+     "console": true,
+     "title": "Console: see the result",
+     "what": "The user's page: who they are, their employer and the income they shared.",
+     "image": "/images/journeys/_console/applicant-review--download-payslip-report--08-userDetail-empty.webp"
+    }
    ]
   }
  ],
@@ -3960,11 +4772,11 @@ export const GALLERY_DATA = {
   "connect": "Find your employer",
   "payrollGapsOptions": "Missing pay periods",
   "summary": "Check what you'll share",
-  "ninVerificationFailed": "We couldn't verify your income",
+  "ninVerificationFailed": "We couldn't find your payroll records",
   "employerPayroll": "Payroll provider",
   "signin": "Payroll sign-in",
-  "mfa": "One-time code",
-  "options": "Having trouble signing in",
+  "mfa": "Second sign-in check",
+  "options": "Other ways to share income",
   "reset": "Reset your payroll password",
   "upload": "Upload payslips",
   "bankStatementsUpload": "Upload bank statements",

@@ -84,6 +84,26 @@ export const JourneyGallery = ({ data, filter, titles }) => {
     </label>
   );
 
+  // The lender's Console screens (1280 px captures) around the applicant's phone screens: wider tiles with a badge.
+  const renderConsole = (c) => (
+    <figure key={c.node} style={{ flex: "0 0 auto", width: "240px", margin: 0, scrollSnapAlign: "start" }}>
+      <div style={{ position: "relative" }}>
+        <img
+          src={c.image}
+          alt={`${c.title}: ${c.what}`}
+          loading="lazy"
+          style={{ width: "240px", height: "150px", objectFit: "cover", objectPosition: "top left",
+            borderRadius: "10px", border: `1px solid ${C.border}`, display: "block", margin: 0 }}
+        />
+        <span style={{ position: "absolute", top: "6px", left: "6px", fontSize: "11px", fontWeight: 600, padding: "2px 8px",
+          borderRadius: "999px", background: C.accent, color: "#fff" }}>Console</span>
+      </div>
+      <figcaption style={{ fontSize: "12px", marginTop: "4px", lineHeight: 1.3 }}>
+        {(() => { const t = c.title.replace(/^Console: /, ""); return t.charAt(0).toUpperCase() + t.slice(1); })()}
+      </figcaption>
+    </figure>
+  );
+
   const renderRow = ({ journey, variation, count, titles, onOpen }) => {
     const persona = variation.persona || {};
     const who = persona.identity
@@ -108,6 +128,7 @@ export const JourneyGallery = ({ data, filter, titles }) => {
             scrollSnapType: "x proximity", WebkitOverflowScrolling: "touch",
           }}
         >
+          {(journey.console_before || []).map((c) => renderConsole(c))}
           {variation.screens.map((s, i) => (
             <figure key={i} style={{ flex: "0 0 auto", width: "150px", margin: 0, scrollSnapAlign: "start" }}>
               {s.image ? (
@@ -130,6 +151,7 @@ export const JourneyGallery = ({ data, filter, titles }) => {
               </figcaption>
             </figure>
           ))}
+          {(journey.console_after || []).map((c) => renderConsole(c))}
         </div>
       </section>
     );
