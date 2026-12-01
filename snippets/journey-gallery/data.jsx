@@ -4,9 +4,9 @@ export const GALLERY_DATA = {
   "product_commit": "9da0ccfaae534a871b0577ff19a3d434c33223a4",
   "persona_env": "staging-lucho",
   "persona_resolved_at": null,
-  "screenshot_run": "20261118T075500Z-full-staging-lucho + 20261130T1910Z-gallery-transient-staging-lucho",
-  "screenshot_date": "2026-11-30",
-  "console_run": "20261118T075535Z-full-staging-lucho-console",
+  "screenshot_run": "2026-12-01T1120Z-full-staging-lucho-d6cb29 + 2026-12-01T1235Z-profiles-staging-lucho",
+  "screenshot_date": "2026-12-01",
+  "console_run": "20261201T1300Z-console-staging-lucho+config-20261118",
   "step_text": "draft"
  },
  "journeys": [
@@ -717,27 +717,27 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails--04-connect-filled.webp"
+       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
       },
       {
        "node": "employerPayroll",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails--05-employerPayroll-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--05-employerPayroll-empty.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails--07-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
       },
       {
        "node": "result",
@@ -747,12 +747,12 @@ export const GALLERY_DATA = {
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails--09-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails--10-done-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
       }
      ],
      "persona": {
@@ -774,32 +774,32 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--04-connect-filled.webp"
+       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
       },
       {
        "node": "employerPayroll",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--05-employerPayroll-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--05-employerPayroll-empty.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--07-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
       },
       {
        "node": "mfa",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--09-mfa-filled.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-then-signin-mfa--08-mfa-filled.webp"
       },
       {
        "node": "result",
@@ -809,12 +809,12 @@ export const GALLERY_DATA = {
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--11-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--12-done-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
       }
      ],
      "persona": {
@@ -836,22 +836,22 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--05-connect-products.webp"
+       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--07-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
       },
       {
        "node": "result",
@@ -861,12 +861,12 @@ export const GALLERY_DATA = {
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--09-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--10-done-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
       }
      ],
      "persona": {
@@ -888,27 +888,27 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--04-connect-filled.webp"
+       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--06-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
       },
       {
        "node": "mfa",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--08-mfa-filled.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-then-signin-mfa--08-mfa-filled.webp"
       },
       {
        "node": "result",
@@ -918,12 +918,12 @@ export const GALLERY_DATA = {
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--10-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--11-done-empty.webp"
+       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
       }
      ],
      "persona": {
@@ -1711,8 +1711,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp",
-       "fallback": true
+       "image": "/images/journeys/direct-match-nin/most-common--03-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2050,7 +2049,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/self-employed-hmrc/most-common--06-result-transient.webp"
+       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2502,7 +2501,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/uc-gaps/most-common--08-result-empty.webp"
+       "image": "/images/journeys/uc-gaps/fill-with-hmrc--08-result-empty.webp"
       },
       {
        "node": "payrollGapsOptions",
@@ -2775,7 +2774,7 @@ export const GALLERY_DATA = {
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/no-match-no-method/precheck-no-match--02-ninCapture-empty.webp"
+       "image": "/images/journeys/no-match-no-method/no-source-on--02-ninCapture-transient.webp"
       },
       {
        "node": "ninVerificationFailed",
