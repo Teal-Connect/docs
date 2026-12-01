@@ -4,7 +4,7 @@ export const GALLERY_DATA = {
   "product_commit": "9da0ccfaae534a871b0577ff19a3d434c33223a4",
   "persona_env": "staging-lucho",
   "persona_resolved_at": null,
-  "screenshot_run": "20261201T161050Z-full-staging-lucho",
+  "screenshot_run": "20261201T161050Z-full-staging-lucho-composite",
   "screenshot_date": "2026-12-01",
   "console_run": "20261201T1300Z-console-staging-lucho+config-20261118",
   "step_text": "draft"
@@ -85,7 +85,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp"
+       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp"
       },
       {
        "node": "payrollGapsOptions",
@@ -651,7 +651,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-then-signin-mfa--09-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1711,8 +1711,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp",
-       "fallback": true
+       "image": "/images/journeys/direct-match-nin/most-common--03-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2050,7 +2049,8 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/self-employed-hmrc/most-common--06-result-transient.webp"
+       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
+       "fallback": true
       },
       {
        "node": "summary",
@@ -2135,7 +2135,8 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/self-employed-hmrc/most-common--06-result-transient.webp"
+       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
+       "fallback": true
       },
       {
        "node": "summary",
@@ -3799,7 +3800,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp",
+       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
        "fallback": true
       },
       {
@@ -4067,7 +4068,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp",
+       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
        "fallback": true
       },
       {
