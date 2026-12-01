@@ -2706,6 +2706,7 @@ components:
         - PROMPT_INJECTION
         - GROSS_DEDUCTIONS_NET_MISMATCH
         - YTD_PERIOD_MISMATCH
+        - AUTHENTICITY_CHECK_FAILED
         - OTHER
     FindingLocation:
       oneOf:
