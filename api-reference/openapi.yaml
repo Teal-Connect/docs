@@ -2111,7 +2111,9 @@ paths:
       Retrieve the Gov Connect (HMRC) income data that has been submitted for a user,
       either through a connected Gov Connect account or fetched via
       `POST /gov-connect/entries/connections`. The response contains submissions in the
-      Making Tax Digital (MTD) shape.
+      Making Tax Digital (MTD) shape. Each tax year of an account is returned once, at
+      its latest version. To get an earlier version, pass the `entry_id` of the fetch
+      that returned it.
     get:
       summary: Returns all Gov Connect (HMRC) income submissions for a user
       parameters:
@@ -4348,7 +4350,9 @@ components:
           example: 9f8e7d6c-5b4a-3210-fedc-ba9876543210
         income_id:
           type: string
-          description: Stable identifier for the income record
+          description:
+            Fingerprint of the submission's content. It changes whenever the data for
+            the tax year changes, so do not use it to match a tax year across fetches.
           example: "2025-26:emp:se:prop"
         identity:
           type: object
