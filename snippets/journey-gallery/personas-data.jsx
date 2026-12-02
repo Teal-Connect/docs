@@ -2285,7 +2285,12 @@ export const PERSONA_DATA = {
     ]
    ],
    "description": "Monthly pay with the month before the latest missing",
-   "journeys": [],
+   "journeys": [
+    {
+     "id": "uc-connect",
+     "title": "User Connection: the applicant connects their payroll account"
+    }
+   ],
    "api_journeys": 0
   },
   {
@@ -2315,7 +2320,12 @@ export const PERSONA_DATA = {
     ]
    ],
    "description": "Monthly pay with the two most recent months missing",
-   "journeys": [],
+   "journeys": [
+    {
+     "id": "uc-connect",
+     "title": "User Connection: the applicant connects their payroll account"
+    }
+   ],
    "api_journeys": 0
   },
   {
@@ -2342,6 +2352,10 @@ export const PERSONA_DATA = {
    ],
    "description": "As scraper-gap-recent, on a provider with no code step",
    "journeys": [
+    {
+     "id": "uc-connect",
+     "title": "User Connection: the applicant connects their payroll account"
+    },
     {
      "id": "uc-gaps",
      "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
@@ -3244,7 +3258,12 @@ export const PERSONA_DATA = {
     ]
    ],
    "description": "Last payslip older than any window: no usable income",
-   "journeys": [],
+   "journeys": [
+    {
+     "id": "uc-connect",
+     "title": "User Connection: the applicant connects their payroll account"
+    }
+   ],
    "api_journeys": 0
   },
   {

@@ -130,7 +130,14 @@ export const JourneyGallery = ({ data, filter, titles }) => {
         >
           {(journey.console_before || []).map((c) => renderConsole(c))}
           {variation.screens.map((s, i) => (
-            <figure key={i} style={{ flex: "0 0 auto", width: "150px", margin: 0, scrollSnapAlign: "start" }}>
+            <figure key={i} style={{ flex: "0 0 auto", width: "150px", margin: 0, scrollSnapAlign: "start", position: "relative" }}>
+              {(s.mock_page || s.simulated) && (
+                <span title={s.mock_page ? "A Teal sandbox test page standing in for this sign-in" : "Simulated in the browser on the test environment"}
+                  style={{ position: "absolute", top: "6px", left: "6px", zIndex: 1, fontSize: "11px", fontWeight: 600, padding: "2px 8px",
+                    borderRadius: "999px", background: s.mock_page ? "#6B7280" : "#B45309", color: "#fff" }}>
+                  {s.mock_page ? "Test page" : "Simulated"}
+                </span>
+              )}
               {s.image ? (
                 <img
                   src={s.image}

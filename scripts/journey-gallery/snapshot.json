@@ -1,10 +1,10 @@
 {
  "stamp": {
-  "product_commit": "9da0ccfaae534a871b0577ff19a3d434c33223a4",
+  "product_commit": "2397019fdb979d50fb54775ed4034aca1fe874d6",
   "persona_env": "staging-lucho",
   "persona_resolved_at": null,
-  "screenshot_run": "20261201T161050Z-full-staging-lucho-composite",
-  "screenshot_date": "2026-12-01",
+  "screenshot_run": "20261202T171832Z-full-staging-lucho",
+  "screenshot_date": "2026-12-02",
   "console_run": "20261201T1300Z-console-staging-lucho+config-20261118",
   "step_text": "draft"
  },
@@ -13,8 +13,6 @@
   "fallback_screenshots": [
    "employed-hmrc-only/v1:result <- direct-match--matched-with-gaps--375",
    "no-income-found/v3:finished <- not-working-universal-credit--most-common--375",
-   "self-employed-hmrc/v1:result <- direct-match--matched-with-gaps--375",
-   "self-employed-hmrc/v2:result <- direct-match--matched-with-gaps--375",
    "uc-fail-hmrc/v1:result <- direct-match--matched-with-gaps--375"
   ],
   "no_persona": [],
@@ -24,9 +22,9 @@
   ]
  },
  "images": {
-  "bytes_in": 10303532,
-  "bytes_out": 3861088,
-  "images": 296
+  "bytes_in": 11605285,
+  "bytes_out": 4394638,
+  "images": 332
  },
  "bundles": {
   "direct-match": [

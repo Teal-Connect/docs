@@ -101,12 +101,16 @@ screens:
     do: Enter the persona's NI number if asked, and continue to HMRC.
   hmrcSite:
     title: HMRC sign-in
-    what: HMRC's own sign-in, through Teal's HMRC partner. It opens in a popup for employed applicants and as a redirect for Making Tax Digital.
-    do: Sign in with the persona's HMRC test details and allow access. In sandbox the HMRC page is a test page.
+    what: >-
+      HMRC's own sign-in, through Teal's HMRC partner. It opens in a popup for employed applicants and as a redirect
+      for Making Tax Digital. In sandbox a Teal test page stands in for it, as pictured here.
+    do: On the test page, click "Continue". On a real application the applicant signs in to HMRC and allows access.
   providerSite:
     title: Payroll provider sign-in
-    what: The payroll provider's own sign-in page. In sandbox it's a test page.
-    do: Sign in with the persona's details and allow access.
+    what: >-
+      The payroll provider's own sign-in page, where the applicant signs in and is sent back to Teal. In sandbox a
+      Teal test page stands in for it, as pictured here.
+    do: On the test page, click "Continue". On a real application the applicant signs in at their payroll provider.
   result:
     title: Result
     what: >-

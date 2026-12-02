@@ -63,6 +63,36 @@ class Snapshot(unittest.TestCase):
             guide = (ROOT / f"journeys/guides/{j['id']}.mdx").read_text()
             self.assertIn("/images/journeys/_console/", guide, j["id"])
 
+    def test_no_internal_text_on_any_page(self):
+        # Decisions, exclusions and issue references are internal notes: never on a docs page.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts/journey-gallery/refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        self.assertEqual(refresh.internal_text(), [])
+        for raw, want in {"Since webapp#489 the summary lists credits.": "The summary lists credits.",
+                          "the client takes them back (webapp#489).": "the client takes them back.",
+                          "No reference here.": "No reference here."}.items():
+            self.assertEqual(refresh.public_text(raw), want)
+
+    def test_off_app_sign_ins_pictured_are_marked_test_pages(self):
+        pictured = [(j["id"], s["node"]) for j in DATA["journeys"] for v in j["variations"] for s in v["screens"]
+                    if s["external"] and s["image"]]
+        self.assertTrue(pictured, "no mock sign-in page pictured")
+        for j in DATA["journeys"]:
+            for v in j["variations"]:
+                for s in v["screens"]:
+                    if s["external"] and s["image"]:
+                        self.assertTrue(s.get("mock_page"), (v["id"], s["node"]))
+        guides = "".join((ROOT / f"journeys/guides/{jid}.mdx").read_text() for jid in {j for j, _ in pictured})
+        self.assertIn("A Teal sandbox test page standing in for this sign-in", guides)
+
+    def test_simulated_screens_say_so_in_plain_words(self):
+        sim = [(j["id"], v["id"]) for j in DATA["journeys"] for v in j["variations"] for s in v["screens"] if s.get("simulated")]
+        self.assertTrue(sim, "no simulated screen (the uc-connect gaps-check paths)")
+        for jid, _ in sim:
+            self.assertIn("simulated in the browser", (ROOT / f"journeys/guides/{jid}.mdx").read_text())
+
     def test_hmrc_and_mtd_journeys_have_guides(self):
         for jid in ["employed-hmrc-only", "hmrc-failure", "hmrc-window-blocked", "self-employed-hmrc",
                     "uc-fail-hmrc", "payroll-signin-unavailable"]:

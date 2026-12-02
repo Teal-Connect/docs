@@ -89,6 +89,25 @@ def sh(*args, cwd=None, text=True) -> str:
     return subprocess.check_output(list(args), cwd=cwd, text=text)
 
 
+# Internal references the graph's engineer text carries: issue and pull request numbers. Dropped from public text.
+ISSUE_REF = re.compile(r"\b[A-Za-z][\w.-]*#\d+\b")
+
+
+def public_text(text: str) -> str:
+    """Graph text for the docs: no issue references (a parenthesis that only cites them goes, "Since webapp#489, the
+    summary" becomes "The summary")."""
+    t = " ".join(str(text).split())
+    t = re.sub(r"\s*\((?:[^()]*?)\b[A-Za-z][\w.-]*#\d+\b[^()]*\)", "", t)
+    t = re.sub(r"\b[Ss]ince [A-Za-z][\w.-]*#\d+,?\s+(\w)", lambda m: m.group(1).upper(), t)
+    t = ISSUE_REF.sub("", t)
+    return re.sub(r"\s+([.,;:])", r"\1", re.sub(r"\s{2,}", " ", t)).strip()
+
+
+# What must never reach a docs page: internal notes, decisions and references (checked over every generated file).
+INTERNAL = re.compile(r"\b[A-Za-z][\w.-]*#\d+\b|\b(user|owner|product) decision\b|\bexcluded_on\b|\bpersona removed\b|"
+                      r"\bresolver\b|\bgap item\b|\bblocked_by\b|\bTD\d\b", re.I)
+
+
 def esc(text) -> str:
     """Plain text for MDX: braces and angle brackets would be read as JSX."""
     text = " ".join(str(text).split())
@@ -186,6 +205,25 @@ def walk_shots(shots: list[Path], jid: str, walk: str) -> dict[str, Path]:
     return out
 
 
+# A failure the walker simulates in its browser (qa/walks lib/simulate.js, walk.json `simulated`), in plain words. The
+# record's own `why` is an internal note and is never copied.
+SIMULATED_WHAT = {"gaps-check": "the check for missing pay periods after the payroll sign-in"}
+
+
+def simulated_note(dependency: str | None) -> str:
+    what = SIMULATED_WHAT.get(dependency or "", "this check")
+    return (f"On the test environment this step is simulated in the browser: {what} is made to fail, so you can see "
+            "what the applicant sees when it fails. Teal and your setup are unchanged.")
+
+
+def walk_simulations(shots: list[Path], jid: str, walk: str) -> list[dict]:
+    d = walk_dir(shots, f"{jid}--{walk}--375")
+    try:
+        return json.loads((d / "walk.json").read_text()).get("simulated") or [] if d else []
+    except (OSError, ValueError):
+        return []
+
+
 def any_shot(shots: list[Path], node: str, prefer: str, avoid: set[str] = frozenset()) -> Path | None:
     """The same screen from another walk of the runs, for a fallback picture: journey `prefer` first, journeys in
     `avoid` (abandoned ones, whose screens show a cancel or failure) last."""
@@ -262,10 +300,8 @@ def persona_for(pmap_variation: dict | None) -> dict:
         return {"status": "missing"}
     status = pmap_variation.get("status")
     if status != "resolved":
-        reason = ""
-        for ex in pmap_variation.get("excluded") or []:
-            reason = ex.get("reason", "")
-        return {"status": status, "reason": reason, "unmet": pmap_variation.get("unmet") or []}
+        # The map's own reasons (exclusions, unmet requirements) are internal notes: never copied into the docs.
+        return {"status": status}
     personas = {d: p for d, p in (pmap_variation.get("personas") or {}).items() if p}
     identity = None
     for dep in ("direct_connection", "hmrc"):
@@ -352,21 +388,31 @@ def build(root: Path, commit: str, env: str, shots: list[Path], run_id: str, con
                 if not shot and kind != "external" and v["built"]:
                     missing.append(f"{v['id']}:{node}")
                 screens.append({"node": node, "external": kind == "external", "image": shot,
-                                **({"fallback": True} if fallback else {})})
+                                **({"fallback": True} if fallback else {}),
+                                # a sign-in off the app pictured on a test environment: mock-provider's sandbox test page
+                                **({"mock_page": True} if kind == "external" and shot else {})})
+            # Screens whose way out the walker simulated: the edges that require a simulated condition.
+            sims = next((x for w in order for x in [walk_simulations(shots, j["id"], w)] if x), [])
+            for sim in sims:
+                key = str(sim.get("requirement", "")).split("=", 1)[0]
+                needing = {e["id"] for e in meta.get("edges") or [] if key and key in (e.get("requires") or {})}
+                for i, e in enumerate(v.get("edges") or []):
+                    if e in needing and i < len(screens):
+                        screens[i]["simulated"] = simulated_note(sim.get("dependency"))
             persona = persona_for(pvars.get(v["id"]))
             vs.append({"id": v["id"], "n": n, "weight": v["journey_weight"], "built": v["built"],
-                       "blocked_by": v["blocked_by"], "requires": config_requires(v["requires"]),
+                       "requires": config_requires(v["requires"]),
                        "screens": screens, "persona": persona})
         built = [v for v in vs if v["built"]]
         main_v = max(built or vs, key=lambda v: v["weight"])
         c_before, c_after = console_screens(console, main_v["requires"], image)
         if built and all(v["persona"]["status"] not in ("resolved", "none_needed") for v in built):
             no_persona.append(j["id"])
-        journeys.append({"id": j["id"], "title": meta["title"], "description": " ".join(meta["description"].split()),
+        journeys.append({"id": j["id"], "title": public_text(meta["title"]), "description": public_text(meta["description"]),
                          "outcome": meta["outcome"], "share": j["entry_share"], "variations": vs,
                          "console_before": c_before, "console_after": c_after})
     journeys.sort(key=lambda x: -x["share"])
-    titles = {k: n.get("title", k) for k, n in nodes.items()}
+    titles = {k: public_text(n.get("title", k)) for k, n in nodes.items()}
     return {
         "stamp": {"product_commit": commit, "persona_env": env, "persona_resolved_at": pmap.get("resolved_at"),
                   "screenshot_run": run_id, "screenshot_date": run_date(run_id), "console_run": console_run},
@@ -452,7 +498,9 @@ def render_steps(v: dict, text: dict, titles: dict) -> list[str]:
         t = text["screens"].get(node, {"title": titles.get(node, node), "what": "", "do": ""})
         lines.append(f'  <Step title={{{json.dumps(t["title"])}}}>')
         if s["image"]:
-            caption = ' caption="The same screen from another walk of this snapshot"' if s.get("fallback") else ""
+            caption = (' caption="A Teal sandbox test page standing in for this sign-in. The real page is HMRC\'s or the payroll provider\'s own."'
+                       if s.get("mock_page") else
+                       ' caption="The same screen from another walk of this snapshot"' if s.get("fallback") else "")
             lines.append(f'    <Frame{caption}><img src="{s["image"]}" alt={{{json.dumps(t["title"] + ": " + " ".join(t["what"].split()))}}} '
                          f'loading="lazy" style={{{{ maxHeight: "560px", width: "auto" }}}} /></Frame>')
         elif s["external"]:
@@ -461,6 +509,8 @@ def render_steps(v: dict, text: dict, titles: dict) -> list[str]:
             lines.append("    <Warning>Screenshot missing from this snapshot.</Warning>")
         lines.append(f"    {esc(t['what'])}")
         lines.append("")
+        if s.get("simulated"):
+            lines += [f"    <Info>{esc(s['simulated'])}</Info>", ""]
         lines.append(f"    **Do:** {step_do(node, nxt, text, inputs)}")
         if nxt:
             nt = text["screens"].get(nxt, {}).get("title", titles.get(nxt, nxt))
@@ -474,8 +524,7 @@ def render_steps(v: dict, text: dict, titles: dict) -> list[str]:
 def persona_card(v: dict) -> list[str]:
     p = v["persona"]
     if p["status"] == "excluded":
-        return ["<Warning>No test persona yet: this path can't be produced on the test environment. "
-                f"{esc(p.get('reason', ''))}</Warning>"]
+        return ["<Warning>No test persona yet: this path can't be produced on the test environment.</Warning>"]
     if p["status"] not in ("resolved", "none_needed"):
         return ["<Warning>No test persona yet for this path, so there are no replay values.</Warning>"]
     if p["status"] == "none_needed":
@@ -592,7 +641,7 @@ def persona_index(raw: dict, data: dict) -> dict:
             continue
         webapp = sorted({p["journey"] for p in e["journeys"].get("webapp", [])})
         out.append({"id": e["id"], "source": e["source"], "outcome": e["outcome"], "inputs": inputs,
-                    "description": e.get("description"),
+                    "description": public_text(e["description"]) if e.get("description") else None,
                     "journeys": [{"id": jid, "title": shown[jid]} for jid in webapp if jid in shown],
                     "api_journeys": len({p["journey"] for p in e["journeys"].get("api", [])})})
     return {"environment": raw["environment"], "fetched_at": raw["fetched_at"], "personas": out}
@@ -612,6 +661,20 @@ def filter_snippet(body: str) -> str:
             "export const journeyFilter = (() => {\n" + indented +
             "  return { BUNDLES, BUNDLE_FLAGS, applyBundle, matchBundle, defaultConfig, satisfies, matchingVariations, visibleJourneys };\n"
             "})();\n")
+
+
+def internal_text() -> list[str]:
+    """Every generated docs file (guides, gallery and persona data, the pages) checked for INTERNAL text."""
+    files = sorted(GUIDES.glob("*.mdx")) + [SNIPPETS / "data.jsx", SNIPPETS / "personas-data.jsx",
+                                            DOCS / "journeys" / "gallery.mdx", DOCS / "journeys" / "personas.mdx"]
+    out = []
+    for f in files:
+        if not f.is_file():
+            continue
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            for m in INTERNAL.finditer(line):
+                out.append(f"{f.relative_to(DOCS)}:{n}: {m.group(0)!r} in {line.strip()[:120]!r}")
+    return out
 
 
 def main(argv=None) -> int:
@@ -655,6 +718,9 @@ def main(argv=None) -> int:
     for j in data["journeys"]:
         (GUIDES / f"{j['id']}.mdx").write_text(render_guide(j, text, data["node_titles"], bundles.get(j["id"], []),
                                                             data["stamp"]))
+    leaks = internal_text()
+    if leaks:
+        raise SystemExit("internal text on generated docs pages (fix the source text or public_text):\n  " + "\n  ".join(leaks))
     SNAPSHOT.write_text(json.dumps({"stamp": data["stamp"], "gaps": data["gaps"], "images": data["images"],
                                     "bundles": bundles, "guides": [j["id"] for j in data["journeys"]]},
                                    indent=1) + "\n")
