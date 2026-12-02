@@ -25,6 +25,13 @@ Follow these steps to upload payslips programmatically:
    documents. Any files that fail validation are listed in `payslip_errors` in
    the response.
 
+If the user already uploaded the same file (the same bytes) as a payslip under
+the same authorisation, it is not processed again: the response returns the
+stored payslip, with `200` when nothing new was saved. The same file under
+another authorisation is processed as a new upload. A file repeated within one
+request is processed once, and each repeat is listed in `payslip_errors` with
+`Same file as '<file_name>' in this request`.
+
 <RequestExample>
 
 ```bash cURL
