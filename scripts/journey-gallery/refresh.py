@@ -290,8 +290,36 @@ def console_screens(console: Path | None, req: dict, image) -> tuple[list[dict],
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
-def config_requires(req: dict) -> dict:
-    return {k: v for k, v in req.items() if k.startswith(("fact.sourcesEnabled.", "trait.config.", "fact.affordability."))}
+# Screens that exist only when a source is switched on (webapp AttemptFlow: sign-in and its options belong to
+# User Connections, the payslip upload to canUploadPayslips, ...). A journey that starts part-way through, such as
+# uc-fail-payslips at the sign-in, carries no requirement for the source that got the applicant there, so the
+# filter adds the one each visited screen implies.
+SCREEN_SOURCES = {
+    "employerPayroll": "fact.sourcesEnabled.userConnection",
+    "signin": "fact.sourcesEnabled.userConnection",
+    "mfa": "fact.sourcesEnabled.userConnection",
+    "options": "fact.sourcesEnabled.userConnection",
+    "reset": "fact.sourcesEnabled.userConnection",
+    "providerSite": "fact.sourcesEnabled.userConnection",
+    "upload": "fact.sourcesEnabled.docScan",
+    "bankStatementsUpload": "fact.sourcesEnabled.bankStatement",
+    "hmrcDetails": "fact.sourcesEnabled.hmrc",
+    "hmrcNonMtd": "fact.sourcesEnabled.hmrc",
+    "hmrcEntry": "fact.sourcesEnabled.hmrc",
+    "hmrcSite": "fact.sourcesEnabled.hmrc",
+}
+
+
+def config_requires(req: dict, nodes: list[str] = ()) -> dict:
+    out = {k: v for k, v in req.items() if k.startswith(("fact.sourcesEnabled.", "trait.config.", "fact.affordability."))}
+    for node in nodes:
+        flag = SCREEN_SOURCES.get(node)
+        if not flag:
+            continue
+        if out.get(flag) is False:
+            raise SystemExit(f"screen {node} needs {flag}, but the variation requires it off")
+        out[flag] = True
+    return out
 
 
 def persona_for(pmap_variation: dict | None) -> dict:
@@ -401,7 +429,7 @@ def build(root: Path, commit: str, env: str, shots: list[Path], run_id: str, con
                         screens[i]["simulated"] = simulated_note(sim.get("dependency"))
             persona = persona_for(pvars.get(v["id"]))
             vs.append({"id": v["id"], "n": n, "weight": v["journey_weight"], "built": v["built"],
-                       "requires": config_requires(v["requires"]),
+                       "requires": config_requires(v["requires"], v["nodes"]),
                        "screens": screens, "persona": persona})
         built = [v for v in vs if v["built"]]
         main_v = max(built or vs, key=lambda v: v["weight"])

@@ -11,11 +11,12 @@ import { PersonaCard } from '/snippets/journey-gallery/components.jsx';
 
 The payroll provider rejects the applicant's sign-in. The applicant opens "Having trouble signing in?", chooses to upload payslips, and either has a full history (result, then the summary) or is told some pay periods are missing, continues anyway and tells Teal there is no more information. They confirm the summary and finish.
 
-**Outcome:** Income verified. **Shown for:** Essentials, Standard, Full evidence.
+**Outcome:** Income verified. **Shown for:** Standard, Full evidence.
 
 ## Setup needed
 
-- Any setup: this journey doesn't depend on a switch.
+- User Connections: on
+- Payslips (Doc Scan): on
 
 Set these in the Console under **Settings**, then **Configuration**. Direct Connections is always on.
 
@@ -60,7 +61,9 @@ curl --request POST \
   "post_codes": [
     "<postcode>"
   ],
-  "payroll_period_months": 12
+  "payroll_period_months": 12,
+  "payroll_connections_enabled": true,
+  "payslip_upload_enabled": true
 }'
 ```
 

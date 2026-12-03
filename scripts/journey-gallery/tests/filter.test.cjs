@@ -13,8 +13,7 @@ const bundle = (id) => f.applyBundle(f.defaultConfig(), id);
 
 const EXPECTED = {
   essentials: ["direct-identity-mismatch", "direct-identity-no-income", "direct-match", "direct-match-nin",
-    "employed-hmrc-only", "hmrc-window-blocked", "invalid-link", "journey-error-retry", "self-employed-hmrc",
-    "uc-fail-payslips"],
+    "employed-hmrc-only", "hmrc-window-blocked", "invalid-link", "journey-error-retry", "self-employed-hmrc"],
   standard: ["direct-identity-mismatch", "direct-identity-no-income", "direct-match", "direct-match-nin",
     "invalid-link", "journey-error-retry", "not-listed-payslips", "password-reset", "payroll-signin-unavailable",
     "payslips-only", "rejected-signin-retry", "self-employed-hmrc", "summary-add-source", "uc-connect",
@@ -45,6 +44,22 @@ test("Custom: HMRC and payslips without User Connections shows the HMRC failure 
   assert.ok(got.includes("hmrc-failure"));
   assert.ok(got.includes("payslips-only"));
   assert.ok(!got.includes("uc-connect"));
+});
+
+test("Custom: only Direct Connections shows no journey that signs in to a payroll provider or uploads payslips", () => {
+  const cfg = f.defaultConfig();
+  f.BUNDLE_FLAGS.forEach((k) => { cfg[k] = false; });
+  cfg["trait.config.niNumberCollection"] = false;
+  assert.strictEqual(f.matchBundle(cfg), "custom");
+  const screens = new Set(["employerPayroll", "signin", "mfa", "options", "reset", "providerSite", "upload",
+    "bankStatementsUpload", "hmrcDetails", "hmrcNonMtd", "hmrcEntry", "hmrcSite"]);
+  for (const j of f.visibleJourneys(DATA.journeys, cfg)) {
+    for (const v of f.matchingVariations(j, cfg)) {
+      const bad = v.screens.map((s) => s.node).filter((n) => screens.has(n));
+      assert.deepStrictEqual(bad, [], `${v.id} shows ${bad.join(", ")}`);
+    }
+  }
+  assert.ok(!ids(cfg).includes("uc-fail-payslips"));
 });
 
 test("Custom: bank statements only, with a return address", () => {

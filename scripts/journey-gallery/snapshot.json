@@ -32,11 +32,6 @@
    "Standard",
    "Full evidence"
   ],
-  "uc-fail-payslips": [
-   "Essentials",
-   "Standard",
-   "Full evidence"
-  ],
   "direct-match-nin": [
    "Essentials",
    "Standard",
@@ -82,6 +77,10 @@
    "Full evidence"
   ],
   "not-listed-payslips": [
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-fail-payslips": [
    "Standard",
    "Full evidence"
   ],

@@ -1602,7 +1602,10 @@ export const GALLERY_DATA = {
      "n": 1,
      "weight": 0.7,
      "built": true,
-     "requires": {},
+     "requires": {
+      "fact.sourcesEnabled.userConnection": true,
+      "fact.sourcesEnabled.docScan": true
+     },
      "screens": [
       {
        "node": "signin",
@@ -1683,7 +1686,10 @@ export const GALLERY_DATA = {
      "n": 2,
      "weight": 0.3,
      "built": true,
-     "requires": {},
+     "requires": {
+      "fact.sourcesEnabled.userConnection": true,
+      "fact.sourcesEnabled.docScan": true
+     },
      "screens": [
       {
        "node": "signin",
