@@ -68,7 +68,9 @@ export const GALLERY_DATA = {
      "n": 2,
      "weight": 0.1,
      "built": true,
-     "requires": {},
+     "requires": {
+      "fact.sourcesEnabled.untried": ">= 1"
+     },
      "screens": [
       {
        "node": "consent",
@@ -3049,7 +3051,8 @@ export const GALLERY_DATA = {
      "weight": 1.0,
      "built": true,
      "requires": {
-      "trait.config.universalCreditScan": true
+      "trait.config.universalCreditScan": true,
+      "fact.sourcesEnabled.untried": ">= 1"
      },
      "screens": [
       {
@@ -4281,7 +4284,8 @@ export const GALLERY_DATA = {
      "weight": 1.0,
      "built": true,
      "requires": {
-      "trait.config.niNumberCollection": true
+      "trait.config.niNumberCollection": true,
+      "fact.sourcesEnabled.untried": ">= 1"
      },
      "screens": [
       {
@@ -4359,7 +4363,9 @@ export const GALLERY_DATA = {
      "n": 1,
      "weight": 1.0,
      "built": true,
-     "requires": {},
+     "requires": {
+      "fact.sourcesEnabled.untried": ">= 1"
+     },
      "screens": [
       {
        "node": "consent",

@@ -46,12 +46,12 @@ test("Custom: HMRC and payslips without User Connections shows the HMRC failure 
   assert.ok(!got.includes("uc-connect"));
 });
 
-test("Custom: only Direct Connections shows no journey that signs in to a payroll provider or uploads payslips", () => {
+test("Custom: only Direct Connections shows no journey that reaches a screen it has no source for", () => {
   const cfg = f.defaultConfig();
   f.BUNDLE_FLAGS.forEach((k) => { cfg[k] = false; });
   cfg["trait.config.niNumberCollection"] = false;
   assert.strictEqual(f.matchBundle(cfg), "custom");
-  const screens = new Set(["employerPayroll", "signin", "mfa", "options", "reset", "providerSite", "upload",
+  const screens = new Set(["connect", "payrollGapsOptions", "employerPayroll", "signin", "mfa", "options", "reset", "providerSite", "upload",
     "bankStatementsUpload", "hmrcDetails", "hmrcNonMtd", "hmrcEntry", "hmrcSite"]);
   for (const j of f.visibleJourneys(DATA.journeys, cfg)) {
     for (const v of f.matchingVariations(j, cfg)) {
@@ -60,6 +60,9 @@ test("Custom: only Direct Connections shows no journey that signs in to a payrol
     }
   }
   assert.ok(!ids(cfg).includes("uc-fail-payslips"));
+  assert.ok(!ids(cfg).includes("direct-identity-no-income"));
+  cfg["trait.config.callback"] = true;
+  assert.ok(ids(cfg).includes("no-match-no-method"));
 });
 
 test("Custom: bank statements only, with a return address", () => {
@@ -123,4 +126,37 @@ test("the snippet copy of the filter matches filter.cjs", () => {
   const snippet = fs.readFileSync(path.join(ROOT, "snippets/journey-gallery/filter.jsx"), "utf8");
   const indented = body.split("\n").map((l) => (l.trim() ? "  " + l : l)).join("\n");
   assert.ok(snippet.includes(indented));
+});
+
+// Every Console setup the gallery can express (9 switches, affordability "bank" only with Bank statements on):
+// no journey shown may reach a screen the setup has no source for. Screen gates as in webapp AttemptFlow and
+// payroll-api default.dsl (connect and the gaps screen need User Connections, Payslips or HMRC on).
+test("every setup: no journey shown reaches a screen its setup turns off", () => {
+  const SW = ["fact.sourcesEnabled.userConnection", "fact.sourcesEnabled.docScan", "fact.sourcesEnabled.hmrc",
+    "trait.config.niNumberCollection", "trait.config.p45Scan", "trait.config.p60Scan",
+    "trait.config.universalCreditScan", "fact.sourcesEnabled.bankStatement", "trait.config.callback"];
+  const UC = SW[0], DOC = SW[1], HMRC = SW[2], BANK = SW[7];
+  const NEEDS = { employerPayroll: UC, signin: UC, mfa: UC, options: UC, reset: UC, providerSite: UC, upload: DOC,
+    bankStatementsUpload: BANK, hmrcDetails: HMRC, hmrcNonMtd: HMRC, hmrcEntry: HMRC, hmrcSite: HMRC };
+  let setups = 0;
+  for (let bits = 0; bits < 1 << SW.length; bits++) {
+    const base = Object.fromEntries(SW.map((k, i) => [k, !!(bits & (1 << i))]));
+    for (const mode of base[BANK] ? ["off", "bank"] : ["off"]) {
+      const cfg = Object.assign({}, base, { "fact.affordability.mode": mode });
+      setups++;
+      for (const j of f.visibleJourneys(DATA.journeys, cfg)) {
+        for (const v of f.matchingVariations(j, cfg)) {
+          v.screens.forEach((s, i) => {
+            const need = NEEDS[s.node];
+            assert.ok(!need || cfg[need], `${v.id}: ${s.node} needs ${need}`);
+            if (s.node === "connect" || s.node === "payrollGapsOptions") {
+              assert.ok(cfg[UC] || cfg[DOC] || cfg[HMRC], `${v.id}: ${s.node} with no source left to try`);
+            }
+            if (s.node === "clientApp" && i > 0) assert.ok(cfg["trait.config.callback"], `${v.id}: back to the app with no return address`);
+          });
+        }
+      }
+    }
+  }
+  assert.strictEqual(setups, 768);
 });

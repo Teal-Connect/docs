@@ -310,6 +310,21 @@ SCREEN_SOURCES = {
 }
 
 
+# payroll-api presets (default.dsl): the server opens `connect` after the Direct Connection check
+# (single-source-left / multi-source-left) and `payrollGapsOptions` (gap-open) only while a fallback source (User
+# Connections, HMRC, Doc Scan) is enabled; with none it ends the journey (exhausted) or goes to the summary.
+NEEDS_UNTRIED = ("connect", "payrollGapsOptions")
+UNTRIED_SOURCES = ("fact.sourcesEnabled.userConnection", "fact.sourcesEnabled.hmrc", "fact.sourcesEnabled.docScan")
+CONNECT_NEEDS_UNTRIED = ">= 1"
+
+
+def untried_allows_one(expr: str) -> bool:
+    """True when every count an `untried` expression allows is at least 1."""
+    op, n = str(expr).split()
+    n = int(n)
+    return {"==": n >= 1, ">=": n >= 1, ">": n >= 0, "<": False, "<=": False}[op]
+
+
 def config_requires(req: dict, nodes: list[str] = ()) -> dict:
     out = {k: v for k, v in req.items() if k.startswith(("fact.sourcesEnabled.", "trait.config.", "fact.affordability."))}
     for node in nodes:
@@ -319,6 +334,14 @@ def config_requires(req: dict, nodes: list[str] = ()) -> dict:
         if out.get(flag) is False:
             raise SystemExit(f"screen {node} needs {flag}, but the variation requires it off")
         out[flag] = True
+    hit = next((n for n in nodes if n in NEEDS_UNTRIED), None)
+    if hit:
+        key = "fact.sourcesEnabled.untried"
+        if key in out:
+            if not untried_allows_one(out[key]):
+                raise SystemExit(f"screen {hit} needs a source left to try, but the variation requires untried {out[key]}")
+        elif not any(out.get(k) is True for k in UNTRIED_SOURCES):  # nothing on yet that already counts
+            out[key] = CONNECT_NEEDS_UNTRIED
     return out
 
 
@@ -471,11 +494,24 @@ console.log(JSON.stringify(out));
 # ---------------------------------------------------------------------------
 # Guide pages
 # ---------------------------------------------------------------------------
+def untried_line(expr) -> str:
+    """`fact.sourcesEnabled.untried` in words: how many of User Connections, Payslips and HMRC are on."""
+    op, n = str(expr).split()
+    n = int(n)
+    srcs = "User Connections, Payslips (Doc Scan), HMRC"
+    words = {("==", 0): f"None of {srcs}: all off", (">=", 1): f"At least one of {srcs}: on",
+             (">", 0): f"At least one of {srcs}: on", (">", 1): f"At least two of {srcs}: on",
+             (">=", 2): f"At least two of {srcs}: on", ("==", 1): f"Exactly one of {srcs}: on"}
+    if (op, n) not in words:
+        raise SystemExit(f"no wording for untried {expr}")
+    return words[(op, n)]
+
+
 def setup_lines(req: dict) -> list[str]:
     out = []
     for k, v in sorted(req.items(), key=lambda kv: list(LABELS).index(kv[0]) if kv[0] in LABELS else 99):
         if k == "fact.sourcesEnabled.untried":
-            out.append(f"Applicant-led sources on (User Connections, Payslips, HMRC): {esc(v)}")
+            out.append(untried_line(v))
         elif k == "trait.config.bankAsSource":
             out.append("Bank statements beside other sources (set by Teal support, not in the Console)")
         elif k == "trait.config.callback":
