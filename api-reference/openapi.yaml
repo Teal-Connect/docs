@@ -161,8 +161,8 @@ paths:
     get:
       summary: Returns a user's trust.
       description: Computed on every request from the user's latest data, edits and
-        deletions; `generated_at` says when. Payroll and HMRC data behind a revoked
-        authorisation is not used. New `category`, `fact` and source values may be added
+        deletions; `generated_at` says when. Payroll, HMRC, P45, P60 and Universal Credit
+        data behind a revoked authorisation is not used. New `category`, `fact` and source values may be added
         over time, so treat unknown values as informational rather than failing.
       parameters:
         - in: path
