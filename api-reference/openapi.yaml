@@ -2113,9 +2113,10 @@ paths:
       `POST /gov-connect/entries/connections`. The response contains submissions in the
       Making Tax Digital (MTD) shape. A tax year is listed once for every version of
       its data. When a later fetch returns different figures for a tax year, the
-      earlier submission stays in the list. The figures are running totals for the tax year. For each tax year, use
-      the submission with the latest `created_at` and do not add the versions
-      together. Submissions are ordered newest first.
+      earlier submission stays in the list. The figures are running totals for the tax year. For each `account_id` and
+      `tax_year`, use the submission with the latest `created_at` and do not add the
+      versions together. Submissions are ordered newest first, and the versions of a
+      tax year can fall on different pages.
     get:
       summary: Returns all Gov Connect (HMRC) income submissions for a user
       parameters:
@@ -4354,10 +4355,16 @@ components:
           type: string
           format: date-time
           description:
-            When the submission was stored (ISO 8601, UTC). When a tax year is listed
-            more than once, the submission with the latest `created_at` is the current
-            one.
+            When the submission was stored (ISO 8601, UTC). When a tax year of an
+            account is listed more than once, the submission with the latest
+            `created_at` is the current one.
           example: "2026-12-04T09:30:15.123Z"
+        tax_year:
+          type: string
+          description:
+            The tax year the submission reports, in the same form as the `tax_year`
+            fields inside it. Omitted when the submission has no tax year.
+          example: "2025-26"
         income_id:
           type: string
           description:
