@@ -4412,6 +4412,11 @@ components:
                 properties:
                   tax_year:
                     type: string
+                    description: The tax year the income relates to. The format differs
+                      by flow. The self-assessment (`mtd`) flow reports the short form
+                      `YYYY-YY` (`2024-25`), the PAYE (`non_mtd`) flow the long form
+                      `YYYY-YYYY` (`2026-2027`). Parse `tax_year` for both forms rather
+                      than one.
                     example: "2024-25"
                   taxable_income:
                     type: string
@@ -4793,7 +4798,10 @@ components:
       properties:
         tax_year:
           type: string
-          description: Tax year the State Pension relates to
+          description: Tax year the State Pension relates to. State Pension comes from
+            the PAYE (`non_mtd`) flow, which reports the long form `YYYY-YYYY`. The
+            self-assessment (`mtd`) flow reports the short form `YYYY-YY` instead, so
+            parse `tax_year` for both forms rather than one.
           example: "2026-2027"
         weekly_amount:
           type: string
@@ -4882,7 +4890,10 @@ components:
       properties:
         tax_year:
           type: string
-          description: Tax year the benefit relates to
+          description: Tax year the benefit relates to. State benefits come from the
+            self-assessment (`mtd`) flow, which reports the short form `YYYY-YY`. The
+            PAYE (`non_mtd`) flow reports the long form `YYYY-YYYY` instead, so parse
+            `tax_year` for both forms rather than one.
           example: "2025-26"
         benefit_type:
           type: string
