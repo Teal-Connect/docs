@@ -564,7 +564,7 @@ curl --request POST \
   "payroll_provider": "Hmrc_Untied",
   "created_at": "2019-05-17T00:00:00.000Z",
   "status": "Pending",
-  "authorization_url": "https://star-client-api.untied.io/authLink/abc123"
+  "authorization_url": "https://api.sandbox.goteal.co/qa/mocks/untied/consent/abc123"
 }
 ```
 
@@ -678,54 +678,6 @@ curl --request GET \
 }
 ```
 
-**State Benefits**
-
-For the self-employed flow (`"flow": "mtd"`), each tax-year submission can also include
-`state_benefits`: the taxable state benefits HMRC holds for the taxpayer. It is omitted
-when there are none and is never returned for the `non_mtd` flow. Entries with
-`"source": "hmrc"` come from HMRC's own records; `"source": "customer"` entries were
-added or amended by the taxpayer in their MTD tax software. Entries with
-`"excluded": true` should not be counted as income.
-
-In sandbox, the `mtd` test user (NINO `SE785342B`) returns HMRC's sample state benefits
-for tax years 2025-26 and 2026-27. HMRC's sandbox returns the same sample list for every
-test taxpayer.
-
-```json
-"state_benefits": [
-  {
-    "tax_year": "2025-26",
-    "benefit_type": "state_pension",
-    "source": "hmrc",
-    "start_date": "2019-08-01T00:00Z",
-    "end_date": null,
-    "amount": "9583.44",
-    "tax_paid": null,
-    "excluded": false
-  },
-  {
-    "tax_year": "2025-26",
-    "benefit_type": "incapacity_benefit",
-    "source": "hmrc",
-    "start_date": "2020-01-01T00:00Z",
-    "end_date": "2020-04-01T00:00Z",
-    "amount": "34345.55",
-    "tax_paid": "345.55",
-    "excluded": true
-  },
-  {
-    "tax_year": "2025-26",
-    "benefit_type": "incapacity_benefit",
-    "source": "customer",
-    "start_date": "2020-02-11T00:00Z",
-    "end_date": "2020-04-12T00:00Z",
-    "amount": "303045.55",
-    "tax_paid": "3443.55",
-    "excluded": false
-  }
-]
-```
-
 **State Pension, Pensions, Tax Debts and Allowances**
 
 For the employed flow (`"flow": "non_mtd"`), each tax-year submission can also include the
@@ -744,8 +696,10 @@ following. Each is omitted when HMRC shows nothing for it, and none is returned 
 
 For self-employed (`mtd`) users, State Pension is returned in `state_benefits` instead.
 
-The sandbox test taxpayers for the `non_mtd` flow return employments only, so these
-fields are not populated in sandbox at the moment. They are returned for live taxpayers.
+The sandbox test taxpayers for the `non_mtd` flow return employments only. Each of those
+employments does carry `type` (`"type": "employment"`); `state_pension`, `debts` and
+`allowances` are not populated in sandbox at the moment. They are returned for live
+taxpayers.
 
 ```json
 "employments": [
