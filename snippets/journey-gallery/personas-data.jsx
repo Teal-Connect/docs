@@ -14,7 +14,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3 --bank-months 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3 --bank-months 3"
     ],
     [
      "Document window",
@@ -41,7 +41,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -63,7 +63,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3 --bank-months 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3 --bank-months 3"
     ],
     [
      "Document window",
@@ -1738,7 +1738,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1760,7 +1760,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1782,7 +1782,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1804,7 +1804,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1826,7 +1826,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1848,7 +1848,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1870,7 +1870,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1892,7 +1892,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1914,7 +1914,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1936,7 +1936,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1958,7 +1958,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -1980,7 +1980,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -2035,7 +2035,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
@@ -3926,7 +3926,7 @@ export const PERSONA_DATA = {
     ],
     [
      "Document generator",
-     "./gradlew :api:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
+     "./gradlew :mock-provider:generateDocumentFixtures --applicant Alice Fixture --payslip-count 3"
     ],
     [
      "Document window",
