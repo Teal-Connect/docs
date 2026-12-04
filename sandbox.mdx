@@ -826,7 +826,7 @@ curl --request GET \
             "status": "active"
           },
           "income": {
-            "tax_year": "2026-27",
+            "tax_year": "2026-2027",
             "taxable_income": "17400.00",
             "tax_paid": "2435.00"
           }
@@ -838,6 +838,10 @@ curl --request GET \
 ```
 
 For the self-employed persona the submission has `self_employments` instead of `employments`.
+
+HMRC returns the tax year in the form it uses for each flow: the `non_mtd` (employed) flow
+returns the long form `"2026-2027"`, while the `mtd` (self-employed) flow returns the short
+form `"2026-27"`. Teal stores whichever form HMRC returned, so match on both when you parse it.
 
 #### Fetch HMRC Income `/gov-connect/entries/connections`
 
