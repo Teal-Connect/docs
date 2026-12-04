@@ -562,6 +562,11 @@ paths:
   "/payroll/entries/{entry_id}":
     delete:
       summary: Deletes an entry for the user
+      description: |
+        Deletes the entry's payslips. For uploaded payslips, the uploaded
+        documents and their files are deleted too, so they are no longer
+        returned by the documents endpoints, and the same file can be uploaded
+        again as a new payslip.
       parameters:
         - in: path
           name: entry_id
@@ -678,6 +683,16 @@ paths:
         The `path` values you submit must match the ones returned by the presign
         step. Any files that failed validation or upload are reported in the
         `payslip_errors` array.
+
+        A file the user already uploaded as a payslip under the same
+        authorisation (the same bytes) is not processed again: the stored
+        payslip is returned in `payroll_submissions`. The same file uploaded
+        under another authorisation, as another document type or for another user
+        is processed as a new upload. A request can mix stored and new
+        files; the response then holds both. If one request
+        contains the same new file more than once, it is processed once and
+        every repeat is reported in `payslip_errors` with the error
+        `Same file as '<file_name>' in this request`.
       security:
         - BearerAuth: []
       requestBody:
@@ -688,7 +703,29 @@ paths:
               "$ref": "#/components/schemas/EntriesPayslipsJsonRequestFileRequest"
       responses:
         "201":
-          description: Created
+          description: Created — at least one new payslip was extracted and saved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - "$ref": "#/components/schemas/PayrollData"
+                  - properties:
+                      payslip_errors:
+                        description: List of errors for payslips that passed validation but failed to upload
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            error:
+                              type: string
+                            file_name:
+                              type: string
+        "200":
+          description: |
+            OK — no new payslip was saved. Every file was already uploaded
+            (its stored payslip is returned in `payroll_submissions`, and
+            `entry_id` is the stored payslip's entry) or could not be
+            processed (see `payslip_errors`).
           content:
             application/json:
               schema:
@@ -1000,6 +1037,16 @@ paths:
         The `path` values you submit must match the ones returned by the presign
         step. Any files that failed validation or extraction are reported in the
         `bank_statement_errors` array.
+
+        A file the user already uploaded as a bank statement under the same
+        authorisation (the same bytes) is not processed again: the stored
+        statement is returned in `bank_statement_submissions`. The same file
+        uploaded under another authorisation, as another document type or for another user
+        is processed as a new upload. A request can mix stored and new
+        files; the response then holds both. If one request
+        contains the same new file more than once, it is processed once and
+        every repeat is reported in `bank_statement_errors` with the error
+        `Same file as '<file_name>' in this request`.
       security:
         - BearerAuth: []
       requestBody:
@@ -1032,7 +1079,11 @@ paths:
                         error:
                           type: string
         "200":
-          description: OK — all files successfully extracted
+          description: |
+            OK — no new bank statement was saved. Every file was already
+            uploaded (its stored statement is returned in
+            `bank_statement_submissions`) or failed (see
+            `bank_statement_errors`).
           content:
             application/json:
               schema:
@@ -1092,6 +1143,9 @@ paths:
         Retrieve paginated bank statement submissions for a given user.
         Each submission includes the extracted data (account information,
         statement period, balance information, and transactions) when available.
+
+        Bank statements collected under an authorisation that has since been
+        revoked are not returned. Expired authorisations do not hide them.
       parameters:
         - in: path
           name: user_id
@@ -1220,6 +1274,16 @@ paths:
         processing. The relevant scan flag (`p45_scan_enabled`,
         `p60_scan_enabled` or `universal_credit_scan_enabled`) must be
         enabled for the user and for the requested `type`.
+
+        A file the user already uploaded as a document of the requested
+        `type` under the same authorisation (the same bytes) is not processed again: the stored
+        document is returned in `documents`. The same file uploaded under
+        another authorisation, as another document type or for another user
+        is processed as a new upload. A request can mix stored and new
+        files; the response then holds both. If one request
+        contains the same new file more than once, it is processed once and
+        every repeat is reported in `errors` with the error
+        `Same file as '<file_name>' in this request`.
       security:
         - BearerAuth: []
       requestBody:
@@ -1236,7 +1300,10 @@ paths:
               schema:
                 "$ref": "#/components/schemas/DocScanUploadResponse"
         "200":
-          description: OK — no files were extracted; see `errors` for details
+          description: |
+            OK — no new document was saved. Every file was already uploaded
+            (its stored document is returned in `documents`) or failed (see
+            `errors`).
           content:
             application/json:
               schema:
