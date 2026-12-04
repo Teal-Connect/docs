@@ -4527,10 +4527,13 @@ components:
                     description: One of `payslip`, `bank_statement`, `p45`, `p60`,
                       `universal_credit` or `document`
                   trust_score:
-                    "$ref": "#/components/schemas/TrustScore"
+                    type: string
                     nullable: true
-                    description: Null when the document has no trust score, for example
-                      when there were too few documents to judge
+                    enum: [Low, Medium, High, null]
+                    example: High
+                    description: The document trust score assessment. Null when the
+                      document has no trust score, for example when there were too
+                      few documents to judge
     TrustFinding:
       type: object
       required: [category, fact, outcome, values]
