@@ -2111,11 +2111,9 @@ paths:
       Retrieve the Gov Connect (HMRC) income data that has been submitted for a user,
       either through a connected Gov Connect account or fetched via
       `POST /gov-connect/entries/connections`. The response contains submissions in the
-      Making Tax Digital (MTD) shape.
-
-      A tax year is listed once for every version of its data: when a later fetch
-      returns different figures for a tax year, the earlier submission stays in the
-      list. The figures are running totals for the tax year. For each tax year, use
+      Making Tax Digital (MTD) shape. A tax year is listed once for every version of
+      its data. When a later fetch returns different figures for a tax year, the
+      earlier submission stays in the list. The figures are running totals for the tax year. For each tax year, use
       the submission with the latest `created_at` and do not add the versions
       together. Submissions are ordered newest first.
     get:
