@@ -2656,6 +2656,9 @@ components:
         payroll_connections_enabled:
           type: boolean
           description: Determines if payroll connections feature is enabled for this user. Overrides the same setting if present in client level configuration.
+        bank_statement_enabled:
+          type: boolean
+          description: Determines if bank statement upload is enabled for this user. Overrides the same setting if present in client level configuration.
         p45_scan_enabled:
           type: boolean
           description: Determines if P45 document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
