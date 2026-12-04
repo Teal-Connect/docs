@@ -2987,7 +2987,7 @@ components:
           nullable: true
           description: The screen announced before this one; null the first time a screen is
             announced for the applicant (normally `consent`, when the user is created).
-          enum: [consent, nin_capture, connect, payroll_gaps_options, summary, nin_verification_failed]
+          enum: [consent, nin_capture, connect, payroll_gaps_options, summary, nin_verification_failed, null]
           example: consent
         screen:
           type: string
