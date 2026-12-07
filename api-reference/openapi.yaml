@@ -4362,15 +4362,17 @@ components:
         tax_year:
           type: string
           description:
-            The tax year the submission reports, in the same form as the `tax_year`
-            fields inside it. Omitted when the submission has no tax year.
-          example: "2025-26"
+            The tax year the submission reports, always in the form `YYYY-YYYY`, on
+            both the self-assessment (`mtd`) and PAYE (`non_mtd`) flows. Every
+            `tax_year` field inside the submission uses the same form. Omitted when the
+            submission has no tax year.
+          example: "2025-2026"
         income_id:
           type: string
           description:
             Fingerprint of the submission's content. It changes whenever the data for
             the tax year changes, so do not use it to match a tax year across fetches.
-          example: "2025-26:emp:se:prop"
+          example: "462cb6f0ca01d327ca47f3cd767089db"
         identity:
           type: object
           properties:
