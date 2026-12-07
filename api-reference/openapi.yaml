@@ -4412,12 +4412,10 @@ components:
                 properties:
                   tax_year:
                     type: string
-                    description: The tax year the income relates to. The format differs
-                      by flow. The self-assessment (`mtd`) flow reports the short form
-                      `YYYY-YY` (`2024-25`), the PAYE (`non_mtd`) flow the long form
-                      `YYYY-YYYY` (`2026-2027`). Parse `tax_year` for both forms rather
-                      than one.
-                    example: "2024-25"
+                    description: The tax year the income relates to, always in the form
+                      `YYYY-YYYY` on both the self-assessment (`mtd`) and PAYE
+                      (`non_mtd`) flows.
+                    example: "2024-2025"
                   taxable_income:
                     type: string
                     example: "28100.91"
@@ -4448,7 +4446,7 @@ components:
                 properties:
                   tax_year:
                     type: string
-                    example: "2024-25"
+                    example: "2024-2025"
                   turnover:
                     type: string
                     example: "92500.00"
@@ -4481,7 +4479,7 @@ components:
                 example: XPIS1
               tax_year:
                 type: string
-                example: "2024-25"
+                example: "2024-2025"
               rent_received:
                 type: string
                 example: "747.45"
@@ -4539,7 +4537,7 @@ components:
                 example: XFIS12345678901
               tax_year:
                 type: string
-                example: "2025-26"
+                example: "2025-2026"
               rent_received:
                 type: string
                 example: "440.31"
@@ -4582,7 +4580,7 @@ components:
           properties:
             tax_year:
               type: string
-              example: "2025-26"
+              example: "2025-2026"
             uk_dividends:
               type: string
               example: "1200.00"
@@ -4606,7 +4604,7 @@ components:
           properties:
             tax_year:
               type: string
-              example: "2025-26"
+              example: "2025-2026"
             foreign_pensions:
               type: array
               items:
@@ -4616,7 +4614,7 @@ components:
           properties:
             tax_year:
               type: string
-              example: "2025-26"
+              example: "2025-2026"
             uk_interest_taxed:
               type: string
               description: Total taxed UK interest.
@@ -4660,7 +4658,7 @@ components:
           properties:
             tax_year:
               type: string
-              example: "2025-26"
+              example: "2025-2026"
             foreign_earnings_not_taxable_uk:
               type: string
               example: "388.81"
@@ -4683,7 +4681,7 @@ components:
           properties:
             tax_year:
               type: string
-              example: "2025-26"
+              example: "2025-2026"
             disposals:
               type: array
               items:
@@ -4798,10 +4796,7 @@ components:
       properties:
         tax_year:
           type: string
-          description: Tax year the State Pension relates to. State Pension comes from
-            the PAYE (`non_mtd`) flow, which reports the long form `YYYY-YYYY`. The
-            self-assessment (`mtd`) flow reports the short form `YYYY-YY` instead, so
-            parse `tax_year` for both forms rather than one.
+          description: Tax year the State Pension relates to, in the form `YYYY-YYYY`
           example: "2026-2027"
         weekly_amount:
           type: string
@@ -4890,11 +4885,8 @@ components:
       properties:
         tax_year:
           type: string
-          description: Tax year the benefit relates to. State benefits come from the
-            self-assessment (`mtd`) flow, which reports the short form `YYYY-YY`. The
-            PAYE (`non_mtd`) flow reports the long form `YYYY-YYYY` instead, so parse
-            `tax_year` for both forms rather than one.
-          example: "2025-26"
+          description: Tax year the benefit relates to, in the form `YYYY-YYYY`
+          example: "2025-2026"
         benefit_type:
           type: string
           description:
