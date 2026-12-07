@@ -3806,14 +3806,20 @@ components:
             ]
     PayrollSubmission:
       type: object
+      description: >-
+        One payroll record. If your Teal account is set up to exclude some
+        payroll fields, those fields are left out of every payroll record we
+        send you: API responses, webhook payloads, PDF reports and exports.
+        A field can be excluded on its own (for example
+        `identity_information.date_of_birth`) or with a whole section (for
+        example `income_information`), so any of these sections may be absent.
+        Teal still stores the full record. Contact Teal to change which fields
+        are excluded.
       required:
         - id
         - account_id
         - entry_id
         - created_at
-        - identity_information
-        - employment_information
-        - income_information
       properties:
         id:
           type: string
