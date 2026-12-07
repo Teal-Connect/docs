@@ -706,6 +706,8 @@ Persona `hmrc-employed-authorised`, or the self-employed variant `hmrc-self-empl
 |---|---|---|---|
 | `hmrc-employed-authorised` | Hmrc Persona01, born 1990-01-01, postcode ZZ99 9ZZ | QQ000001A | `non_mtd` |
 | `hmrc-self-employed-authorised` | Hmrc Persona02, born 1990-01-01, postcode ZZ99 9ZZ | QQ000002A | `mtd` |
+| `hmrc-self-employed-state-benefits` | Hmrc Persona11, born 1957-09-12, postcode ZZ99 9ZZ | QQ000011A | `mtd` |
+| `hmrc-employed-pensioner` | Hmrc Persona12, born 1955-03-15, postcode ZZ99 9ZZ | QQ000012A | `non_mtd` |
 
 The HMRC consent page of the sandbox is a "Teal sandbox — test page", not HMRC. HMRC must be enabled (`hmrc_enabled`), and the applicant's details come from the user, so create the user with the persona's NI number.
 
@@ -765,7 +767,7 @@ curl --request POST \
 ```json
 {
   "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
-  "payroll_provider": "hmrc_untied",
+  "payroll_provider": "Hmrc_Untied",
   "created_at": "2026-12-02T10:35:00.000Z",
   "status": "Pending",
   "authorization_url": "https://api.sandbox.goteal.co/qa/mocks/untied/consent/3f1c0b9a1e2d4a5b9c8d0e1f2a3b4c5d"
@@ -816,6 +818,8 @@ curl --request GET \
       "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
       "entry_id": "1b2c3d4e-5f6a-7b8c-9d0e-1f2a3b4c5d6e",
       "authorisation_id": "9f8e7d6c-5b4a-3210-fedc-ba9876543210",
+      "created_at": "2026-12-07T16:34:29.353Z",
+      "tax_year": "2026-2027",
       "identity": {
         "ni_number": "QQ000001A"
       },
@@ -823,6 +827,7 @@ curl --request GET \
         {
           "employment": {
             "employer_name": "Northwind Test Logistics Ltd",
+            "type": "employment",
             "status": "active"
           },
           "income": {
@@ -839,9 +844,10 @@ curl --request GET \
 
 For the self-employed persona the submission has `self_employments` instead of `employments`.
 
-HMRC returns the tax year in the form it uses for each flow: the `non_mtd` (employed) flow
-returns the long form `"2026-2027"`, while the `mtd` (self-employed) flow returns the short
-form `"2026-27"`. Teal stores whichever form HMRC returned, so match on both when you parse it.
+Every `tax_year`, at the top level and inside the submission, is in the form `YYYY-YYYY`
+(`"2026-2027"`) on both flows. When a later fetch returns different figures for a tax year,
+the earlier submission stays in the list: use the one with the latest `created_at` for each
+`account_id` and `tax_year`, and do not add them together.
 
 #### Fetch HMRC Income `/gov-connect/entries/connections`
 
