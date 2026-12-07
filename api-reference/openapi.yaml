@@ -2108,7 +2108,12 @@ paths:
       Retrieve the Gov Connect (HMRC) income data that has been submitted for a user,
       either through a connected Gov Connect account or fetched via
       `POST /gov-connect/entries/connections`. The response contains submissions in the
-      Making Tax Digital (MTD) shape.
+      Making Tax Digital (MTD) shape. A tax year is listed once for every version of
+      its data. When a later fetch returns different figures for a tax year, the
+      earlier submission stays in the list. The figures are running totals for the tax year. For each `account_id` and
+      `tax_year`, use the submission with the latest `created_at` and do not add the
+      versions together. Submissions are ordered newest first, and the versions of a
+      tax year can fall on different pages.
     get:
       summary: Returns all Gov Connect (HMRC) income submissions for a user
       parameters:
@@ -4328,7 +4333,7 @@ components:
         A single Gov Connect (HMRC) income submission in the Making Tax Digital (MTD)
         shape. Only the fields present for the taxpayer are returned; empty fields are
         omitted. All monetary values are returned as strings.
-      required: [id, account_id, entry_id, authorisation_id]
+      required: [id, account_id, entry_id, authorisation_id, created_at]
       properties:
         id:
           type: string
@@ -4347,10 +4352,28 @@ components:
           type: string
           format: uuid
           example: 9f8e7d6c-5b4a-3210-fedc-ba9876543210
+        created_at:
+          type: string
+          format: date-time
+          description:
+            When the submission was stored (ISO 8601, UTC). When a tax year of an
+            account is listed more than once, the submission with the latest
+            `created_at` is the current one.
+          example: "2026-12-04T09:30:15.123Z"
+        tax_year:
+          type: string
+          description:
+            The tax year the submission reports, always in the form `YYYY-YYYY`, on
+            both the self-assessment (`mtd`) and PAYE (`non_mtd`) flows. Every
+            `tax_year` field inside the submission uses the same form. Omitted when the
+            submission has no tax year.
+          example: "2025-2026"
         income_id:
           type: string
-          description: Stable identifier for the income record
-          example: "2025-26:emp:se:prop"
+          description:
+            Fingerprint of the submission's content. It changes whenever the data for
+            the tax year changes, so do not use it to match a tax year across fetches.
+          example: "462cb6f0ca01d327ca47f3cd767089db"
         identity:
           type: object
           properties:
