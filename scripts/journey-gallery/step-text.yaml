@@ -1,0 +1,177 @@
+# Step text for the journey guides, one entry per screen (journey graph node id).
+# DRAFT, NEEDS REVIEW: written for the first gallery snapshot from the graph's node titles and edge triggers
+# (product ui/journeys). The graph text is written for engineers, so the public wording is drafted here.
+# A person reviews this file once per snapshot and then sets `status: reviewed`.
+# 2026-11-30: wording checked against the screenshots of runs 20261118T075500Z and 2026-11-30 (staging-lucho), so
+# button and heading names are the app's own. Still `draft` until a person reviews it.
+#
+#   title: what the screen is called in the guide
+#   what:  what the applicant sees
+#   do:    what to enter or click (persona values are added by the guide where they apply)
+status: draft
+screens:
+  clientApp:
+    title: Your application
+    what: The applicant starts in your own app or site, where the Teal link comes from and where they return.
+    do: Open the link you created for the test user.
+  consent:
+    title: Consent
+    what: >-
+      What will be shared, who sees it, for how long, and that the applicant can withdraw their authorisation.
+      Continuing gives consent.
+    do: Click "Continue".
+  ninCapture:
+    title: Payroll search
+    what: >-
+      Teal searches payroll records using the details you sent (Direct Connections); while it searches the applicant
+      sees "Loading.". When there's no match and
+      the NI number question is on, the applicant is asked for their National Insurance number. When there's
+      still no match, they see "We couldn't find your payroll records" and the other ways to share income.
+    do: Wait for the search. If you're asked for an NI number, enter the persona's NI number.
+  journeyError:
+    title: Something went wrong
+    what: '"Something went wrong. We couldn''t load the next step."' 
+    do: Click "Try again".
+  connect:
+    title: Find your employer
+    what: >-
+      "Find your employer": the applicant searches for their employer, or picks another way to share income
+      ("Can't find your employer? Add it", the Self-employed tab, "Upload payslips instead"). When payroll sign-in
+      is off it is "Choose how to share your income" with the methods that are on (Connect with HMRC, Upload your
+      payslips, Share your bank statements). When only one method is on, it opens that method straight away.
+    do: Search for and pick the persona's employer, or choose the option the step names.
+  employerPayroll:
+    title: Payroll provider
+    what: >-
+      "Which payroll does <employer> use?": the payroll providers the chosen employer uses, and "My payroll isn't
+      listed". Some providers then ask which of their products the applicant signs in to.
+    do: Pick the persona's payroll provider.
+  signin:
+    title: Payroll sign-in
+    what: >-
+      "Sign in to <provider>": the applicant signs in with the details they use for their payslips. A rejected
+      sign-in stays on this screen with "That didn't work. Check your password".
+    do: Enter the persona's username and password and click "Continue".
+  mfa:
+    title: Second sign-in check
+    what: The payroll provider asks for a second check, such as a one-time code or some characters of a PIN.
+    do: Enter the persona's code and click "Continue".
+  options:
+    title: Other ways to share income
+    what: >-
+      Shown after "Having trouble signing in?", or as "We couldn't connect to <provider>" when the provider is
+      unavailable: the other ways to share income that are on (HMRC, payslips), and resetting the password.
+    do: Pick the option the step names.
+  reset:
+    title: Reset your payroll password
+    what: Help to reset the payroll password at the provider.
+    do: Follow the reset steps, then sign in again.
+  upload:
+    title: Upload payslips
+    what: >-
+      "Add your payslips" from the period you check, as PDFs. When months are still missing it shows "More
+      payslips needed" and the missing months.
+    do: Upload the persona's payslip files and click "Continue".
+  bankStatementsUpload:
+    title: Upload bank statements
+    what: '"Add your bank statements" as PDFs, one per bank account.'
+    do: Upload the persona's bank statement files and click "Continue".
+  documentUpload:
+    title: Upload a supporting document
+    what: >-
+      The applicant uploads a supporting document: a P45, P60 or Universal Credit statement, or bank statements for
+      the affordability check. Each can be skipped ("I don't have it").
+    do: Upload the persona's document.
+  hmrcEntry:
+    title: Employed or self-employed
+    what: '"How do you earn your income?": employed or self-employed, which picks the right HMRC route.'
+    do: Click "I'm employed", or "I'm self-employed" for Making Tax Digital.
+  hmrcNonMtd:
+    title: Connect HMRC (employed)
+    what: >-
+      "Connecting to HMRC", then "Sign in to HMRC": HMRC's sign-in opens in a new window and this page moves on once
+      the applicant has signed in ("Choose another way" is there too). If HMRC doesn't share the records, it says
+      "HMRC didn't share your records" with "Try HMRC again" and another way.
+    do: Continue to HMRC.
+  hmrcDetails:
+    title: Details HMRC needs (Making Tax Digital)
+    what: >-
+      The details HMRC needs for a self-employed applicant: the NI number, asked only when none is on file. Then
+      "Connecting to HMRC": HMRC's sign-in opens on HMRC's website and the applicant comes back here after it.
+    do: Enter the persona's NI number if asked, and continue to HMRC.
+  hmrcSite:
+    title: HMRC sign-in
+    what: >-
+      HMRC's own sign-in, through Teal's HMRC partner. It opens in a popup for employed applicants and as a redirect
+      for Making Tax Digital. In sandbox a Teal test page stands in for it, as pictured here.
+    do: On the test page, click "Continue". On a real application the applicant signs in to HMRC and allows access.
+  providerSite:
+    title: Payroll provider sign-in
+    what: >-
+      The payroll provider's own sign-in page, where the applicant signs in and is sent back to Teal. In sandbox a
+      Teal test page stands in for it, as pictured here.
+    do: On the test page, click "Continue". On a real application the applicant signs in at their payroll provider.
+  result:
+    title: Result
+    what: >-
+      Teal reads the connection or upload ("Collecting your payslips. This can take a minute.", then "Signed in.
+      Done.") and moves on by itself. If it fails, it says so ("Problems connecting your account").
+    do: Wait. The next screen opens by itself.
+  payrollGapsOptions:
+    title: Missing pay periods
+    what: >-
+      "We're missing a few months": the missing months, and the sources that can fill them (payslips, HMRC), or
+      "Finish without them".
+    do: Pick the option the step names, or "Finish without them".
+  summary:
+    title: Check what you'll share
+    what: >-
+      Everything that will be shared with you (income sources, documents, any months still missing), with "Add
+      another income source".
+    do: Click "Confirm and share".
+  ninVerificationFailed:
+    title: We couldn't find your payroll records
+    what: >-
+      There was no match and no other way to share income is on. The applicant is told you'll review the
+      application (with a return address, "Back to" your app).
+    do: Nothing more to do. The application comes to you for review.
+  finished:
+    title: Finished
+    what: '"Thanks. <Your company> will review your application." Nothing could be shared; you review it.' 
+    do: Close the page.
+  done:
+    title: Done
+    what: >-
+      "Done. Your income has been shared with <your company>." With a return address the applicant goes back to your
+      app instead.
+    do: Click "Close", or "Back to" your app.
+  invalidLink:
+    title: Invalid or expired link
+    what: '"This link has expired. Ask whoever sent it for a new one."' 
+    do: Create a new link for the user.
+  leftFlow:
+    title: The applicant leaves
+    what: The applicant closes the page without finishing.
+    do: Nothing.
+# What to do on a screen when it depends on where the path goes next, keyed "<screen>><next screen>".
+transitions:
+  connect>upload: Click "Upload payslips instead".
+  connect>hmrcDetails: Open the "Self-employed" tab and click "Connect with HMRC".
+  connect>hmrcEntry: Payroll sign-in is off, so this screen goes straight to the HMRC choice. Continue.
+  connect>bankStatementsUpload: Continue to the bank statements upload.
+  connect>documentUpload: Continue to the document upload.
+  connect>clientApp: Click the option to go back to your app without connecting.
+  connect>employerPayroll: Search for the persona's employer and pick it.
+  connect>signin: Click "Can't find your employer? Add it", add the employer and pick the payroll provider.
+  options>upload: Click "Upload your payslips".
+  options>hmrcNonMtd: Click "Connect with HMRC".
+  hmrcEntry>hmrcNonMtd: Click "I'm employed".
+  hmrcEntry>hmrcDetails: Click "I'm self-employed".
+  hmrcNonMtd>upload: HMRC doesn't share the records. Under "Choose another way", click "Upload your payslips".
+  ninCapture>connect: The search finds no payroll match. If you're asked for an NI number, skip it or enter the persona's.
+  ninCapture>result: The search finds the persona's payroll. If you're asked for an NI number, enter the persona's.
+  signin>options: Sign in with the persona's details. The sign-in is rejected; click "Having trouble signing in?".
+  payrollGapsOptions>summary: Click "Finish without them".
+  summary>clientApp: Click "Confirm and share". You go back to your app (the return address).
+  summary>finished: Click "Confirm and share".
+  consent>ninCapture: Click "Continue".
