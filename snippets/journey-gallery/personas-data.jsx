@@ -133,10 +133,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "GU1 3XL"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -168,10 +164,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "B1 1TT"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -203,10 +195,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "CF10 1EP"
-    ],
-    [
-     "Direct providers",
-     "iris,sage"
     ]
    ],
    "description": null,
@@ -238,10 +226,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "L1 8JQ"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -273,10 +257,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "EH3 9AA"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -308,10 +288,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "SE15 4QL"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -343,10 +319,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "NG1 5FS"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -378,10 +350,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "BS1 5TR"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -413,10 +381,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "PL1 2AA"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -448,10 +412,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "E2 7DG"
-    ],
-    [
-     "Direct providers",
-     ""
     ]
    ],
    "description": null,
@@ -535,10 +495,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "E1 6PG"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -570,10 +526,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "LS6 2QT"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -605,10 +557,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "CB2 1TN"
-    ],
-    [
-     "Direct providers",
-     "iris,sage"
     ]
    ],
    "description": null,
@@ -640,10 +588,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "SA1 3SN"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -675,10 +619,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "YO1 7HH"
-    ],
-    [
-     "Direct providers",
-     "iris,sage"
     ]
    ],
    "description": null,
@@ -710,10 +650,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "CV1 5FB"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -797,10 +733,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "AB10 1XG"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -884,10 +816,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "LE1 6RP"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -919,10 +847,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "NE1 7RU"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -1006,10 +930,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "M13 9WL"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -1041,10 +961,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "LL57 2DG"
-    ],
-    [
-     "Direct providers",
-     "iris,sage,bright"
     ]
    ],
    "description": null,
@@ -2173,7 +2089,7 @@ export const PERSONA_DATA = {
    "api_journeys": 4
   },
   {
-   "id": "sage-bei-only-employment",
+   "id": "direct-bei-only-employment",
    "source": "Direct Connection",
    "outcome": "succeeded",
    "inputs": [
@@ -2192,10 +2108,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "BD1 1HY"
-    ],
-    [
-     "Direct providers",
-     "sage"
     ]
    ],
    "description": null,
