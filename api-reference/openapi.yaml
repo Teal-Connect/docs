@@ -2746,6 +2746,19 @@ components:
           type: boolean
           description: Determines if payroll connections feature is enabled for this client. When disabled, the payroll connections endpoint will return an error.
           example: true
+        hmrc_enabled:
+          type: boolean
+          deprecated: true
+          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets both, unless the request also sets one of them. In a response it is true when either is on.
+          example: false
+        hmrc_paye_enabled:
+          type: boolean
+          description: Determines if HMRC PAYE, for employed applicants, is enabled client-wide.
+          example: false
+        hmrc_self_employed_enabled:
+          type: boolean
+          description: Determines if HMRC self-employed (Making Tax Digital), for self-employed applicants, is enabled client-wide.
+          example: false
         p45_scan_enabled:
           type: boolean
           description: Determines if P45 document scanning is enabled client-wide. Gates new doc-scan uploads; existing extracts are still returned by the P45 list endpoint.
