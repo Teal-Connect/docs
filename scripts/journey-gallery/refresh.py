@@ -109,7 +109,9 @@ def public_text(text: str) -> str:
 INTERNAL = re.compile(r"\b[A-Za-z][\w.-]*#\d+\b|\b(user|owner|product) decision\b|\bexcluded_on\b|\bpersona removed\b|"
                       r"\bresolver\b|\bgap item\b|\bblocked_by\b|\bTD\d\b|"
                       # Teal's own environments: a public page names none (the sandbox is "the sandbox").
-                      r"\bstaging-[a-z0-9]+\b|\bsandbox-(?:\d+|staging|production)\b|\bproduction-\d+\b", re.I)
+                      r"\bstaging-[a-z0-9]+\b|\bsandbox-(?:\d+|staging|production)\b|\bproduction-\d+\b|"
+                      # The Direct Connection providers: the docs say "Direct Connections", never which ones.
+                      r"\b(?:iris|sage|bright)\b", re.I)
 
 
 def esc(text) -> str:
@@ -698,18 +700,27 @@ PUBLIC_SOURCES = {"Direct Connection", "Payroll sign-in", "OAuth", "Employer sea
                   "Bank statements", "Failures", "Test controls"}
 
 
+# Direct Connection providers a persona id may name; its public id says "direct" instead.
+DIRECT_PROVIDER_ID = re.compile(r"^(iris|sage|bright)-", re.I)
+
+
+def public_persona_id(pid: str) -> str:
+    return DIRECT_PROVIDER_ID.sub("direct-", pid)
+
+
 def persona_index(raw: dict, data: dict) -> dict:
     shown = {j["id"]: j["title"] for j in data["journeys"]}
     out = []
     for e in raw["entries"]:
         if e["source"] not in PUBLIC_SOURCES:
             continue
-        inputs = [[k, v] for k, v in e["inputs"] if k != "Generator"]
+        # Which Direct Connection holds a persona is not public: the docs name no Direct Connection provider.
+        inputs = [[k, v] for k, v in e["inputs"] if k not in ("Generator", "Direct providers")]
         name = next((v for k, v in inputs if k == "Name"), "")
         if name.strip().lower() in DEMO_PERSONAS:
             continue
         webapp = sorted({p["journey"] for p in e["journeys"].get("webapp", [])})
-        out.append({"id": e["id"], "source": e["source"], "outcome": e["outcome"], "inputs": inputs,
+        out.append({"id": public_persona_id(e["id"]), "source": e["source"], "outcome": e["outcome"], "inputs": inputs,
                     "description": public_text(e["description"]) if e.get("description") else None,
                     "journeys": [{"id": jid, "title": shown[jid]} for jid in webapp if jid in shown],
                     "api_journeys": len({p["journey"] for p in e["journeys"].get("api", [])})})
