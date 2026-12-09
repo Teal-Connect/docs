@@ -141,15 +141,7 @@ paths:
           description: ID of the user to delete.
       responses:
         "204":
-          description: No Content
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: User deleted successfully.
+          description: No Content. The user and its data are deleted; there is no response body.
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -584,7 +576,8 @@ paths:
       account, it does not matter if it was established via your own call to
       `POST /accounts` or via the Teal WebUI. Note that any new data retrieved via
       `/payroll/entries/connections` is persisted on Teal's storage and can be retrieved using
-      the `/payroll/{user_id}` endpoint.
+      the `/payroll/{user_id}` endpoint. The response only reports how many payroll
+      submissions were retrieved; it does not contain the payroll data itself.
     post:
       summary: Connects a user account to a payroll provider
       parameters:
@@ -605,12 +598,18 @@ paths:
                   description: The account id to use to connect to the payroll provider
                   example: 95a0e70b-fe02-4f47-aef9-2efff279df71
       responses:
-        "201":
-          description: Created
+        "200":
+          description: OK — no new payroll data was returned
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/PayrollData"
+                "$ref": "#/components/schemas/ConnectionResult"
+        "201":
+          description: Created — payroll data was fetched and stored. Retrieve it with `GET /payroll/{user_id}`.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ConnectionResult"
         "400":
           "$ref": "#/components/responses/BadRequest"
         "401":
@@ -700,6 +699,11 @@ paths:
   "/payroll/{user_id}":
     get:
       summary: Returns all payroll from the system that the user has access to
+      description: >-
+        `payroll_submissions` are ordered by pay date, newest first. When a
+        payslip has no pay date, its pay interval end (then start) is used;
+        payslips with no date at all come last. Payslips with the same date are
+        ordered by employer name. `offset` and `limit` page through this order.
       parameters:
         - in: path
           name: user_id
@@ -724,7 +728,7 @@ paths:
             type: integer
             format: int32
             minimum: 1
-            maximum: 100
+            maximum: 1000
             default: 100
         - name: account_id
           in: query
@@ -785,6 +789,69 @@ paths:
                 "$ref": "#/components/schemas/Error"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+  "/expenditure/{user_id}/ons":
+    get:
+      summary: Returns monthly ONS V3.0 affordability estimates for a user
+      description: |
+        Estimates cost of living and housing from the user's payroll periods,
+        date of birth, and postcode using the Teal V3.0 ONS Family Spending
+        model (table A6).
+
+        Net pay is split across calendar months by overlapping days. Age is
+        taken as of the last day of each month from that period's date of
+        birth (else the user's) and adjusts cost of living only.
+        Region (from each period's postcode prefix, else the user's first
+        postcode that has an ONS region) adjusts housing only.
+
+        Months are skipped, not returned, when their net pay is zero or
+        negative (refunds, reversals) or when no postcode for the month has
+        an ONS region (for example GY, JE, IM or an unknown postcode).
+
+        `404` lists each missing or invalid input as its own string in
+        `errors`:
+        - `User [<user_id>] not found`
+        - `[date_of_birth] param is missing on the user and its payslips`
+        - `[post_codes] param is missing on the user and its payslips`
+        - `[date_of_birth] param <date> is after the payslip month`
+        - `[date_of_birth] param <date> gives an age over 150, the ONS model limit`
+        - `Postcode <postcode> has no ONS region; supported: England, Wales, Scotland, Northern Ireland`
+          (only when no month has a postcode with a region)
+        - `payroll periods are missing`
+        - `payroll periods have no positive net pay`
+      parameters:
+        - in: path
+          name: user_id
+          schema:
+            type: string
+            format: uuid
+          required: true
+          description: ID of the user to estimate expenditure for
+      responses:
+        "200":
+          description: Monthly expenditure estimates
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/OnsExpenditureResponse"
+              example:
+                expenditures:
+                  - date: "2026-01-01T12:00Z"
+                    cost_of_living: "333.21"
+                    housing: "372.96"
+                    total: "706.17"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          description: User not found, or required inputs are missing or invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                errors:
+                  - "[date_of_birth] param is missing on the user and its payslips"
+                  - "[post_codes] param is missing on the user and its payslips"
+                  - payroll periods are missing
   "/documents/{document_id}":
     get:
       summary: Retrieve a document by id
@@ -856,6 +923,7 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
     delete:
       summary: Deletes a document by id
+      description: Deletes the document and, for scanned documents (P45, P60 or Universal Credit), the linked scan extract.
       parameters:
         - in: path
           name: document_id
@@ -915,9 +983,7 @@ paths:
           required: false
           schema:
             type: string
-            enum:
-              - payslip
-              - bank_statement
+            enum: [payslip, bank_statement, p45, p60, universal_credit]
       responses:
         "200":
           description: Document response
@@ -1166,6 +1232,324 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+  "/doc-scan/presign":
+    put:
+      summary: Generate presigned URLs for document scan uploads
+      parameters:
+        - "$ref": "#/components/parameters/XAuthorisationId"
+      description: |
+        Generates short-lived presigned URLs that you can use to upload
+        documents (P45, P60, or Universal Credit statements) directly to
+        Teal-managed storage, before submitting them for scanning and
+        extraction with `POST /doc-scan`.
+
+        The request must include at least one file, file names must not
+        contain `/`, and at most 12 files can be requested at once. At least
+        one of `p45_scan_enabled`, `p60_scan_enabled` or
+        `universal_credit_scan_enabled` must be enabled for the user (see
+        client and user configuration).
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/DocScanPresignRequest"
+      responses:
+        "200":
+          description: Presigned URLs generated successfully
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DocScanPresignResponse"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedBearer"
+        "403":
+          description: Forbidden — the user has no valid authorisation
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/doc-scan":
+    post:
+      summary: Submit previously uploaded documents for scanning and extraction
+      parameters:
+        - "$ref": "#/components/parameters/XAuthorisationId"
+      description: |
+        Uploading documents for doc scan is a three-step flow:
+          1. Request upload slots with `PUT /doc-scan/presign`, providing each
+             PDF file name (and optional external identifier). The response
+             includes `presigned_url` and `path` values for every requested
+             file.
+          2. Upload the PDF content to every `presigned_url` using an HTTP
+             `PUT` request with `Content-Type: application/octet-stream`.
+          3. Call this endpoint with the `path` (and optional
+             `external_document_id`) of every uploaded file so Teal can
+             extract the document data.
+
+        `type` (`p45`, `p60` or `universal_credit`) is required and tells
+        Teal which document type to extract.
+
+        Each `path` must start with `{client_name}/{user_id}/`. A maximum of
+        12 files can be submitted at once and each file must be 10 MB or
+        smaller. The uploaded files are deleted from storage after
+        processing. The relevant scan flag (`p45_scan_enabled`,
+        `p60_scan_enabled` or `universal_credit_scan_enabled`) must be
+        enabled for the user and for the requested `type`.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/DocScanUploadRequest"
+      responses:
+        "201":
+          description: Created — document(s) extracted and saved
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DocScanUploadResponse"
+        "200":
+          description: OK — no files were extracted; see `errors` for details
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DocScanUploadResponse"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedBearer"
+        "403":
+          description: Forbidden — the user has no valid authorisation
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/p45/{user_id}":
+    get:
+      summary: Returns all P45 extracts for a user
+      description: |
+        Retrieve paginated P45 scan extracts for a given user. Each document
+        includes the extracted P45 data, the extraction
+        probability, and details of the underlying uploaded document.
+
+        Extracts collected under an authorisation that has since been
+        revoked are not returned. Expired authorisations do not hide them.
+      parameters:
+        - in: path
+          name: user_id
+          schema:
+            type: string
+            format: uuid
+          required: true
+          description: ID of the user to get P45 extracts for
+        - name: offset
+          in: query
+          description: The offset to start at
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          description: The number of items to return
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: created_after
+          in: query
+          description: Filter out documents created before the given date
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2024-01-01T00:00:00.000Z
+        - name: created_before
+          in: query
+          description: Filter out documents created after the given date
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2024-12-31T23:59:59.000Z
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pagination:
+                    "$ref": "#/components/schemas/Pagination"
+                  documents:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/DocScanDocument"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
+  "/p60/{user_id}":
+    get:
+      summary: Returns all P60 extracts for a user
+      description: |
+        Retrieve paginated P60 scan extracts for a given user. Each document
+        includes the extracted P60 data, the extraction
+        probability, and details of the underlying uploaded document.
+
+        Extracts collected under an authorisation that has since been
+        revoked are not returned. Expired authorisations do not hide them.
+      parameters:
+        - in: path
+          name: user_id
+          schema:
+            type: string
+            format: uuid
+          required: true
+          description: ID of the user to get P60 extracts for
+        - name: offset
+          in: query
+          description: The offset to start at
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          description: The number of items to return
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: created_after
+          in: query
+          description: Filter out documents created before the given date
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2024-01-01T00:00:00.000Z
+        - name: created_before
+          in: query
+          description: Filter out documents created after the given date
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2024-12-31T23:59:59.000Z
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pagination:
+                    "$ref": "#/components/schemas/Pagination"
+                  documents:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/DocScanDocument"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
+  "/universal-credit/{user_id}":
+    get:
+      summary: Returns all Universal Credit extracts for a user
+      description: |
+        Retrieve paginated Universal Credit scan extracts for a given user.
+        Each document includes the extracted Universal Credit data, the
+        extraction probability, and details of the underlying
+        uploaded document.
+
+        Extracts collected under an authorisation that has since been
+        revoked are not returned. Expired authorisations do not hide them.
+      parameters:
+        - in: path
+          name: user_id
+          schema:
+            type: string
+            format: uuid
+          required: true
+          description: ID of the user to get Universal Credit extracts for
+        - name: offset
+          in: query
+          description: The offset to start at
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          description: The number of items to return
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            maximum: 1000
+            default: 100
+        - name: created_after
+          in: query
+          description: Filter out documents created before the given date
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2024-01-01T00:00:00.000Z
+        - name: created_before
+          in: query
+          description: Filter out documents created after the given date
+          required: false
+          schema:
+            type: string
+            format: date-time
+            example: 2024-12-31T23:59:59.000Z
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pagination:
+                    "$ref": "#/components/schemas/Pagination"
+                  documents:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/DocScanDocument"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/webhooks":
     post:
       summary: Creates a webhook.
@@ -1767,8 +2151,9 @@ paths:
       For a Gov Connect (HMRC) account, a call to the `/gov-connect/entries/connections`
       endpoint fetches the latest income data from HMRC for that account and persists it
       on Teal's storage. The stored data can subsequently be retrieved using the
-      `GET /gov-connect/{user_id}` endpoint. The account must have been established via a
-      Gov Connect connection (e.g. the `hmrc` provider) and the user must have HMRC
+      `GET /gov-connect/{user_id}` endpoint; the response only reports how many income
+      submissions were retrieved. The account must have been established via a
+      Gov Connect connection (the `hmrc_untied` provider) and the user must have HMRC
       enabled and a valid authorisation.
     post:
       summary: Fetch and store Gov Connect (HMRC) income data for an account
@@ -1788,13 +2173,13 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/GovConnectData"
+                "$ref": "#/components/schemas/GovConnectResult"
         "201":
-          description: Created — income data was fetched and stored
+          description: Created — income data was fetched and stored. Retrieve it with `GET /gov-connect/{user_id}`.
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/GovConnectData"
+                "$ref": "#/components/schemas/GovConnectResult"
         "400":
           "$ref": "#/components/responses/BadRequest"
         "401":
@@ -1810,7 +2195,12 @@ paths:
       Retrieve the Gov Connect (HMRC) income data that has been submitted for a user,
       either through a connected Gov Connect account or fetched via
       `POST /gov-connect/entries/connections`. The response contains submissions in the
-      Making Tax Digital (MTD) shape.
+      Making Tax Digital (MTD) shape. A tax year is listed once for every version of
+      its data. When a later fetch returns different figures for a tax year, the
+      earlier submission stays in the list. The figures are running totals for the tax year. For each `account_id` and
+      `tax_year`, use the submission with the latest `created_at` and do not add the
+      versions together. Submissions are ordered newest first, and the versions of a
+      tax year can fall on different pages.
     get:
       summary: Returns all Gov Connect (HMRC) income submissions for a user
       parameters:
@@ -2356,6 +2746,18 @@ components:
         payroll_connections_enabled:
           type: boolean
           description: Determines if payroll connections feature is enabled for this user. Overrides the same setting if present in client level configuration.
+        bank_statement_enabled:
+          type: boolean
+          description: Determines if bank statement upload is enabled for this user. Overrides the same setting if present in client level configuration.
+        p45_scan_enabled:
+          type: boolean
+          description: Determines if P45 document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
+        p60_scan_enabled:
+          type: boolean
+          description: Determines if P60 document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
+        universal_credit_scan_enabled:
+          type: boolean
+          description: Determines if Universal Credit document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
     CreatedUser:
       allOf:
         - required: [user_id, created_at]
@@ -2368,6 +2770,22 @@ components:
               "$ref": "#/components/schemas/Date"
               description: Creation time in UTC of the user
         - "$ref": "#/components/schemas/User"
+    ConnectionResult:
+      type: object
+      required: [payroll_submissions_count]
+      properties:
+        payroll_submissions_count:
+          type: integer
+          description: Number of payroll submissions retrieved. The submissions themselves are returned by `GET /payroll/{user_id}`.
+          example: 1
+    GovConnectResult:
+      type: object
+      required: [income_submissions_count]
+      properties:
+        income_submissions_count:
+          type: integer
+          description: Number of income submissions retrieved. The submissions themselves are returned by `GET /gov-connect/{user_id}`.
+          example: 1
     UserToken:
       type: object
       required: [token, webapp_link, created_at]
@@ -2379,7 +2797,7 @@ components:
         webapp_link:
           type: string
           description: URL of the teal webapp with short version of token. Ignore if not utilising webapp.
-          example: https://api.sandbox.goteal.co/r/ZwgQkNEMZ4QDkQ
+          example: https://app.sandbox.goteal.co/r/ZwgQkNEMZ4QDkQ
         created_at:
           "$ref": "#/components/schemas/Date"
     ClientConfiguration:
@@ -2417,6 +2835,18 @@ components:
           type: boolean
           description: Determines if payroll connections feature is enabled for this client. When disabled, the payroll connections endpoint will return an error.
           example: true
+        p45_scan_enabled:
+          type: boolean
+          description: Determines if P45 document scanning is enabled client-wide. Gates new doc-scan uploads; existing extracts are still returned by the P45 list endpoint.
+          example: false
+        p60_scan_enabled:
+          type: boolean
+          description: Determines if P60 document scanning is enabled client-wide. Gates new doc-scan uploads; existing extracts are still returned by the P60 list endpoint.
+          example: false
+        universal_credit_scan_enabled:
+          type: boolean
+          description: Determines if Universal Credit document scanning is enabled client-wide. Gates new doc-scan uploads; existing extracts are still returned by the Universal Credit list endpoint.
+          example: false
         client_display_name:
           type: string
           nullable: true
@@ -2629,10 +3059,7 @@ components:
           type: string
           description: |
             Document type as returned by the API.
-          enum:
-            - payslip
-            - bank_statement
-            - document
+          enum: [payslip, bank_statement, p45, p60, universal_credit, document]
           example: payslip
         uploaded_at:
           "$ref": "#/components/schemas/Date"
@@ -3051,10 +3478,21 @@ components:
           type: string
           description: File name of the uploaded document
           nullable: true
+        currency:
+          type: string
+          description: ISO-4217 currency code. Null when the statement does not determine one.
+          nullable: true
+          example: GBP
+        bank_account_id:
+          type: string
+          format: uuid
+          description: Stable identifier derived from sort code and account number. Null when either value is missing.
+          nullable: true
+          example: f2d985e8-e77d-334f-bd3e-bee1a4057e8b
         account_information:
           "$ref": "#/components/schemas/BankStatementAccountInformation"
           nullable: true
-        statement_period:
+        period:
           "$ref": "#/components/schemas/BankStatementStatementPeriod"
           nullable: true
         balance_information:
@@ -3120,14 +3558,14 @@ components:
       properties:
         opening_balance:
           type: string
-          description: Opening balance at the start of the statement period
+          description: Opening balance at the start of the statement period. Decimal string with 2 decimal places, no thousands separators. Sign is preserved.
           nullable: true
-          example: "1,000.00"
+          example: "1000.00"
         closing_balance:
           type: string
-          description: Closing balance at the end of the statement period
+          description: Closing balance at the end of the statement period. Decimal string with 2 decimal places, no thousands separators. Sign is preserved.
           nullable: true
-          example: "1,250.00"
+          example: "1250.00"
     BankStatementTransaction:
       type: object
       description: A single transaction from the bank statement
@@ -3144,14 +3582,278 @@ components:
           example: "Salary Payment"
         amount:
           type: string
-          description: Transaction amount
+          description: Transaction amount as a positive decimal string with 2 decimal places and no thousands separators. Direction is in type.
           nullable: true
-          example: "2,500.00"
+          example: "2500.00"
         type:
           type: string
           description: Transaction type (credit or debit)
           nullable: true
           example: "credit"
+    DocScanPresignRequest:
+      type: object
+      required: [files]
+      properties:
+        files:
+          type: array
+          description: Document files that require presigned upload URLs
+          minItems: 1
+          maxItems: 12
+          items:
+            "$ref": "#/components/schemas/DocScanPresignRequestFile"
+    DocScanPresignRequestFile:
+      type: object
+      required: [file_name]
+      properties:
+        file_name:
+          type: string
+          description: File name including extension. Must not contain `/`.
+          example: p45.pdf
+        external_id:
+          type: string
+          description: Optional identifier echoed back in the presign response.
+          example: ext-p45-2024-05
+    DocScanPresignResponse:
+      type: object
+      required: [presigned_urls]
+      properties:
+        presigned_urls:
+          type: array
+          description: Generated URLs and metadata for uploading the requested files.
+          items:
+            "$ref": "#/components/schemas/DocScanPresignResponseFile"
+    DocScanPresignResponseFile:
+      type: object
+      required: [file_name, presigned_url, path]
+      properties:
+        file_name:
+          type: string
+          description: The requested file name.
+          example: p45.pdf
+        external_id:
+          type: string
+          description: Optional identifier provided in the presign request.
+          example: ext-p45-2024-05
+        presigned_url:
+          type: string
+          format: uri
+          description: The URL to upload the file content to via HTTP PUT.
+          example: https://s3.amazonaws.com/bucket/presigned-upload-key?signature=abc123
+        path:
+          type: string
+          description: The storage path that must be echoed when submitting the documents.
+          example: client/acct123/users/user456/p45.pdf
+    DocScanUploadRequest:
+      type: object
+      required: [files, type]
+      properties:
+        files:
+          type: array
+          description: Previously uploaded documents to extract.
+          minItems: 1
+          maxItems: 12
+          items:
+            "$ref": "#/components/schemas/DocScanUploadRequestFile"
+        type:
+          type: string
+          description: Target document type. Required.
+          enum: [p45, p60, universal_credit]
+    DocScanUploadRequestFile:
+      type: object
+      required: [path]
+      properties:
+        path:
+          type: string
+          description: Storage path returned by the presign endpoint. Must start with `{client_name}/{user_id}/`.
+          example: client/acct123/users/user456/p45.pdf
+        external_document_id:
+          type: string
+          description: Optional identifier shown in the response documents when present.
+          example: ext-p45-2024-05
+    DocScanUploadResponse:
+      type: object
+      required: [documents, errors]
+      properties:
+        documents:
+          type: array
+          description: Successfully extracted documents
+          items:
+            "$ref": "#/components/schemas/DocScanDocument"
+        errors:
+          type: array
+          description: Files that failed extraction
+          items:
+            "$ref": "#/components/schemas/DocScanError"
+    DocScanDocument:
+      type: object
+      required: [id, type, created_at, document_id, extract, probability]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique doc scan extract identifier
+          example: 95a0e70b-fe02-4f47-aef9-2efff279df71
+        type:
+          type: string
+          description: The requested document type
+          enum: [p45, p60, universal_credit]
+          example: p45
+        created_at:
+          "$ref": "#/components/schemas/Date"
+        document_id:
+          type: string
+          format: uuid
+          description: ID of the linked raw document
+        document_external_id:
+          type: string
+          description: External ID provided during upload, if any
+          nullable: true
+        document_filename:
+          type: string
+          description: File name of the uploaded document
+          nullable: true
+        extract:
+          type: object
+          description: Extracted fields for the document type (see DocScanP45Extract, DocScanP60Extract or DocScanUniversalCreditExtract)
+          oneOf:
+            - "$ref": "#/components/schemas/DocScanP45Extract"
+            - "$ref": "#/components/schemas/DocScanP60Extract"
+            - "$ref": "#/components/schemas/DocScanUniversalCreditExtract"
+        probability:
+          type: number
+          format: float
+          description: Confidence score (0-1) of the extraction
+          example: 0.95
+        provenance:
+          type: object
+          description: Which pipeline produced the extract and the fraud-scan verdict on the source PDF. Omitted when no provenance was recorded.
+          nullable: true
+          required: [source, trust_score]
+          properties:
+            source:
+              type: string
+              description: The extraction pipeline that produced this document
+              enum: [DOC_SCAN]
+              example: DOC_SCAN
+            trust_score:
+              "$ref": "#/components/schemas/TrustScore"
+    DocScanError:
+      type: object
+      required: [error]
+      properties:
+        file_name:
+          type: string
+          description: File name of the document that failed, if known
+          nullable: true
+          example: p45.pdf
+        error:
+          type: string
+          description: Why the document failed extraction
+          example: P45 could not be extracted
+    DocScanP45Extract:
+      type: object
+      description: Fields extracted from a P45
+      properties:
+        employer_name:
+          type: string
+          nullable: true
+          example: "Acme Corporation"
+        paye_reference:
+          type: string
+          nullable: true
+          example: "123/AB456"
+        employee_name:
+          type: string
+          nullable: true
+          example: "John Smith"
+        national_insurance_number:
+          type: string
+          nullable: true
+          example: "QQ123456C"
+        leave_date:
+          type: string
+          description: Date in YYYY-MM-DD format
+          nullable: true
+          example: "2024-05-31"
+        tax_code:
+          type: string
+          nullable: true
+          example: "1257L"
+        tax_year:
+          type: string
+          description: Start year of the UK tax year the leave date falls in (`2024` for 2024-25). Derived from `leave_date`; `null` when the leave date is missing.
+          nullable: true
+          example: "2024"
+        gross_pay:
+          type: string
+          description: Monetary value as a string with 2 decimals
+          nullable: true
+          example: "1500.00"
+        income_tax:
+          type: string
+          description: Monetary value as a string with 2 decimals
+          nullable: true
+          example: "250.00"
+    DocScanP60Extract:
+      type: object
+      description: Fields extracted from a P60
+      properties:
+        employer_name:
+          type: string
+          nullable: true
+          example: "Acme Corporation"
+        paye_reference:
+          type: string
+          nullable: true
+          example: "123/AB456"
+        employee_name:
+          type: string
+          nullable: true
+          example: "John Smith"
+        national_insurance_number:
+          type: string
+          nullable: true
+          example: "QQ123456C"
+        tax_year:
+          type: string
+          description: Start year of the UK tax year (`2025` for 2025-26, the year ending 5 April 2026).
+          example: "2025"
+        tax_code:
+          type: string
+          nullable: true
+          example: "1257L"
+        gross_pay:
+          type: string
+          description: Total pay for the year across all employments, as a string with 2 decimals
+          example: "32000.00"
+        income_tax:
+          type: string
+          description: Total tax for the year across all employments, as a string with 2 decimals
+          nullable: true
+          example: "5000.00"
+        employee_ni:
+          type: string
+          description: Monetary value as a string with 2 decimals
+          nullable: true
+          example: "2500.00"
+    DocScanUniversalCreditExtract:
+      type: object
+      description: Fields extracted from a Universal Credit statement
+      properties:
+        claimant_name:
+          type: string
+          nullable: true
+          example: "John Smith"
+        monthly_amount:
+          type: string
+          description: Monetary value as a string with 2 decimals
+          nullable: true
+          example: "1200.00"
+        assessment_period:
+          type: string
+          description: Assessment period in YYYY-MM-DD to YYYY-MM-DD format
+          nullable: true
+          example: "2024-05-06 to 2024-06-05"
     PayrollData:
       type: object
       required: [account_id, entry_id, pagination, payroll_submissions]
@@ -3187,11 +3889,12 @@ components:
           type: array
           items:
             type: string
-          example: ["user-payroll-submitted", "user-hmrc-data-submitted", "user-bank-statement-submitted"]
+          example: ["user-payroll-submitted", "user-gov-connect-data-submitted", "user-bank-statement-submitted"]
         url:
           type: string
           format: url
-          example: https://webhooks.company.com
+          description: An `https` URL whose host resolves to a public address.
+          example: https://webhook.site/00000000-0000-4000-8000-000000000000
         signing_secret:
           type: string
           description: A secret to sign the body of the webhook as described at "https://docs.goteal.co"
@@ -3280,6 +3983,34 @@ components:
           items:
             type: string
           example: FullMember
+    OnsExpenditureResponse:
+      type: object
+      required: [expenditures]
+      properties:
+        expenditures:
+          type: array
+          description: One row per calendar month that has allocated net pay
+          items:
+            type: object
+            required: [date, cost_of_living, housing, total]
+            properties:
+              date:
+                type: string
+                format: date-time
+                description: First day of the calendar month at UTC noon
+                example: "2026-01-01T12:00Z"
+              cost_of_living:
+                type: string
+                description: Age-adjusted cost of living in pounds (2 decimals)
+                example: "333.21"
+              housing:
+                type: string
+                description: Region-adjusted housing in pounds (2 decimals)
+                example: "372.96"
+              total:
+                type: string
+                description: cost_of_living plus housing
+                example: "706.17"
     Error:
       required:
         - errors
@@ -3390,14 +4121,20 @@ components:
             ]
     PayrollSubmission:
       type: object
+      description: >-
+        One payroll record. If your Teal account is set up to exclude some
+        payroll fields, those fields are left out of every payroll record we
+        send you: API responses, webhook payloads, PDF reports and exports.
+        A field can be excluded on its own (for example
+        `identity_information.date_of_birth`) or with a whole section (for
+        example `income_information`), so any of these sections may be absent.
+        Teal still stores the full record. Contact Teal to change which fields
+        are excluded.
       required:
         - id
         - account_id
         - entry_id
         - created_at
-        - identity_information
-        - employment_information
-        - income_information
       properties:
         id:
           type: string
@@ -3547,6 +4284,79 @@ components:
           nullable: true
           description: Whether the employee is a company director.
           example: true
+        employer_address:
+          $ref: "#/components/schemas/Address"
+          nullable: true
+          description: >
+            The employer's address. Same shape as the employee address.
+            Null when the provider does not supply it.
+        employer_sector:
+          $ref: "#/components/schemas/EmployerSector"
+          nullable: true
+          description: >
+            The employer's SIC 2007 section, from Companies House when a name or postcode matches.
+            Null when there is no match, SIC is none supplied, or the only codes are dormant or non-trading.
+    EmployerSector:
+      type: object
+      properties:
+        name:
+          type: string
+          description: >
+            SIC 2007 section title of the chosen code. Sections are broad; see `sic_codes` for what the company does.
+          enum:
+            - Agriculture, forestry and fishing
+            - Mining and quarrying
+            - Manufacturing
+            - Electricity, gas, steam and air conditioning supply
+            - Water supply; sewerage, waste management and remediation activities
+            - Construction
+            - Wholesale and retail trade; repair of motor vehicles and motorcycles
+            - Transportation and storage
+            - Accommodation and food service activities
+            - Information and communication
+            - Financial and insurance activities
+            - Real estate activities
+            - Professional, scientific and technical activities
+            - Administrative and support service activities
+            - Public administration and defence; compulsory social security
+            - Education
+            - Human health and social work activities
+            - Arts, entertainment and recreation
+            - Other service activities
+            - Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use
+            - Activities of extraterritorial organisations and bodies
+          example: Information and communication
+        sic_codes:
+          type: array
+          items:
+            $ref: "#/components/schemas/SicCode"
+          description: >
+            The company's SIC codes in Companies House order, each with its description.
+            Empty when the sector was classified from the employer name rather than matched to a company.
+          example:
+            - code: "62020"
+              description: Information technology consultancy activities
+            - code: "70229"
+              description: Management consultancy activities other than financial management
+        confidence:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+          example: high
+    SicCode:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Five-digit SIC code, including leading zeros.
+          example: "47110"
+        description:
+          type: string
+          nullable: true
+          description: What the code covers, as published by Companies House. Null when the code is not recognised.
+          example: Retail sale in non-specialised stores with food, beverages or tobacco predominating
     IncomeInformation:
       type: object
       properties:
@@ -3839,7 +4649,7 @@ components:
         A single Gov Connect (HMRC) income submission in the Making Tax Digital (MTD)
         shape. Only the fields present for the taxpayer are returned; empty fields are
         omitted. All monetary values are returned as strings.
-      required: [id, account_id, entry_id, authorisation_id]
+      required: [id, account_id, entry_id, authorisation_id, created_at]
       properties:
         id:
           type: string
@@ -3858,10 +4668,28 @@ components:
           type: string
           format: uuid
           example: 9f8e7d6c-5b4a-3210-fedc-ba9876543210
+        created_at:
+          type: string
+          format: date-time
+          description:
+            When the submission was stored (ISO 8601, UTC). When a tax year of an
+            account is listed more than once, the submission with the latest
+            `created_at` is the current one.
+          example: "2026-12-04T09:30:15.123Z"
+        tax_year:
+          type: string
+          description:
+            The tax year the submission reports, always in the form `YYYY-YYYY`, on
+            both the self-assessment (`mtd`) and PAYE (`non_mtd`) flows. Every
+            `tax_year` field inside the submission uses the same form. Omitted when the
+            submission has no tax year.
+          example: "2025-2026"
         income_id:
           type: string
-          description: Stable identifier for the income record
-          example: "2025-26:emp:se:prop"
+          description:
+            Fingerprint of the submission's content. It changes whenever the data for
+            the tax year changes, so do not use it to match a tax year across fetches.
+          example: "462cb6f0ca01d327ca47f3cd767089db"
         identity:
           type: object
           properties:
@@ -3870,7 +4698,8 @@ components:
               example: Fred Bloggs
             date_of_birth:
               type: string
-              example: "1980-02-20"
+              format: date-time
+              example: "1980-02-20T00:00Z"
             ni_number:
               type: string
               example: QQ000001A
@@ -3888,8 +4717,21 @@ components:
                   paye_reference:
                     type: string
                     example: 120/NC15208
+                  type:
+                    type: string
+                    nullable: true
+                    description:
+                      How HMRC classes the row. `pension` is a workplace or private
+                      pension paid through PAYE. Only returned for the `non_mtd` flow.
+                      Other values may be added in future, so handle unknown values
+                      gracefully.
+                    enum: [employment, pension]
+                    example: employment
                   status:
                     type: string
+                    description:
+                      Either `active`, for a current job or a pension still being paid, or
+                      `inactive`.
                     example: active
                   start_date:
                     type: string
@@ -3905,13 +4747,21 @@ components:
                 properties:
                   tax_year:
                     type: string
-                    example: "2024-25"
+                    description: The tax year the income relates to, always in the form
+                      `YYYY-YYYY` on both the self-assessment (`mtd`) and PAYE
+                      (`non_mtd`) flows.
+                    example: "2024-2025"
                   taxable_income:
                     type: string
                     example: "28100.91"
                   tax_paid:
                     type: string
                     example: "3611.40"
+                  benefits:
+                    type: array
+                    description: Taxable benefits in kind for the employment and tax year.
+                    items:
+                      $ref: "#/components/schemas/GovConnectTypedAmount"
               updated_at:
                 type: string
                 example: "2026-06-05 13:03:39"
@@ -3931,7 +4781,7 @@ components:
                 properties:
                   tax_year:
                     type: string
-                    example: "2024-25"
+                    example: "2024-2025"
                   turnover:
                     type: string
                     example: "92500.00"
@@ -3941,6 +4791,19 @@ components:
                   tax_deducted_at_source:
                     type: string
                     example: "0.00"
+                  total_expenses:
+                    type: string
+                    description: Total allowable expenses.
+                    example: "2100.00"
+                  net_profit:
+                    type: string
+                    description: Net profit for the tax year.
+                    example: "91600.00"
+              expenses:
+                type: array
+                description: Allowable expense lines for the business and tax year.
+                items:
+                  $ref: "#/components/schemas/GovConnectTypedAmount"
         properties:
           type: array
           items:
@@ -3951,10 +4814,464 @@ components:
                 example: XPIS1
               tax_year:
                 type: string
-                example: "2024-25"
+                example: "2024-2025"
               rent_received:
                 type: string
                 example: "747.45"
+              other_income:
+                type: string
+                example: "954.32"
+              premiums_of_lease_grant:
+                type: string
+                example: "4889.23"
+              reverse_premiums:
+                type: string
+                example: "847.35"
+              rent_a_room_rents_received:
+                type: string
+                example: "488.39"
+              tax_deducted:
+                type: string
+                example: "984.29"
+              expenses:
+                type: array
+                description: Deductible expense lines. Residential finance costs and rent-a-room relief are returned as separate fields.
+                items:
+                  $ref: "#/components/schemas/GovConnectTypedAmount"
+              total_expenses:
+                type: string
+                description: Total allowable expenses.
+                example: "1450.00"
+              net_income:
+                type: string
+                description: Net property income for the tax year.
+                example: "5988.35"
+              residential_finance_costs:
+                type: string
+                description: Residential finance costs (mortgage interest).
+                example: "2884.99"
+              residential_finance_costs_carried_forward:
+                type: string
+                example: "483.91"
+              rent_a_room_relief_claimed:
+                type: string
+                description: Rent-a-room relief claimed.
+                example: "88.55"
+        filed_up_to:
+          type: string
+          description: Date HMRC data has been filed up to for this tax year.
+          format: date-time
+          example: "2025-07-05T00:00Z"
+        foreign_properties:
+          type: array
+          items:
+            type: object
+            properties:
+              property_id:
+                type: string
+                example: XFIS12345678901
+              tax_year:
+                type: string
+                example: "2025-2026"
+              rent_received:
+                type: string
+                example: "440.31"
+              other_income:
+                type: string
+                example: "802.49"
+              premiums_of_lease_grant:
+                type: string
+                example: "950.48"
+              foreign_tax_paid:
+                type: string
+                example: "734.18"
+              special_withholding_tax_or_uk_tax_paid:
+                type: string
+                example: "85.47"
+              foreign_tax_credit_relief:
+                type: boolean
+                example: false
+              expenses:
+                type: array
+                description: Deductible expense lines. Residential finance costs are returned as separate fields.
+                items:
+                  $ref: "#/components/schemas/GovConnectTypedAmount"
+              total_expenses:
+                type: string
+                description: Total allowable expenses.
+                example: "3200.00"
+              net_income:
+                type: string
+                description: Net property income for the tax year.
+                example: "-1006.72"
+              residential_finance_costs:
+                type: string
+                example: "857.99"
+              brought_forward_residential_finance_costs:
+                type: string
+                example: "600.10"
+        dividends:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            uk_dividends:
+              type: string
+              example: "1200.00"
+            other_uk_dividends:
+              type: string
+              example: "0.00"
+            foreign_dividends:
+              type: string
+              description: Total taxable foreign dividends.
+              example: "288.30"
+            foreign_dividend_details:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignDividend"
+            dividends_received_whilst_abroad:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignDividend"
+        pension_income:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            foreign_pensions:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignIncomeItem"
+        savings_income:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            uk_interest_taxed:
+              type: string
+              description: Total taxed UK interest.
+              example: "0.00"
+            uk_interest_untaxed:
+              type: string
+              description: Total untaxed UK interest.
+              example: "210.00"
+            uk_accounts:
+              type: array
+              items:
+                type: object
+                properties:
+                  account_id:
+                    type: string
+                    example: "000000000000001"
+                  taxed_uk_interest:
+                    type: string
+                    example: "0.00"
+                  untaxed_uk_interest:
+                    type: string
+                    example: "210.00"
+            foreign_interest:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignIncomeItem"
+            securities:
+              type: object
+              properties:
+                gross_amount:
+                  type: string
+                  example: "1455.23"
+                net_amount:
+                  type: string
+                  example: "1355.11"
+                tax_taken_off:
+                  type: string
+                  example: "100.12"
+        foreign_income:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            foreign_earnings_not_taxable_uk:
+              type: string
+              example: "388.81"
+            unremittable_foreign_income:
+              type: array
+              items:
+                type: object
+                properties:
+                  country_code:
+                    type: string
+                    example: FRA
+                  amount_in_foreign_currency:
+                    type: string
+                    example: "170.38"
+                  tax_paid:
+                    type: string
+                    example: "40.31"
+        capital_gains:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            disposals:
+              type: array
+              items:
+                type: object
+                required: [asset_category]
+                properties:
+                  asset_category:
+                    type: string
+                    enum: [residential, other, unlisted_shares, cryptoassets]
+                    example: other
+                  asset_type:
+                    type: string
+                    description: Asset type for `other` disposals.
+                    example: other-property
+                  asset_description:
+                    type: string
+                    example: Holiday cottage
+                  acquisition_date:
+                    type: string
+                    format: date-time
+                    example: "2018-04-06T00:00Z"
+                  disposal_date:
+                    type: string
+                    format: date-time
+                    example: "2025-05-04T00:00Z"
+                  disposal_proceeds:
+                    type: string
+                    example: "250000.00"
+                  allowable_costs:
+                    type: string
+                    description: Not returned for `residential` disposals.
+                    example: "180000.00"
+                  net_gain:
+                    type: string
+                    example: "70000.00"
+        obligations:
+          type: array
+          description: MTD filing obligations for the tax year.
+          items:
+            type: object
+            properties:
+              business_id:
+                type: string
+                example: XBIS12345678901
+              type_of_business:
+                type: string
+                example: self-employment
+              period_start:
+                type: string
+                format: date-time
+                example: "2025-04-06T00:00Z"
+              period_end:
+                type: string
+                format: date-time
+                example: "2026-04-05T00:00Z"
+              due_date:
+                type: string
+                format: date-time
+                example: "2027-01-31T00:00Z"
+              received_date:
+                type: string
+                format: date-time
+                example: "2026-01-20T00:00Z"
+              status:
+                type: string
+                example: open
+              source:
+                type: string
+                example: income-and-expenditure
+        state_benefits:
+          type: array
+          nullable: true
+          description:
+            Taxable state benefits HMRC holds for the taxpayer in this tax year. Only
+            returned for HMRC Making Tax Digital connections (`flow` `mtd`); never present
+            for the `non_mtd` flow. Omitted or null when there are none. Non-taxable
+            benefits such as Universal Credit are not available, because HMRC does not
+            hold them.
+          items:
+            "$ref": "#/components/schemas/StateBenefit"
+        state_pension:
+          nullable: true
+          description:
+            State Pension HMRC shows for the taxpayer in this tax year. Only returned for
+            the `non_mtd` flow; for the `mtd` flow State Pension is in `state_benefits`.
+            Omitted when HMRC shows none.
+          allOf:
+            - "$ref": "#/components/schemas/StatePension"
+        debts:
+          type: array
+          nullable: true
+          description:
+            Tax debts HMRC is collecting through the taxpayer's tax code in this tax year.
+            Only returned for the `non_mtd` flow. Omitted when there are none.
+          items:
+            "$ref": "#/components/schemas/DescribedAmount"
+        allowances:
+          type: array
+          nullable: true
+          description:
+            Tax-code allowances HMRC shows for the taxpayer in this tax year. Only
+            returned for the `non_mtd` flow. Omitted when there are none.
+          items:
+            "$ref": "#/components/schemas/DescribedAmount"
+
+    StatePension:
+      type: object
+      description:
+        State Pension as HMRC shows it for one tax year. HMRC shows either `year_total`,
+        or `weekly_amount` with `amount_to_date`; the values it does not show are
+        omitted. All monetary values are returned as strings.
+      properties:
+        tax_year:
+          type: string
+          description: Tax year the State Pension relates to, in the form `YYYY-YYYY`
+          example: "2026-2027"
+        weekly_amount:
+          type: string
+          description: Weekly State Pension rate
+          example: "230.25"
+        amount_to_date:
+          type: string
+          description:
+            HMRC's estimate of the State Pension received so far in the tax year, as of
+            the last time the data was fetched. Not an annual figure.
+          example: "7828.50"
+        year_total:
+          type: string
+          description: State Pension for the whole tax year
+          example: "11973.00"
+
+    DescribedAmount:
+      type: object
+      description:
+        An amount with HMRC's own wording for it. The monetary value is returned as a
+        string.
+      properties:
+        description:
+          type: string
+          description: HMRC's wording for the item. Free text, so do not match on it.
+          example: Personal Allowance
+        amount:
+          type: string
+          example: "12570.00"
+
+    GovConnectTypedAmount:
+      type: object
+      required: [type, amount]
+      properties:
+        type:
+          type: string
+          description: Line type in snake_case
+          example: medical_insurance
+        amount:
+          type: string
+          example: "4542.47"
+
+    GovConnectForeignDividend:
+      type: object
+      properties:
+        country_code:
+          type: string
+          example: DEU
+        amount_before_tax:
+          type: string
+          example: "4141.90"
+        tax_taken_off:
+          type: string
+          example: "331.55"
+        taxable_amount:
+          type: string
+          example: "288.30"
+        foreign_tax_credit_relief:
+          type: boolean
+          example: true
+
+    GovConnectForeignIncomeItem:
+      type: object
+      properties:
+        country_code:
+          type: string
+          example: DEU
+        amount_before_tax:
+          type: string
+          example: "100.23"
+        tax_taken_off:
+          type: string
+          example: "1.23"
+        special_withholding_tax:
+          type: string
+          example: "2.23"
+        taxable_amount:
+          type: string
+          example: "98.00"
+
+    StateBenefit:
+      type: object
+      description:
+        A taxable state benefit reported to HMRC for the taxpayer. All monetary values are
+        returned as strings.
+      properties:
+        tax_year:
+          type: string
+          description: Tax year the benefit relates to, in the form `YYYY-YYYY`
+          example: "2025-2026"
+        benefit_type:
+          type: string
+          nullable: true
+          description:
+            The type of state benefit. Other values may be added in future, so handle
+            unknown values gracefully. Null when HMRC does not give one.
+          enum:
+            - state_pension
+            - state_pension_lump_sum
+            - incapacity_benefit
+            - employment_support_allowance
+            - job_seekers_allowance
+            - bereavement_allowance
+            - other_state_benefits
+          example: state_pension
+        source:
+          type: string
+          description:
+            Where the figure came from. `hmrc` is a figure from HMRC's own records,
+            reported by government (for example the DWP). `customer` is a figure the
+            taxpayer added or amended through their MTD tax software (self-declared).
+          enum: [hmrc, customer]
+          example: hmrc
+        start_date:
+          type: string
+          nullable: true
+          description: Date the benefit started. Null when HMRC does not give one.
+          example: "2019-08-01T00:00Z"
+        end_date:
+          type: string
+          nullable: true
+          description: Date the benefit ended. Null for ongoing benefits.
+          example: null
+        amount:
+          type: string
+          nullable: true
+          description: Amount of the benefit for the tax year. Null when HMRC does not give one.
+          example: "9583.44"
+        tax_paid:
+          type: string
+          nullable: true
+          description: Tax paid on the benefit, if any
+          example: null
+        excluded:
+          type: boolean
+          description:
+            True when the taxpayer has told HMRC to ignore this HMRC figure, typically
+            because they replaced it with a `customer` figure. Excluded entries should not
+            be counted as income.
+          example: false
 
   securitySchemes:
     ApiKeyAuth:
