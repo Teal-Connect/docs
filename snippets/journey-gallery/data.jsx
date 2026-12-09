@@ -1684,12 +1684,13 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcSite",
        "external": true,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/most-common--05-hmrcSite-empty.webp",
+       "mock_page": true
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--07-result-transient.webp"
+       "image": "/images/journeys/self-employed-hmrc/most-common--06-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1752,7 +1753,8 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcSite",
        "external": true,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--06-hmrcSite-empty.webp",
+       "mock_page": true
       },
       {
        "node": "result",

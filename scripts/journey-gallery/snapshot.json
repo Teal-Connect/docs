@@ -3,7 +3,7 @@
   "product_commit": "a2e3ba09da2a7856d7d3b7f63411d6378fb48a55",
   "persona_env": "staging-arun",
   "persona_resolved_at": null,
-  "screenshot_run": "20261209T174615Z-full-staging-arun",
+  "screenshot_run": "20261209T174615Z-full-staging-arun + 20261209T182625Z-targeted-staging-arun",
   "screenshot_date": "2026-12-09",
   "console_run": "20261125T161237Z-full-staging-lucho-console",
   "step_text": "draft",
@@ -26,9 +26,9 @@
   ]
  },
  "images": {
-  "bytes_in": 12493794,
-  "bytes_out": 3867346,
-  "images": 324
+  "bytes_in": 12585677,
+  "bytes_out": 3915874,
+  "images": 327
  },
  "bundles": {
   "direct-match": [
