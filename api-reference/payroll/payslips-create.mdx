@@ -24,7 +24,7 @@ Follow these steps to upload payslips programmatically:
 3. **Submit metadata** – call `POST /payroll/entries/payslips` (this endpoint) with a
    JSON payload that includes the `path` for each uploaded file and an optional
    `external_document_id`. Teal uses this metadata to process the uploaded
-   documents. Invalid files (not a PDF, too large, password-protected, more
+   documents. Invalid files (no lowercase `.pdf` extension, too large, password-protected, more
    than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs that
    can't be opened or extracted are listed in `payslip_errors` in the
    response. Successful submissions include `trust_score` (unless your
