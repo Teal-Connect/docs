@@ -1,80 +1,34 @@
 {
  "stamp": {
-  "product_commit": "12e0f520718df4b7bcf99fb21b7742e93f6f8b88",
+  "product_commit": "a2e3ba09da2a7856d7d3b7f63411d6378fb48a55",
   "persona_env": "staging-arun",
   "persona_resolved_at": null,
-  "screenshot_run": "20261208T143752Z-full-staging-arun + 20261208T144707Z-targeted-staging-arun",
-  "screenshot_date": "2026-12-08",
+  "screenshot_run": "20261209T174615Z-full-staging-arun",
+  "screenshot_date": "2026-12-09",
   "console_run": "20261125T161237Z-full-staging-lucho-console",
   "step_text": "draft",
   "persona_snapshot": "local files"
  },
  "gaps": {
-  "missing_screenshots": [
-   "no-match-no-method/v1:ninVerificationFailed",
-   "no-match-no-method/v2:ninVerificationFailed",
-   "self-employed-hmrc/v1:hmrcDetails",
-   "self-employed-hmrc/v2:hmrcDetails"
-  ],
+  "missing_screenshots": [],
   "fallback_screenshots": [
    "bank-statements-only/v2:connect <- direct-identity-mismatch--most-common--375",
-   "bank-statements-only/v2:documentUpload <- not-working-universal-credit--most-common--375",
+   "bank-statements-only/v2:documentUpload <- not-listed-payslips--add-employer-full-history--375",
    "bank-statements-only/v2:payrollGapsOptions <- direct-match--matched-with-gaps--375",
-   "direct-match/v1:ninCapture <- bank-statements-only--most-common--375",
-   "direct-match/v2:ninCapture <- bank-statements-only--most-common--375",
-   "direct-match-nin/v1:ninCapture <- bank-statements-only--most-common--375",
-   "direct-match-nin/v1:result <- direct-match--matched-with-gaps--375",
-   "employed-hmrc-only/v1:hmrcNonMtd <- hmrc-failure--most-common--375",
    "employed-hmrc-only/v1:result <- direct-match--matched-with-gaps--375",
-   "hmrc-failure/v1:result <- direct-match--matched-with-gaps--375",
-   "hmrc-window-blocked/v1:result <- direct-match--matched-with-gaps--375",
-   "hmrc-window-blocked/v2:result <- direct-match--matched-with-gaps--375",
    "no-income-found/v3:finished <- not-working-universal-credit--most-common--375",
-   "no-match-no-method/v1:consent <- bank-statements-only--most-common--375",
-   "no-match-no-method/v1:ninCapture <- bank-statements-only--most-common--375",
-   "no-match-no-method/v2:consent <- bank-statements-only--most-common--375",
-   "no-match-no-method/v2:ninCapture <- bank-statements-only--most-common--375",
-   "no-match-no-method/v2:connect <- direct-identity-mismatch--most-common--375",
-   "no-match-no-method/v2:employerPayroll <- password-reset--most-common--375",
-   "not-listed-payslips/v1:result <- direct-match--matched-with-gaps--375",
-   "password-reset/v1:result <- direct-match--matched-with-gaps--375",
-   "payroll-signin-unavailable/v1:result <- direct-match--matched-with-gaps--375",
-   "payroll-signin-unavailable/v3:hmrcNonMtd <- hmrc-failure--most-common--375",
-   "payroll-signin-unavailable/v3:result <- direct-match--matched-with-gaps--375",
-   "payroll-signin-unavailable/v4:result <- direct-match--matched-with-gaps--375",
-   "payroll-signin-unavailable/v6:hmrcNonMtd <- hmrc-failure--most-common--375",
-   "payroll-signin-unavailable/v6:result <- direct-match--matched-with-gaps--375",
-   "payslips-only/v1:result <- direct-match--matched-with-gaps--375",
-   "payslips-only/v3:result <- direct-match--matched-with-gaps--375",
-   "rejected-signin-retry/v1:result <- direct-match--matched-with-gaps--375",
-   "self-employed-hmrc/v1:result <- direct-match--matched-with-gaps--375",
-   "self-employed-hmrc/v2:result <- direct-match--matched-with-gaps--375",
-   "summary-add-source/v1:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v1:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v2:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v3:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v4:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v5:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v6:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v7:result <- direct-match--matched-with-gaps--375",
-   "uc-connect/v8:result <- direct-match--matched-with-gaps--375",
-   "uc-fail-hmrc/v1:hmrcNonMtd <- hmrc-failure--most-common--375",
-   "uc-fail-hmrc/v1:result <- direct-match--matched-with-gaps--375",
-   "uc-fail-payslips/v1:result <- direct-match--matched-with-gaps--375",
-   "unlisted-employer-payroll/v1:result <- direct-match--matched-with-gaps--375"
+   "uc-fail-hmrc/v1:result <- direct-match--matched-with-gaps--375"
   ],
-  "no_persona": [
-   "no-match-no-method"
-  ],
+  "no_persona": [],
   "abandoned_excluded": [
    "abandons",
    "cancel-or-failure-reported"
   ]
  },
  "images": {
-  "bytes_in": 10222155,
-  "bytes_out": 3125334,
-  "images": 250
+  "bytes_in": 12493794,
+  "bytes_out": 3867346,
+  "images": 324
  },
  "bundles": {
   "direct-match": [

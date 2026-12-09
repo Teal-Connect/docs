@@ -23,13 +23,12 @@ export const GALLERY_DATA = {
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/most-common--02-ninCapture-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/direct-match/most-common--02-ninCapture-transient.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp"
+       "image": "/images/journeys/direct-match/most-common--03-result-transient.webp"
       },
       {
        "node": "summary",
@@ -65,8 +64,7 @@ export const GALLERY_DATA = {
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/most-common--02-ninCapture-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/direct-match/matched-with-gaps--02-ninCapture-transient.webp"
       },
       {
        "node": "result",
@@ -215,7 +213,7 @@ export const GALLERY_DATA = {
       {
        "node": "documentUpload",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/not-working-universal-credit--most-common--05-documentUpload-outcome.webp",
+       "image": "/images/journeys/bank-statements-only/not-listed-payslips--add-employer-full-history--14-documentUpload-outcome.webp",
        "fallback": true
       },
       {
@@ -317,8 +315,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -385,8 +382,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/employer-then-code--10-result-transient.webp"
       },
       {
        "node": "summary",
@@ -443,8 +439,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/connect-pick-provider--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -506,8 +501,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/connect-pick-provider-then-signin-mfa--09-result-transient.webp"
       },
       {
        "node": "summary",
@@ -544,47 +538,55 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails--04-connect-filled.webp"
       },
       {
        "node": "employerPayroll",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--05-employerPayroll-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails--05-employerPayroll-empty.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails--07-signin-filled.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp",
+       "simulated": "On the test environment this step is simulated in the browser: the check for missing pay periods after the payroll sign-in is made to fail, so you can see what the applicant sees when it fails. Teal and your setup are unchanged."
       },
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails--09-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails--10-done-empty.webp"
       }
      ],
      "persona": {
-      "status": "excluded"
+      "status": "resolved",
+      "identity": null,
+      "others": [
+       {
+        "dependency": "user_connection",
+        "persona": "scraper-full-window-nomfa.adpihcm",
+        "inputs": []
+       }
+      ]
      }
     },
     {
@@ -599,52 +601,60 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--04-connect-filled.webp"
       },
       {
        "node": "employerPayroll",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--05-employerPayroll-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--05-employerPayroll-empty.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--07-signin-filled.webp"
       },
       {
        "node": "mfa",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-then-signin-mfa--08-mfa-filled.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--09-mfa-filled.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp",
+       "simulated": "On the test environment this step is simulated in the browser: the check for missing pay periods after the payroll sign-in is made to fail, so you can see what the applicant sees when it fails. Teal and your setup are unchanged."
       },
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--11-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
+       "image": "/images/journeys/uc-connect/gaps-check-fails-after-code--12-done-empty.webp"
       }
      ],
      "persona": {
-      "status": "excluded"
+      "status": "resolved",
+      "identity": null,
+      "others": [
+       {
+        "dependency": "user_connection",
+        "persona": "scraper-full-window",
+        "inputs": []
+       }
+      ]
      }
     },
     {
@@ -659,42 +669,50 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--05-connect-products.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--07-signin-filled.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp",
+       "simulated": "On the test environment this step is simulated in the browser: the check for missing pay periods after the payroll sign-in is made to fail, so you can see what the applicant sees when it fails. Teal and your setup are unchanged."
       },
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--09-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails--10-done-empty.webp"
       }
      ],
      "persona": {
-      "status": "excluded"
+      "status": "resolved",
+      "identity": null,
+      "others": [
+       {
+        "dependency": "user_connection",
+        "persona": "scraper-full-window-nomfa.adpihcm",
+        "inputs": []
+       }
+      ]
      }
     },
     {
@@ -709,47 +727,55 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--01-consent-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--02-ninCapture-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--04-connect-filled.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--04-connect-filled.webp"
       },
       {
        "node": "signin",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--07-signin-filled.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--06-signin-filled.webp"
       },
       {
        "node": "mfa",
        "external": false,
-       "image": "/images/journeys/uc-connect/connect-pick-provider-then-signin-mfa--08-mfa-filled.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--08-mfa-filled.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-connect/most-common--08-result-transient.webp",
+       "simulated": "On the test environment this step is simulated in the browser: the check for missing pay periods after the payroll sign-in is made to fail, so you can see what the applicant sees when it fails. Teal and your setup are unchanged."
       },
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--09-summary-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--10-summary-empty.webp"
       },
       {
        "node": "done",
        "external": false,
-       "image": "/images/journeys/uc-connect/most-common--10-done-empty.webp"
+       "image": "/images/journeys/uc-connect/connect-pick-provider-gaps-check-fails-after-code--11-done-empty.webp"
       }
      ],
      "persona": {
-      "status": "excluded"
+      "status": "resolved",
+      "identity": null,
+      "others": [
+       {
+        "dependency": "user_connection",
+        "persona": "scraper-full-window",
+        "inputs": []
+       }
+      ]
      }
     }
    ],
@@ -822,8 +848,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payslips-only/most-common--04-result-transient.webp"
       },
       {
        "node": "summary",
@@ -924,8 +949,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payslips-only/upload-link--03-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1070,8 +1094,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/not-listed-payslips/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1222,8 +1245,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-fail-payslips/rejected-upload-full-history--11-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1369,14 +1391,12 @@ export const GALLERY_DATA = {
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/most-common--02-ninCapture-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/direct-match-nin/most-common--02-ninCapture-transient.webp"
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/direct-match-nin/most-common--03-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1452,22 +1472,22 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--01-consent-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--02-ninCapture-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--02-ninCapture-empty.webp"
       },
       {
        "node": "bankStatementsUpload",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--03-bankStatementsUpload-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--03-bankStatementsUpload-empty.webp"
       },
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--04-summary-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--04-summary-empty.webp"
       },
       {
        "node": "clientApp",
@@ -1476,7 +1496,15 @@ export const GALLERY_DATA = {
       }
      ],
      "persona": {
-      "status": "blocked"
+      "status": "resolved",
+      "identity": null,
+      "others": [
+       {
+        "dependency": "bank_statement",
+        "persona": "bank-no-salary",
+        "inputs": []
+       }
+      ]
      }
     },
     {
@@ -1546,22 +1574,22 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--01-consent-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--02-ninCapture-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--02-ninCapture-empty.webp"
       },
       {
        "node": "bankStatementsUpload",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--03-bankStatementsUpload-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--03-bankStatementsUpload-empty.webp"
       },
       {
        "node": "summary",
        "external": false,
-       "image": "/images/journeys/no-income-found/no-callback--04-summary-empty.webp"
+       "image": "/images/journeys/no-income-found/most-common--04-summary-empty.webp"
       },
       {
        "node": "finished",
@@ -1651,7 +1679,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcDetails",
        "external": false,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/most-common--04-hmrcDetails-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -1661,8 +1689,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1720,7 +1747,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcDetails",
        "external": false,
-       "image": null
+       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--05-hmrcDetails-transient.webp"
       },
       {
        "node": "hmrcSite",
@@ -1730,8 +1757,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/self-employed-hmrc/picker-then-hmrc--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1834,8 +1860,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/rejected-signin-retry/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -1933,8 +1958,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/summary-add-source/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2254,19 +2278,17 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/most-common--01-consent-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/no-match-no-method/no-source-on--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/most-common--02-ninCapture-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/no-match-no-method/no-source-on--02-ninCapture-transient.webp"
       },
       {
        "node": "ninVerificationFailed",
        "external": false,
-       "image": null
+       "image": "/images/journeys/no-match-no-method/no-source-on--03-ninVerificationFailed-empty.webp"
       },
       {
        "node": "clientApp",
@@ -2275,7 +2297,9 @@ export const GALLERY_DATA = {
       }
      ],
      "persona": {
-      "status": "blocked"
+      "status": "none_needed",
+      "identity": null,
+      "others": []
      }
     },
     {
@@ -2294,31 +2318,27 @@ export const GALLERY_DATA = {
       {
        "node": "consent",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/most-common--01-consent-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/no-match-no-method/precheck-no-match--01-consent-empty.webp"
       },
       {
        "node": "ninCapture",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/most-common--02-ninCapture-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/no-match-no-method/precheck-no-match--02-ninCapture-empty.webp"
       },
       {
        "node": "connect",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/direct-identity-mismatch--most-common--03-connect-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/no-match-no-method/precheck-no-match--04-connect-filled.webp"
       },
       {
        "node": "employerPayroll",
        "external": false,
-       "image": "/images/journeys/no-match-no-method/password-reset--most-common--05-employerPayroll-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/no-match-no-method/precheck-no-match--05-employerPayroll-empty.webp"
       },
       {
        "node": "ninVerificationFailed",
        "external": false,
-       "image": null
+       "image": "/images/journeys/no-match-no-method/precheck-no-match--06-ninVerificationFailed-empty.webp"
       },
       {
        "node": "clientApp",
@@ -2327,7 +2347,15 @@ export const GALLERY_DATA = {
       }
      ],
      "persona": {
-      "status": "blocked"
+      "status": "resolved",
+      "identity": null,
+      "others": [
+       {
+        "dependency": "user_connection",
+        "persona": "employer-not-listed",
+        "inputs": []
+       }
+      ]
      }
     }
    ],
@@ -2399,7 +2427,7 @@ export const GALLERY_DATA = {
       {
        "node": "documentUpload",
        "external": false,
-       "image": "/images/journeys/bank-statements-only/not-working-universal-credit--most-common--05-documentUpload-outcome.webp"
+       "image": "/images/journeys/not-working-universal-credit/most-common--05-documentUpload-outcome.webp"
       },
       {
        "node": "summary",
@@ -2499,7 +2527,7 @@ export const GALLERY_DATA = {
       {
        "node": "employerPayroll",
        "external": false,
-       "image": "/images/journeys/no-match-no-method/password-reset--most-common--05-employerPayroll-empty.webp"
+       "image": "/images/journeys/password-reset/most-common--05-employerPayroll-empty.webp"
       },
       {
        "node": "signin",
@@ -2509,8 +2537,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/password-reset/most-common--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2610,8 +2637,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payroll-signin-unavailable/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2729,19 +2755,18 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": "/images/journeys/employed-hmrc-only/hmrc-failure--most-common--05-hmrcNonMtd-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payroll-signin-unavailable/method-choice-hmrc--05-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
        "external": true,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/method-choice-hmrc--06-hmrcSite-empty.webp",
+       "mock_page": true
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payroll-signin-unavailable/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2809,8 +2834,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payroll-signin-unavailable/provider-unavailable-upload--08-result-transient.webp"
       },
       {
        "node": "summary",
@@ -2951,19 +2975,18 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": "/images/journeys/employed-hmrc-only/hmrc-failure--most-common--05-hmrcNonMtd-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payroll-signin-unavailable/provider-unavailable-hmrc--07-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
        "external": true,
-       "image": null
+       "image": "/images/journeys/payroll-signin-unavailable/provider-unavailable-hmrc--08-hmrcSite-empty.webp",
+       "mock_page": true
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/payroll-signin-unavailable/most-common--05-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3077,13 +3100,13 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": "/images/journeys/employed-hmrc-only/hmrc-failure--most-common--05-hmrcNonMtd-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/uc-fail-hmrc/most-common--08-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
        "external": true,
-       "image": null
+       "image": "/images/journeys/uc-fail-hmrc/most-common--09-hmrcSite-empty.webp",
+       "mock_page": true
       },
       {
        "node": "result",
@@ -3192,8 +3215,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/unlisted-employer-payroll/most-common--09-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3288,13 +3310,13 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": "/images/journeys/employed-hmrc-only/hmrc-failure--most-common--05-hmrcNonMtd-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/employed-hmrc-only/most-common--04-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
        "external": true,
-       "image": null
+       "image": "/images/journeys/employed-hmrc-only/most-common--05-hmrcSite-empty.webp",
+       "mock_page": true
       },
       {
        "node": "result",
@@ -3545,7 +3567,7 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": "/images/journeys/employed-hmrc-only/hmrc-failure--most-common--05-hmrcNonMtd-empty.webp"
+       "image": "/images/journeys/hmrc-failure/most-common--05-hmrcNonMtd-empty.webp"
       },
       {
        "node": "upload",
@@ -3555,8 +3577,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/hmrc-failure/most-common--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3660,18 +3681,18 @@ export const GALLERY_DATA = {
       {
        "node": "hmrcNonMtd",
        "external": false,
-       "image": "/images/journeys/hmrc-window-blocked/hmrc-popup-blocked--05-hmrcNonMtd-empty.webp"
+       "image": "/images/journeys/hmrc-window-blocked/most-common--05-hmrcNonMtd-transient.webp"
       },
       {
        "node": "hmrcSite",
        "external": true,
-       "image": null
+       "image": "/images/journeys/hmrc-window-blocked/most-common--06-hmrcSite-empty.webp",
+       "mock_page": true
       },
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/hmrc-window-blocked/blocked-then-payslips--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3740,8 +3761,7 @@ export const GALLERY_DATA = {
       {
        "node": "result",
        "external": false,
-       "image": "/images/journeys/direct-match/matched-with-gaps--03-result-empty.webp",
-       "fallback": true
+       "image": "/images/journeys/hmrc-window-blocked/blocked-then-payslips--07-result-transient.webp"
       },
       {
        "node": "summary",
@@ -3895,8 +3915,8 @@ export const GALLERY_DATA = {
   "trait.config.callback": "Return address"
  },
  "stamp": {
-  "product_commit": "12e0f520718df4b7bcf99fb21b7742e93f6f8b88",
-  "screenshot_date": "2026-12-08",
+  "product_commit": "a2e3ba09da2a7856d7d3b7f63411d6378fb48a55",
+  "screenshot_date": "2026-12-09",
   "step_text": "draft"
  },
  "titles": {
