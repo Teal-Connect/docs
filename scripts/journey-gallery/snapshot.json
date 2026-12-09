@@ -1,0 +1,146 @@
+{
+ "stamp": {
+  "product_commit": "2397019fdb979d50fb54775ed4034aca1fe874d6",
+  "persona_env": "staging-lucho",
+  "persona_resolved_at": null,
+  "screenshot_run": "20261202T171832Z-full-staging-lucho",
+  "screenshot_date": "2026-12-02",
+  "console_run": "20261201T1300Z-console-staging-lucho+config-20261118",
+  "step_text": "draft"
+ },
+ "gaps": {
+  "missing_screenshots": [],
+  "fallback_screenshots": [
+   "employed-hmrc-only/v1:result <- direct-match--matched-with-gaps--375",
+   "no-income-found/v3:finished <- not-working-universal-credit--most-common--375",
+   "uc-fail-hmrc/v1:result <- direct-match--matched-with-gaps--375"
+  ],
+  "no_persona": [],
+  "abandoned_excluded": [
+   "abandons",
+   "cancel-or-failure-reported"
+  ]
+ },
+ "images": {
+  "bytes_in": 11605285,
+  "bytes_out": 4394638,
+  "images": 332
+ },
+ "bundles": {
+  "direct-match": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "direct-match-nin": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "self-employed-hmrc": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "invalid-link": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "employed-hmrc-only": [
+   "Essentials"
+  ],
+  "direct-identity-mismatch": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "direct-identity-no-income": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "hmrc-window-blocked": [
+   "Essentials"
+  ],
+  "journey-error-retry": [
+   "Essentials",
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-connect": [
+   "Standard",
+   "Full evidence"
+  ],
+  "payslips-only": [
+   "Standard",
+   "Full evidence"
+  ],
+  "not-listed-payslips": [
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-fail-payslips": [
+   "Standard",
+   "Full evidence"
+  ],
+  "rejected-signin-retry": [
+   "Standard",
+   "Full evidence"
+  ],
+  "summary-add-source": [
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-gaps": [
+   "Standard",
+   "Full evidence"
+  ],
+  "password-reset": [
+   "Standard",
+   "Full evidence"
+  ],
+  "payroll-signin-unavailable": [
+   "Standard",
+   "Full evidence"
+  ],
+  "uc-fail-hmrc": [
+   "Standard",
+   "Full evidence"
+  ],
+  "unlisted-employer-payroll": [
+   "Standard",
+   "Full evidence"
+  ],
+  "not-working-universal-credit": [
+   "Full evidence"
+  ]
+ },
+ "guides": [
+  "direct-match",
+  "bank-statements-only",
+  "uc-connect",
+  "payslips-only",
+  "not-listed-payslips",
+  "uc-fail-payslips",
+  "direct-match-nin",
+  "no-income-found",
+  "self-employed-hmrc",
+  "rejected-signin-retry",
+  "summary-add-source",
+  "uc-gaps",
+  "invalid-link",
+  "no-match-no-method",
+  "not-working-universal-credit",
+  "password-reset",
+  "payroll-signin-unavailable",
+  "uc-fail-hmrc",
+  "unlisted-employer-payroll",
+  "employed-hmrc-only",
+  "direct-identity-mismatch",
+  "direct-identity-no-income",
+  "hmrc-failure",
+  "hmrc-window-blocked",
+  "journey-error-retry"
+ ]
+}
