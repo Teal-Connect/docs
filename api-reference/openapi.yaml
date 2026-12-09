@@ -661,7 +661,9 @@ paths:
              echoing the `path` (and optional `external_document_id`) for every
              uploaded file so Teal can process the documents.
         The `path` values you submit must match the ones returned by the presign
-        step. Any files that failed validation or upload are reported in the
+        step. Invalid files (not a PDF, too large, password-protected, more
+        than 12, or never uploaded) fail the whole request with `400`. PDFs
+        that can't be opened or extracted are reported in the
         `payslip_errors` array. Each successful payroll submission includes
         `trust_score`. Retrieve `trust_analysis` and `pdf_metadata` from
         `GET /documents/{document_id}`. See [Doc Scan](/doc-scan).
@@ -878,7 +880,7 @@ paths:
               example:
                 document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
                 file_name: payslip1.pdf
-                uploaded_at: 2026-05-17T00:00:00.000Z
+                uploaded_at: 2026-05-17T09:14:32.517Z
                 file_contents: JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PC9UaXRsZSAoS...
                 document_external_id: payslip123456
                 trust_score: Low
@@ -901,6 +903,7 @@ paths:
                     file_size_bytes: 48210
                     pdf_version: "1.7"
                     encrypted: false
+                    incremental_saves: 1
                     revision_count: 1
                     signed: false
                     linearized: false
@@ -1003,7 +1006,7 @@ paths:
                 documents:
                   - document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
                     file_name: payslip1.pdf
-                    uploaded_at: 2026-05-17T00:00:00.000Z
+                    uploaded_at: 2026-05-17T09:14:32.517Z
                     file_contents: /documents/95a0e70b-fe02-4f47-aef9-2efff279df71
                     document_external_id: payslip123456
                     trust_score: Low
@@ -1026,6 +1029,7 @@ paths:
                         file_size_bytes: 48210
                         pdf_version: "1.7"
                         encrypted: false
+                        incremental_saves: 1
                         revision_count: 1
                         signed: false
                         linearized: false
@@ -3017,7 +3021,7 @@ components:
     DocumentResponse:
       type: object
       required:
-        ["document_id", "file_name", "uploaded_at", "file_contents"]
+        ["document_id", "file_name", "document_external_id", "uploaded_at", "file_contents"]
       properties:
         document_id:
           type: string
@@ -3034,7 +3038,8 @@ components:
             uploaded payslip1.pdf either the form field name
             or `external_document_id` header for the file part.
             It might not be unique and depends
-            on what's passed when uploading.
+            on what's passed when uploading. `null` when not set.
+          nullable: true
           example: payslip123456
         type:
           type: string
@@ -3084,7 +3089,7 @@ components:
         message:
           type: string
           description: Detail of what was detected
-          example: PDF producer is associated with document editing software
+          example: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
         location:
           "$ref": "#/components/schemas/FindingLocation"
           nullable: true
@@ -3170,7 +3175,7 @@ components:
           type: array
           items:
             type: string
-          example: [producer]
+          example: [Producer]
     FindingLocationDocument:
       type: object
       required: [source]

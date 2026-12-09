@@ -3,19 +3,19 @@ title: 'Doc Scan'
 description: 'How Teal scores the authenticity of uploaded documents and how to read the trust fields'
 ---
 
-Doc Scan extracts data from uploaded PDFs and scores their authenticity. It checks the PDF's metadata and structure and, with a model, whether the content looks fabricated. It runs automatically on every [payslip upload](/api-reference/payroll/payslips-create), [bank statement upload](/api-reference/documents/bank-statements-upload) and [P45, P60 or Universal Credit upload](/api-reference/documents/doc-scan-upload). There is no feature flag.
+Doc Scan extracts data from uploaded PDFs and scores their authenticity. It checks the PDF's metadata and structure and, with a model, whether the content looks fabricated. It runs automatically on every [payslip upload](/api-reference/payroll/payslips-create), [bank statement upload](/api-reference/documents/bank-statements-upload) and [P45, P60 or Universal Credit upload](/api-reference/documents/doc-scan-upload) that is successfully extracted. Doc Scan has no flag of its own; P45, P60 and Universal Credit uploads need the matching scan type enabled for the user.
 
 `trust_score` is an advisory confidence signal, not an authoritative go/no-go verification result — it's one input into your own risk decisioning, not a replacement for it.
 
-Payslip and bank statement documents return `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents return `trust_score` and `trust_analysis`, but no `pdf_metadata`. Empty trust and metadata fields are left out of the response rather than returned as `null`.
+Payslip and bank statement documents return `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents return `trust_score` and `trust_analysis`, but no `pdf_metadata`. Fields that were never computed are left out of the response rather than returned as `null`. A scanned document with no findings returns `"trust_analysis": []`, so a missing `trust_analysis` means the document was not scanned, not that it is clean.
 
 When Doc Scan can't complete:
 
 - **Payslip or bank statement, scan failed:** `trust_score` is `High` and `trust_analysis` holds an `OTHER` finding saying the document was not verified. Don't read this `High` as a pass.
-- **Bank statement whose text can't be read:** no `trust_score`, and `trust_analysis` holds a single `OTHER` finding.
+- **Bank statement that opens but can't be parsed:** no `trust_score`, and `trust_analysis` holds a single `OTHER` finding. Image-only statements are still scored.
 - **P45, P60 or Universal Credit, scan failed:** neither `trust_score` nor `trust_analysis` is returned.
 
-A PDF that can't be opened at all is not scored: a payslip or bank statement is listed as a per-file error (`File '<name>' could not be read`), and a P45, P60 or Universal Credit upload fails with `400`.
+A PDF that can't be opened at all is not scored. A payslip or bank statement is listed in `payslip_errors` or `bank_statement_errors` with `"error": "File could not be read"` and its `file_name`. An empty file, or a P45, P60 or Universal Credit file that can't be opened, fails the whole request with `400` (`File '<name>' could not be read`).
 
 `bank_statement_probability` on a bank statement submission is a separate confidence that the file is a bank statement — not a fraud analysis.
 
@@ -25,7 +25,8 @@ A PDF that can't be opened at all is not scored: a payslip or bank statement is 
 |---|---|
 | `POST /payroll/entries/payslips` and `GET /payroll/{user_id}` | `payroll_submissions[].trust_score` only (`Low` \| `Medium` \| `High`) |
 | `GET /documents` and `GET /documents/{document_id}` | `trust_score`, `trust_analysis[]`, `pdf_metadata` |
-| `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_score` only |
+| `POST /doc-scan`, `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_score` only |
+| Bank statement endpoints (`PUT /documents/bank-statements`, `GET /bankstatements/{user_id}`) | none — use the document endpoints |
 
 Fetch the document endpoints when you need findings or PDF metadata. Payroll and extract JSON do not include `trust_analysis`.
 
@@ -70,7 +71,7 @@ What the content checks look for:
 | `category` | Raised when | Alone gives |
 |---|---|---|
 | `HIDDEN_TEXT` | At least 3 characters on a page are invisible or smaller than 1pt. Invisible text on a page that shows an image, such as the searchable layer over a scan, is not counted. | `Low` |
-| `AI_GENERATED_CONTENT` | The PDF carries a provenance marker (C2PA or IPTC) declaring that its content was produced by a generative model. | `Low` |
+| `AI_GENERATED_CONTENT` | The PDF's raw bytes contain the IPTC `trainedAlgorithmicMedia` source-type tag, as written by AI image generators and C2PA manifests, marking embedded content as AI-generated or AI-edited. | `Low` |
 | `SYNTHETIC_SIGNALS` | The document contains placeholder content (sample names, example addresses) or dates that can't exist or contradict each other. The finding quotes the text, taken from the document itself. | `Medium` |
 | `PROMPT_INJECTION` | The document contains text addressed to an automated reviewer, telling it how to assess the document. | `Low` |
 
@@ -96,10 +97,10 @@ Payslip and bank statement documents include extracted PDF `info` (producer, cre
 
 Uploads return `400` when validation fails:
 
-- PDF files only
+- PDF files only, with a lowercase `.pdf` file name extension
 - 2 MB per payslip, 5 MB per bank statement, 10 MB per P45, P60 or Universal Credit file
 - 12 files per request
 - 250 documents per user: an upload is rejected once the user already has more than 250
 - Password-protected PDFs are rejected
 
-Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file: its `trust_score` is returned with the extracted data, for you to act on. A scan isn't marked down for being a scan, but an image-only scan skips the model review (`AUTHENTICITY_CHECK_FAILED`).
+Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file: its `trust_score` is returned with the extracted data, for you to act on. Being a scan doesn't lower the score in itself, but a PDF whose metadata names a scanner app (Adobe Scan, CamScanner, Microsoft Lens) gets `SUSPICIOUS_TOOL` and scores `Low`. An image-only scan also skips the model review (`AUTHENTICITY_CHECK_FAILED`).
