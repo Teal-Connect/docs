@@ -1,24 +1,27 @@
 ---
 title: 'Doc Scan'
-description: 'How Teal assesses payslip authenticity and how to read trust fields'
+description: 'How Teal scores the authenticity of uploaded documents and how to read the trust fields'
 ---
 
-Doc Scan extracts payroll data from uploaded payslip PDFs and scores document authenticity. It checks the PDF's metadata and structure, whether the payslip's own figures add up, and, with a model, whether the content looks fabricated. It runs automatically on [payslip upload](/api-reference/payroll/payslips-create). There is no feature flag.
+Doc Scan extracts data from uploaded PDFs and scores their authenticity. It checks the PDF's metadata and structure, whether a payslip's own figures add up, and, with a model, whether the content looks fabricated. It runs automatically on every [payslip upload](/api-reference/payroll/payslips-create), [bank statement upload](/api-reference/documents/bank-statements-upload) and [P45, P60 or Universal Credit upload](/api-reference/documents/doc-scan-upload). There is no feature flag.
 
 `trust_score` is an advisory confidence signal, not an authoritative go/no-go verification result — it's one input into your own risk decisioning, not a replacement for it.
 
-Bank statement uploads are **not** scored. Those document records return `trust_score`, `trust_analysis`, and `pdf_metadata` as `null`. `bank_statement_probability` on a bank statement submission is a separate confidence that the file is a bank statement — not a fraud analysis.
+Payslip and bank statement documents return `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents return `trust_score` and `trust_analysis`, but no `pdf_metadata`. A field with no value is left out of the response rather than returned as `null`. For example, `trust_score` is absent when Doc Scan could not read the file, and `trust_analysis` then holds a single `OTHER` finding saying so.
 
-# Where the fields appear
+`bank_statement_probability` on a bank statement submission is a separate confidence that the file is a bank statement — not a fraud analysis.
+
+## Where the fields appear
 
 | Surface | Fields |
 |---|---|
 | `POST /payroll/entries/payslips` and `GET /payroll/{user_id}` | `payroll_submissions[].trust_score` only (`Low` \| `Medium` \| `High`) |
 | `GET /documents` and `GET /documents/{document_id}` | `trust_score`, `trust_analysis[]`, `pdf_metadata` |
+| `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_score` only |
 
-Fetch the document endpoints when you need findings or PDF metadata. Payroll JSON does not include `trust_analysis`.
+Fetch the document endpoints when you need findings or PDF metadata. Payroll and extract JSON do not include `trust_analysis`.
 
-# Reading `trust_score`
+## Reading `trust_score`
 
 | Score | Meaning |
 |---|---|
@@ -28,7 +31,7 @@ Fetch the document endpoints when you need findings or PDF metadata. Payroll JSO
 
 `severity` on each finding is inverted from trust: a finding that alone would drive Low trust is `high` severity.
 
-# Finding categories
+## Finding categories
 
 `trust_analysis[].category` is the wire name. `title` is the human label.
 
@@ -67,7 +70,7 @@ What the content and figure checks look for:
 | `GROSS_DEDUCTIONS_NET_MISMATCH` | Gross pay minus deductions differs from net pay by more than £1 or 3% of gross, whichever is larger. Without a printed deductions total, only a net pay above gross minus the listed deductions is flagged. Payslips only. | `Medium` |
 | `YTD_PERIOD_MISMATCH` | A year-to-date gross or net figure is smaller than the same figure for the current period. Payslips only. | `Medium` |
 
-`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks could not run; it counts as a weak signal, so alone it keeps a document `High`.
+`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every scanned document gets it, because a scan has no text layer to check the model's quotes against; it is also raised when the review fails, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks could not run; it counts as a weak signal, so alone it keeps a document `High`.
 
 Each finding may include `location.source`:
 
@@ -75,15 +78,15 @@ Each finding may include `location.source`:
 - `metadata` — `fields` naming PDF info keys (for example `producer`)
 - `document` — the finding applies to the file as a whole
 
-# Extracted figures
+## Extracted figures
 
 Every money value extracted from a payslip must be printed on the document. A value that does not appear in the PDF's text is returned as `null` rather than guessed. `total_deductions` is returned only when the payslip prints a total. Payslips without a text layer, such as scans, can't be checked this way and are returned as extracted.
 
 `earnings.year_to_date` (`gross_pay`, `net_pay`, `tax_year`) is filled when the payslip prints year-to-date figures, and is `null` otherwise.
 
-# `pdf_metadata`
+## `pdf_metadata`
 
-Payslip documents include extracted PDF `info` (producer, creator, dates, and similar) and `structure` (page count, version, incremental saves, encryption, signatures). Flat `producer`, `creator`, `creation_date`, and `modification_date` fields are kept for compatibility.
+Payslip and bank statement documents include extracted PDF `info` (producer, creator, dates, and similar) and `structure` (page count, version, incremental saves, encryption, signatures). Flat `producer`, `creator`, `creation_date`, and `modification_date` fields are kept for compatibility.
 
 `structure.original_revision_readable` is a **coverage** flag, not a tampering signal:
 
@@ -91,14 +94,14 @@ Payslip documents include extracted PDF `info` (producer, creator, dates, and si
 - `false` — candidate boundaries failed to load; content-change detection did not run. This does not imply tampering.
 - `null` — the document has fewer than two saves, so the flag does not apply
 
-# Upload constraints
+## Upload constraints
 
-Payslip (and bank statement) uploads return `400` when validation fails:
+Uploads return `400` when validation fails:
 
 - PDF files only
-- 2 MB per file
+- 2 MB per payslip, 5 MB per bank statement, 10 MB per P45, P60 or Universal Credit file
 - 12 files per request
 - 250 documents per user
 - Password-protected PDFs are rejected
 
-Searchable, machine-readable PDFs are preferred. Scanned-image PDFs go through OCR. If Doc Scan assesses trust as Medium or Low on the pre-OCR metadata check, the file is not extracted and is listed in `payslip_errors`.
+Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file: a `Medium` or `Low` `trust_score` is returned with the extracted data, for you to act on.
