@@ -5,12 +5,12 @@ description: "Test Teal on the sandbox: the demo personas, four happy paths and 
 
 {/*
   Teal-Connect/docs#163 (for #160). Written for the sandbox with the mock set on (product#122): merge on the day
-  sandbox-2's mock set goes live. Facts checked against payroll-api master 93a392bad (mock-provider README,
+  the sandbox mock set goes live. Facts checked against payroll-api master 93a392bad (mock-provider README,
   direct-personas.json, ScraperPersonas, UntiedPersonas, DemoPayslips) and compose-payroll-api master 1842fc5
   (README "Sandbox provider list", payroll-api/sandbox-mock-set/payroll-api.conf, haproxy-backend-sandbox.cfg) plus
   compose-payroll-api#288 (public demo payslip route). A third Direct Connection: payroll-api#2097 and
   compose-payroll-api#295. The page names no Direct Connection provider.
-  Screens come from the unpublished staging-lucho baseline candidate of docs#161 and are refreshed from the journey
+  Screens come from the unpublished baseline candidate of docs#161 and are refreshed from the journey
   gallery (docs#168) once it is published. Placeholder format: SCREEN: <surface> <journey> <screen id>  /  VIDEO: <surface> <journey>
 */}
 
@@ -92,7 +92,7 @@ The sandbox has many more personas for other outcomes. The [test persona index](
 | `direct-monthly-covered` (Sarah Chen), `direct-weekly-covered` (James Oconnor), `direct-fortnightly-covered` (Amina Diallo) | Direct Connections | Name, date of birth, NI number and postcode from the persona index | Matched; monthly, weekly or fortnightly pay from three employers across the window, one at each Direct Connection |
 | `direct-mismatched-identity` | Direct Connections | Sarah Chen's NI number AB654321C, first name Sara, surname Chen-Morgan, born 1991-05-23, postcode E2 7DG | No match at any Direct Connection, so the hosted journey goes on to the other sources |
 | `scraper-full-window` | User Connections, CGI iPayView | Sign-in `scraper-full-window`, any password, code `123` | Monthly pay across the window |
-| `scraper-full-window-nomfa` | User Connections, Brightpay Cloud | Sign-in `scraper-full-window-nomfa`, any password | Monthly pay across the window, no code step |
+| `scraper-full-window-nomfa` | User Connections, ADP - IHCM | Sign-in `scraper-full-window-nomfa`, any password | Monthly pay across the window, no code step |
 | `scraper-gap-recent`, `scraper-weekly`, `scraper-fortnightly`, ... | User Connections, CGI iPayView | The persona id as the sign-in, any password, code `123` | Gaps and other pay frequencies |
 | `scraper-wrong-password`, `scraper-wrong-code`, `scraper-locked`, `scraper-outage`, ... | User Connections, failures | The persona id as the sign-in | The sign-in fails as named; the persona index lists the providers each one works on |
 | `hmrc-employed-authorised`, `hmrc-self-employed-authorised`, `hmrc-employed-failed`, ... | Gov Connect | The NI number of the persona | Authorised, or the HMRC failure named |
@@ -111,13 +111,12 @@ Two journeys send the applicant to a page that stands in for a real website: the
 
 ## Providers
 
-A sandbox lists exactly nine payroll providers, the ones Teal has test personas for. `GET /providers` returns them; `POST /accounts` with any other provider answers `400` with `Provider [...] is temporarily unavailable`.
+A sandbox lists exactly eight payroll providers, the ones Teal has test personas for. `GET /providers` returns them; `POST /accounts` with any other provider answers `400` with `Provider [...] is temporarily unavailable`.
 
 | `payroll_provider` | Name | Test personas |
 |---|---|---|
 | `cgi` | CGI iPayView | Demo sign-ins (`demo-daniel-riverside`, `demo-priya-midland`), payroll-window personas (`scraper-*`) and the failure personas |
-| `brightpaycloud` | Brightpay Cloud | `scraper-full-window-nomfa`, `scraper-gap-recent-nomfa`, `scraper-wrong-then-right-password` and the failure personas |
-| `adpihcm` | ADP - IHCM | The failure personas |
+| `adpihcm` | ADP - IHCM | `scraper-full-window-nomfa`, `scraper-gap-recent-nomfa`, `scraper-wrong-then-right-password` and the failure personas |
 | `adpmyadp` | ADP - MyAdp | The failure personas |
 | `adpglobalview` | ADP - GlobalView | The failure personas |
 | `hero` | Employment Hero | The failure personas |
@@ -125,7 +124,7 @@ A sandbox lists exactly nine payroll providers, the ones Teal has test personas 
 | `newpayroll` | Newpayroll | The OAuth sign-in page (`oauth-consent`, `oauth-cancel`, `oauth-provider-error`) |
 | `hmrc_untied` | HMRC | The Gov Connect personas (`hmrc-*`) |
 
-For pay across the window, use CGI iPayView or Brightpay Cloud; the ADP, Employment Hero and Deel personas are for failed sign-ins. Direct Connections are not in the provider list: you do not connect them yourself, and `POST /accounts/direct-connections` looks the applicant up at every one.
+For pay across the window, use CGI iPayView or ADP - IHCM; the other ADP products', Employment Hero's and Deel's personas are for failed sign-ins. Direct Connections are not in the provider list: you do not connect them yourself, and `POST /accounts/direct-connections` looks the applicant up at every one.
 
 ## Initial Setup
 
@@ -437,14 +436,14 @@ Persona Daniel Moore (`demo-job-change`). Direct Connections find only the NHS j
 |---|---|---|---|---|---|
 | Daniel Moore | `cgi` | `demo-daniel-riverside` | any | `123` | Riverside Care Group, monthly, the last three months |
 | Priya Shah | `cgi` | `demo-priya-midland` | any | `123` | Midland Construction Ltd, the three months missing from her Direct Connections result |
-| any applicant | `brightpaycloud` | `scraper-full-window-nomfa` | any | none | Monthly pay across the window, no code step |
+| any applicant | `adpihcm` | `scraper-full-window-nomfa` | any | none | Monthly pay across the window, no code step |
 
 | Step | Call | Auth | Expected |
 |---|---|---|---|
 | 1 | `POST /users` | API key | `201`, `user_id` |
 | 2 | `POST /user-tokens` | API key | `201` |
 | 3 | `POST /authorisations` | API key | `201` |
-| 4 | `POST /accounts` | API key | `201`, `status` `MfaRequired` with `mfa_method` (CGI) or `Authorised` (Brightpay Cloud) |
+| 4 | `POST /accounts` | API key | `201`, `status` `MfaRequired` with `mfa_method` (CGI) or `Authorised` (ADP - IHCM) |
 | 5 | `PUT /accounts/{account_id}/mfa` (CGI only) | API key | `200`, `status` `Authorised` |
 | 6 | webhook | | `user-payroll-submitted` |
 | 7 | `GET /payroll/{user_id}` | API key | `200`, `payroll_submissions` |
@@ -504,9 +503,9 @@ curl --request PUT \
 
 The response is `200` with the account and `"status": "Authorised"`; the payroll is retrieved at that point.
 
-**Without a code step (Brightpay Cloud):** send `"payroll_provider": "brightpaycloud"` and `"user_name": "scraper-full-window-nomfa"`. The response is `201` with `"status": "Authorised"` straight away.
+**Without a code step (ADP - IHCM):** send `"payroll_provider": "adpihcm"` and `"user_name": "scraper-full-window-nomfa"`. The response is `201` with `"status": "Authorised"` straight away.
 
-`payroll_provider` is one of the nine [providers](#providers). The payroll is the persona's, not generated from what you send: the sign-in name decides which persona answers.
+`payroll_provider` is one of the eight [providers](#providers). The payroll is the persona's, not generated from what you send: the sign-in name decides which persona answers.
 
 #### Retrieve the payroll `/payroll/{user_id}`
 

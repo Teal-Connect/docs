@@ -1,16 +1,20 @@
 {
  "stamp": {
   "product_commit": "2397019fdb979d50fb54775ed4034aca1fe874d6",
-  "persona_env": "staging-lucho",
+  "persona_env": "staging-arun",
   "persona_resolved_at": null,
-  "screenshot_run": "20261202T171832Z-full-staging-lucho",
-  "screenshot_date": "2026-12-02",
-  "console_run": "20261201T1300Z-console-staging-lucho+config-20261118",
-  "step_text": "draft"
+  "screenshot_run": "20261209T174615Z-full-staging-arun + 20261209T182625Z-targeted-staging-arun",
+  "screenshot_date": "2026-12-09",
+  "console_run": "20261125T161237Z-full-staging-lucho-console",
+  "step_text": "draft",
+  "persona_snapshot": "local files"
  },
  "gaps": {
   "missing_screenshots": [],
   "fallback_screenshots": [
+   "bank-statements-only/v2:connect <- direct-identity-mismatch--most-common--375",
+   "bank-statements-only/v2:documentUpload <- not-listed-payslips--add-employer-full-history--375",
+   "bank-statements-only/v2:payrollGapsOptions <- direct-match--matched-with-gaps--375",
    "employed-hmrc-only/v1:result <- direct-match--matched-with-gaps--375",
    "no-income-found/v3:finished <- not-working-universal-credit--most-common--375",
    "uc-fail-hmrc/v1:result <- direct-match--matched-with-gaps--375"
@@ -22,9 +26,9 @@
   ]
  },
  "images": {
-  "bytes_in": 11605285,
-  "bytes_out": 4394638,
-  "images": 332
+  "bytes_in": 12585677,
+  "bytes_out": 3915874,
+  "images": 327
  },
  "bundles": {
   "direct-match": [
