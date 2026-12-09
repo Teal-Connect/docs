@@ -662,10 +662,10 @@ paths:
              uploaded file so Teal can process the documents.
         The `path` values you submit must match the ones returned by the presign
         step. Invalid files (not a PDF, too large, password-protected, more
-        than 12, or never uploaded) fail the whole request with `400`. PDFs
+        than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs
         that can't be opened or extracted are reported in the
         `payslip_errors` array. Each successful payroll submission includes
-        `trust_score`. Retrieve `trust_analysis` and `pdf_metadata` from
+        `trust_score`, unless the client configuration excludes it. Retrieve `trust_analysis` and `pdf_metadata` from
         `GET /documents/{document_id}`. See [Doc Scan](/doc-scan).
       security:
         - BearerAuth: []

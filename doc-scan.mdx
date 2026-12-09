@@ -3,7 +3,7 @@ title: 'Doc Scan'
 description: 'How Teal scores the authenticity of uploaded documents and how to read the trust fields'
 ---
 
-Doc Scan extracts data from uploaded PDFs and scores their authenticity. It checks the PDF's metadata and structure and, with a model, whether the content looks fabricated. It runs automatically on every [payslip upload](/api-reference/payroll/payslips-create), [bank statement upload](/api-reference/documents/bank-statements-upload) and [P45, P60 or Universal Credit upload](/api-reference/documents/doc-scan-upload) that is successfully extracted. Doc Scan has no flag of its own; P45, P60 and Universal Credit uploads need the matching scan type enabled for the user.
+Doc Scan extracts data from uploaded PDFs and scores their authenticity. It checks the PDF's metadata and structure and, with a model, whether the content looks fabricated. It runs automatically on every [payslip upload](/api-reference/payroll/payslips-create), [bank statement upload](/api-reference/documents/bank-statements-upload) and [P45, P60 or Universal Credit upload](/api-reference/documents/doc-scan-upload) that is successfully extracted. Doc Scan has no flag of its own: it runs whenever the upload route is enabled for the user (payslip upload, bank statements, or the matching P45, P60 or Universal Credit scan type).
 
 `trust_score` is an advisory confidence signal, not an authoritative go/no-go verification result — it's one input into your own risk decisioning, not a replacement for it.
 
@@ -38,7 +38,7 @@ Fetch the document endpoints when you need findings or PDF metadata. Payroll and
 | `Medium` | One or more rules fired; combined signal is moderate. |
 | `Low` | Combined signal is strong. Treat as high risk. |
 
-`severity` on each finding is inverted from trust: a finding that alone would drive Low trust is `high` severity.
+`trust_score` is built from the categories present: each category counts once, however many findings it has. `severity` on each finding is inverted from trust: a finding that alone would drive Low trust is `high` severity.
 
 ## Finding categories
 
@@ -79,8 +79,8 @@ What the content checks look for:
 
 Each finding may include `location.source`:
 
-- `page_region` — 1-indexed `page` and `box` (`x`, `y`, `x_end`, `y_end`, optional `message`). Coordinates are fractions of the page width and height, from 0 to 1.
-- `metadata` — `fields` naming PDF info keys as the PDF spells them (for example `Producer`, `CreationDate`)
+- `page_region` — 1-indexed `page` and `box` (`x`, `y`, `x_end`, `y_end`, optional `message`). Coordinates are normally fractions of the page width and height, measured from the top-left with `y` increasing downward. They are not clamped, so a value can fall outside 0–1, and they are raw PDF points when the page size is unknown.
+- `metadata` — `fields` names the PDF info entries involved, using Teal's labels: `Producer`, `Creator`, `Author`, `Title`, `CreationDate`, `ModificationDate`. These aren't always the raw PDF key names (the PDF key for `ModificationDate` is `ModDate`).
 - `document` — the finding applies to the file as a whole
 
 ## `pdf_metadata`
@@ -99,7 +99,7 @@ Uploads return `400` when validation fails:
 
 - PDF files only, with a lowercase `.pdf` file name extension
 - 2 MB per payslip, 5 MB per bank statement, 10 MB per P45, P60 or Universal Credit file
-- 12 files per request
+- 12 files per request (for payslips, counted among the files that can be opened)
 - 250 documents per user: an upload is rejected once the user already has more than 250
 - Password-protected PDFs are rejected
 
