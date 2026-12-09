@@ -7,7 +7,15 @@ Doc Scan extracts data from uploaded PDFs and scores their authenticity. It chec
 
 `trust_score` is an advisory confidence signal, not an authoritative go/no-go verification result — it's one input into your own risk decisioning, not a replacement for it.
 
-Payslip and bank statement documents return `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents return `trust_score` and `trust_analysis`, but no `pdf_metadata`. A field with no value is left out of the response rather than returned as `null`. For example, `trust_score` is absent when Doc Scan could not read the file, and `trust_analysis` then holds a single `OTHER` finding saying so.
+Payslip and bank statement documents return `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents return `trust_score` and `trust_analysis`, but no `pdf_metadata`. Empty trust and metadata fields are left out of the response rather than returned as `null`.
+
+When Doc Scan can't complete:
+
+- **Payslip or bank statement, scan failed:** `trust_score` is `High` and `trust_analysis` holds an `OTHER` finding saying the document was not verified. Don't read this `High` as a pass.
+- **Bank statement whose text can't be read:** no `trust_score`, and `trust_analysis` holds a single `OTHER` finding.
+- **P45, P60 or Universal Credit, scan failed:** neither `trust_score` nor `trust_analysis` is returned.
+
+A PDF that can't be opened at all is not scored: a payslip or bank statement is listed as a per-file error (`File '<name>' could not be read`), and a P45, P60 or Universal Credit upload fails with `400`.
 
 `bank_statement_probability` on a bank statement submission is a separate confidence that the file is a bank statement — not a fraud analysis.
 
@@ -66,23 +74,23 @@ What the content checks look for:
 | `SYNTHETIC_SIGNALS` | The document contains placeholder content (sample names, example addresses) or dates that can't exist or contradict each other. The finding quotes the text, taken from the document itself. | `Medium` |
 | `PROMPT_INJECTION` | The document contains text addressed to an automated reviewer, telling it how to assess the document. | `Low` |
 
-`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every scanned document gets it, because a scan has no text layer to check the model's quotes against; it is also raised when the review fails, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks could not run; it counts as a weak signal, so alone it keeps a document `High`.
+`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every PDF without a text layer, such as an image-only scan, gets it, because there is no text to check the model's quotes against; a scan with a searchable text layer is reviewed. It is also raised when the review fails, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks, or the whole scan, could not run; it counts as a weak signal, so alone it keeps a document `High`.
 
 Each finding may include `location.source`:
 
-- `page_region` — 1-indexed `page` and `box` (`x`, `y`, `x_end`, `y_end`, optional `message`)
-- `metadata` — `fields` naming PDF info keys (for example `producer`)
+- `page_region` — 1-indexed `page` and `box` (`x`, `y`, `x_end`, `y_end`, optional `message`). Coordinates are fractions of the page width and height, from 0 to 1.
+- `metadata` — `fields` naming PDF info keys as the PDF spells them (for example `Producer`, `CreationDate`)
 - `document` — the finding applies to the file as a whole
 
 ## `pdf_metadata`
 
-Payslip and bank statement documents include extracted PDF `info` (producer, creator, dates, and similar) and `structure` (page count, version, incremental saves, encryption, signatures). Flat `producer`, `creator`, `creation_date`, and `modification_date` fields are kept for compatibility.
+Payslip and bank statement documents include extracted PDF `info` (producer, creator, dates as ISO-8601 timestamps, and similar) and `structure` (page count, version, incremental saves, encryption, signatures). Flat `producer`, `creator`, `creation_date`, and `modification_date` fields are kept for compatibility.
 
 `structure.original_revision_readable` is a **coverage** flag, not a tampering signal:
 
 - `true` — the original revision was parsed, so content-change detection could run
 - `false` — candidate boundaries failed to load; content-change detection did not run. This does not imply tampering.
-- `null` — the document has fewer than two saves, so the flag does not apply
+- left out — the document has fewer than two saves, so the flag does not apply
 
 ## Upload constraints
 
@@ -91,7 +99,7 @@ Uploads return `400` when validation fails:
 - PDF files only
 - 2 MB per payslip, 5 MB per bank statement, 10 MB per P45, P60 or Universal Credit file
 - 12 files per request
-- 250 documents per user
+- 250 documents per user: an upload is rejected once the user already has more than 250
 - Password-protected PDFs are rejected
 
-Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file: a `Medium` or `Low` `trust_score` is returned with the extracted data, for you to act on.
+Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file: its `trust_score` is returned with the extracted data, for you to act on. A scan isn't marked down for being a scan, but an image-only scan skips the model review (`AUTHENTICITY_CHECK_FAILED`).

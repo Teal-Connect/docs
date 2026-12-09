@@ -655,8 +655,8 @@ paths:
           2. Upload the PDF content to every `presigned_url` using an HTTP `PUT`
              request with `Content-Type: application/octet-stream`. Searchable,
              machine-readable PDFs are preferred, but scanned-image PDFs are
-             accepted. Doc Scan never rejects a file; a `Medium` or `Low`
-             `trust_score` is returned with the extracted data.
+             accepted. Doc Scan never rejects a file; its `trust_score` is
+             returned with the extracted data.
           3. Call this endpoint with the JSON payload returned in step one,
              echoing the `path` (and optional `external_document_id`) for every
              uploaded file so Teal can process the documents.
@@ -878,38 +878,35 @@ paths:
               example:
                 document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
                 file_name: payslip1.pdf
-                type: payslip
                 uploaded_at: 2026-05-17T00:00:00.000Z
                 file_contents: JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PC9UaXRsZSAoS...
                 document_external_id: payslip123456
-                trust_score: Medium
+                trust_score: Low
                 trust_analysis:
                   - category: SUSPICIOUS_TOOL
                     title: Suspicious editing tool
-                    message: PDF producer is associated with document editing software
+                    message: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
                     location:
                       source: metadata
                       fields:
-                        - producer
+                        - Producer
                     severity: high
                 pdf_metadata:
                   info:
-                    producer: ReportLab PDF Library
-                    creation_date: D:20260517090000Z
-                    modification_date: D:20260517100000Z
+                    producer: "Microsoft Word"
+                    creation_date: "2026-05-17T09:00:00Z"
+                    modification_date: "2026-05-17T09:00:00Z"
                   structure:
                     number_of_pages: 1
                     file_size_bytes: 48210
                     pdf_version: "1.7"
                     encrypted: false
-                    incremental_saves: 2
-                    revision_count: 2
+                    revision_count: 1
                     signed: false
                     linearized: false
-                    original_revision_readable: true
-                  producer: ReportLab PDF Library
-                  creation_date: D:20260517090000Z
-                  modification_date: D:20260517100000Z
+                  producer: "Microsoft Word"
+                  creation_date: "2026-05-17T09:00:00Z"
+                  modification_date: "2026-05-17T09:00:00Z"
         "400":
           "$ref": "#/components/responses/BadRequest"
         "401":
@@ -1006,38 +1003,35 @@ paths:
                 documents:
                   - document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
                     file_name: payslip1.pdf
-                    type: payslip
                     uploaded_at: 2026-05-17T00:00:00.000Z
                     file_contents: /documents/95a0e70b-fe02-4f47-aef9-2efff279df71
                     document_external_id: payslip123456
-                    trust_score: Medium
+                    trust_score: Low
                     trust_analysis:
                       - category: SUSPICIOUS_TOOL
                         title: Suspicious editing tool
-                        message: PDF producer is associated with document editing software
+                        message: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
                         location:
                           source: metadata
                           fields:
-                            - producer
+                            - Producer
                         severity: high
                     pdf_metadata:
                       info:
-                        producer: ReportLab PDF Library
-                        creation_date: D:20260517090000Z
-                        modification_date: D:20260517100000Z
+                        producer: "Microsoft Word"
+                        creation_date: "2026-05-17T09:00:00Z"
+                        modification_date: "2026-05-17T09:00:00Z"
                       structure:
                         number_of_pages: 1
                         file_size_bytes: 48210
                         pdf_version: "1.7"
                         encrypted: false
-                        incremental_saves: 2
-                        revision_count: 2
+                        revision_count: 1
                         signed: false
                         linearized: false
-                        original_revision_readable: true
-                      producer: ReportLab PDF Library
-                      creation_date: D:20260517090000Z
-                      modification_date: D:20260517100000Z
+                      producer: "Microsoft Word"
+                      creation_date: "2026-05-17T09:00:00Z"
+                      modification_date: "2026-05-17T09:00:00Z"
         "400":
           description: Unexpected error
           content:
@@ -2634,9 +2628,9 @@ components:
         not an authoritative verification result. Present on payroll
         submissions from a payslip source, on P45, P60 and Universal Credit
         extracts, and on uploaded document records. Never present on
-        API-verified Direct Connection or User Connection entries, or when
-        Doc Scan did not run or could not read the file. See
-        [Doc Scan](/doc-scan).
+        API-verified Direct Connection or User Connection entries. See
+        [Doc Scan](/doc-scan) for what each score means and when it is
+        absent.
       enum: [Low, Medium, High]
       example: High
     PaginationWithOrderedBy:
@@ -3023,7 +3017,7 @@ components:
     DocumentResponse:
       type: object
       required:
-        ["document_id", "file_name", "type", "uploaded_at", "file_contents"]
+        ["document_id", "file_name", "uploaded_at", "file_contents"]
       properties:
         document_id:
           type: string
@@ -3045,7 +3039,8 @@ components:
         type:
           type: string
           description: |
-            Document type as returned by the API.
+            Document type. Left out for payslip documents, so treat a missing
+            `type` as `payslip`.
           enum: [payslip, bank_statement, p45, p60, universal_credit, document]
           example: payslip
         uploaded_at:
@@ -3055,15 +3050,18 @@ components:
             - "$ref": "#/components/schemas/TrustScore"
           nullable: true
           description: |
-            Doc Scan authenticity score. Absent when Doc Scan did not run or
-            could not read the file.
+            Doc Scan authenticity score. If the scan fails on a payslip or bank
+            statement, this is `High` and `trust_analysis` holds an `OTHER`
+            finding saying the document was not verified. Absent for a bank
+            statement whose text can't be read, and for a P45, P60 or
+            Universal Credit document whose scan failed.
         trust_analysis:
           type: array
           nullable: true
           description: |
-            Findings that contributed to `trust_score`. Absent when Doc Scan
-            did not run. Empty array with `trust_score: High` means no rules
-            fired.
+            Findings that contributed to `trust_score`. Absent for a P45, P60
+            or Universal Credit document whose scan failed. Empty array with
+            `trust_score: High` means no rules fired.
           items:
             "$ref": "#/components/schemas/TrustAnalysisFinding"
         pdf_metadata:
@@ -3270,7 +3268,7 @@ components:
             Scan-coverage flag, not a fraud signal. True when the original
             revision (rev[0]) was parsed during Doc Scan. False when candidate
             boundaries failed to load, so content-change detection could not
-            run. Null when the document has fewer than 2 saves.
+            run. Left out when the document has fewer than 2 saves.
     EntriesPayslipsPresignRequest:
       type: object
       required: [files]
