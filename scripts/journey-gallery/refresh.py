@@ -766,6 +766,9 @@ def main(argv=None) -> int:
                     help="a webapp run's walks folder; repeat it, a later run wins for the same walk")
     ap.add_argument("--console-screenshots", type=Path, help="a console run's walks folder (--surface console)")
     ap.add_argument("--run-id", help="the screenshot run id(s) to stamp (default: from the run folders)")
+    ap.add_argument("--stamp-commit",
+                    help="the product commit to name on the pages instead of --ref's, when --ref is a local combination "
+                         "that is not on GitHub (a full 40-character SHA)")
     ap.add_argument("--persona-map", type=Path,
                     help="persona resolver output to use instead of the product's observations/personas/<env>.json "
                          "(journeys.py personas --env <env> --clients ... --out FILE)")
@@ -782,6 +785,8 @@ def main(argv=None) -> int:
     product = args.product.expanduser()
     with tempfile.TemporaryDirectory() as tmp:
         root, commit = product_checkout(product, args.ref, Path(tmp))
+        if args.stamp_commit:
+            commit = args.stamp_commit
         try:
             jroot = root / "ui" / "journeys"
             pmap = args.persona_map.expanduser().resolve() if args.persona_map else None

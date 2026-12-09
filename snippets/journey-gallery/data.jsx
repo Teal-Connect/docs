@@ -3917,7 +3917,7 @@ export const GALLERY_DATA = {
   "trait.config.callback": "Return address"
  },
  "stamp": {
-  "product_commit": "a2e3ba09da2a7856d7d3b7f63411d6378fb48a55",
+  "product_commit": "2397019fdb979d50fb54775ed4034aca1fe874d6",
   "screenshot_date": "2026-12-09",
   "step_text": "draft"
  },
