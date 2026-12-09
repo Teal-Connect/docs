@@ -3,7 +3,7 @@ title: 'Retrieve a specific document'
 openapi: 'GET /documents/{document_id}'
 ---
 
-`file_contents` is the Base-64 encoded PDF. Payslip documents include `trust_score`, `trust_analysis`, and `pdf_metadata`. Bank statement documents leave those fields null. See [Doc Scan](/doc-scan).
+`file_contents` is the Base-64 encoded PDF. Payslip and bank statement documents include `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents include `trust_score` and `trust_analysis` only. Fields with no value are left out of the response. See [Doc Scan](/doc-scan).
 
 <ResponseExample>
 
@@ -31,14 +31,8 @@ openapi: 'GET /documents/{document_id}'
   "pdf_metadata": {
     "info": {
       "producer": "ReportLab PDF Library",
-      "creator": null,
-      "author": null,
-      "title": null,
-      "subject": null,
-      "keywords": null,
       "creation_date": "D:20260517090000Z",
-      "modification_date": "D:20260517100000Z",
-      "trapped": null
+      "modification_date": "D:20260517100000Z"
     },
     "structure": {
       "number_of_pages": 1,
@@ -52,7 +46,6 @@ openapi: 'GET /documents/{document_id}'
       "original_revision_readable": true
     },
     "producer": "ReportLab PDF Library",
-    "creator": null,
     "creation_date": "D:20260517090000Z",
     "modification_date": "D:20260517100000Z"
   }

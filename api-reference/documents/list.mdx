@@ -3,9 +3,9 @@ title: 'Lists all documents'
 openapi: 'GET /documents'
 ---
 
-Filter with `type=payslip` or `type=bank_statement` (case-insensitive). Omit `type` to return all documents.
+Filter with `type=payslip`, `bank_statement`, `p45`, `p60` or `universal_credit` (case-insensitive). Omit `type` to return all documents.
 
-Payslip documents include `trust_score`, `trust_analysis`, and `pdf_metadata`. Bank statement documents leave those fields null. `file_contents` on the list endpoint is a download path, not the file bytes. See [Doc Scan](/doc-scan).
+Payslip and bank statement documents include `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents include `trust_score` and `trust_analysis` only. Fields with no value are left out of the response. `file_contents` on the list endpoint is a download path, not the file bytes. See [Doc Scan](/doc-scan).
 
 <ResponseExample>
 
@@ -41,14 +41,8 @@ Payslip documents include `trust_score`, `trust_analysis`, and `pdf_metadata`. B
       "pdf_metadata": {
         "info": {
           "producer": "ReportLab PDF Library",
-          "creator": null,
-          "author": null,
-          "title": null,
-          "subject": null,
-          "keywords": null,
           "creation_date": "D:20260517090000Z",
-          "modification_date": "D:20260517100000Z",
-          "trapped": null
+          "modification_date": "D:20260517100000Z"
         },
         "structure": {
           "number_of_pages": 1,
@@ -62,7 +56,6 @@ Payslip documents include `trust_score`, `trust_analysis`, and `pdf_metadata`. B
           "original_revision_readable": true
         },
         "producer": "ReportLab PDF Library",
-        "creator": null,
         "creation_date": "D:20260517090000Z",
         "modification_date": "D:20260517100000Z"
       }
