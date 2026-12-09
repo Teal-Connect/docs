@@ -3,7 +3,7 @@ title: 'Doc Scan'
 description: 'How Teal scores the authenticity of uploaded documents and how to read the trust fields'
 ---
 
-Doc Scan extracts payroll data from uploaded payslip PDFs and scores document authenticity with deterministic PDF metadata and structure checks. It runs automatically on every [payslip upload](/api-reference/payroll/payslips-create), [bank statement upload](/api-reference/documents/bank-statements-upload) and [P45, P60 or Universal Credit upload](/api-reference/documents/doc-scan-upload). There is no feature flag.
+Doc Scan extracts data from uploaded PDFs and scores their authenticity. It checks the PDF's metadata and structure and, with a model, whether the content looks fabricated. It runs automatically on every [payslip upload](/api-reference/payroll/payslips-create), [bank statement upload](/api-reference/documents/bank-statements-upload) and [P45, P60 or Universal Credit upload](/api-reference/documents/doc-scan-upload). There is no feature flag.
 
 `trust_score` is an advisory confidence signal, not an authoritative go/no-go verification result — it's one input into your own risk decisioning, not a replacement for it.
 
@@ -50,7 +50,23 @@ Fetch the document endpoints when you need findings or PDF metadata. Payroll and
 | `MANY_INCREMENTAL_SAVES_STRONG` | Multiple saves after creation (strong) |
 | `TEXT_MODIFIED_AFTER_SAVE_WEAK` | Text values modified after save (single) |
 | `TEXT_MODIFIED_AFTER_SAVE_STRONG` | Text values modified after save (multiple) |
+| `HIDDEN_TEXT` | Hidden text |
+| `AI_GENERATED_CONTENT` | AI-generated content marker |
+| `SYNTHETIC_SIGNALS` | Authenticity concern |
+| `PROMPT_INJECTION` | Embedded instructions |
+| `AUTHENTICITY_CHECK_FAILED` | Authenticity check did not run |
 | `OTHER` | Other anomaly |
+
+What the content checks look for:
+
+| `category` | Raised when | Alone gives |
+|---|---|---|
+| `HIDDEN_TEXT` | At least 3 characters on a page are invisible or smaller than 1pt. Invisible text on a page that shows an image, such as the searchable layer over a scan, is not counted. | `Low` |
+| `AI_GENERATED_CONTENT` | The PDF carries a provenance marker (C2PA or IPTC) declaring that its content was produced by a generative model. | `Low` |
+| `SYNTHETIC_SIGNALS` | The document contains placeholder content (sample names, example addresses) or dates that can't exist or contradict each other. The finding quotes the text, taken from the document itself. | `Medium` |
+| `PROMPT_INJECTION` | The document contains text addressed to an automated reviewer, telling it how to assess the document. | `Low` |
+
+`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every scanned document gets it, because a scan has no text layer to check the model's quotes against; it is also raised when the review fails, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks could not run; it counts as a weak signal, so alone it keeps a document `High`.
 
 Each finding may include `location.source`:
 

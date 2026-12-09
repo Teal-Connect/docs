@@ -3114,6 +3114,11 @@ components:
         - MANY_INCREMENTAL_SAVES_STRONG
         - TEXT_MODIFIED_AFTER_SAVE_WEAK
         - TEXT_MODIFIED_AFTER_SAVE_STRONG
+        - HIDDEN_TEXT
+        - AI_GENERATED_CONTENT
+        - SYNTHETIC_SIGNALS
+        - PROMPT_INJECTION
+        - AUTHENTICITY_CHECK_FAILED
         - OTHER
     FindingLocation:
       oneOf:
