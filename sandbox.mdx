@@ -178,7 +178,7 @@ Replace the `url` with your own webhook.site address: the sandbox refuses a URL 
 
 ### Configure Client Settings `/configuration`
 
-Configure client-wide settings. The happy paths need the sources they use switched on: `payroll_connections_enabled` for path 2, `payslip_upload_enabled` for path 3 and `hmrc_enabled` for path 4. Direct Connections (path 1) are always on. `PATCH` changes only the fields you send.
+Configure client-wide settings. The happy paths need the sources they use switched on: `payroll_connections_enabled` for path 2, `payslip_upload_enabled` for path 3, and for path 4 `hmrc_paye_enabled` (employed, flow `non_mtd`) or `hmrc_self_employed_enabled` (self-employed, flow `mtd`). Direct Connections (path 1) are always on. `PATCH` changes only the fields you send.
 
 ```bash
 curl --request PATCH \
@@ -188,7 +188,8 @@ curl --request PATCH \
   --data '{
   "payslip_upload_enabled": true,
   "payroll_connections_enabled": true,
-  "hmrc_enabled": true,
+  "hmrc_paye_enabled": true,
+  "hmrc_self_employed_enabled": true,
   "payroll_period_months": 12
 }'
 ```
@@ -199,7 +200,8 @@ curl --request PATCH \
 {
   "payslip_upload_enabled": true,
   "payroll_period_months": 12,
-  "hmrc_enabled": true,
+  "hmrc_paye_enabled": true,
+  "hmrc_self_employed_enabled": true,
   "payroll_connections_enabled": true,
   "warnings": []
 }
@@ -709,7 +711,7 @@ Persona `hmrc-employed-authorised`, or the self-employed variant `hmrc-self-empl
 | `hmrc-self-employed-state-benefits` | Hmrc Persona11, born 1957-09-12, postcode ZZ99 9ZZ | QQ000011A | `mtd` |
 | `hmrc-employed-pensioner` | Hmrc Persona12, born 1955-03-15, postcode ZZ99 9ZZ | QQ000012A | `non_mtd` |
 
-The HMRC consent page of the sandbox is a "Teal sandbox — test page", not HMRC. HMRC must be enabled (`hmrc_enabled`), and the applicant's details come from the user, so create the user with the persona's NI number.
+The HMRC consent page of the sandbox is a "Teal sandbox — test page", not HMRC. The HMRC setting for the flow must be on (`hmrc_paye_enabled` for `non_mtd`, `hmrc_self_employed_enabled` for `mtd`), and the applicant's details come from the user, so create the user with the persona's NI number.
 
 | Step | Call | Auth | Expected |
 |---|---|---|---|
@@ -735,13 +737,15 @@ curl --request POST \
   "date_of_birth": "1990-01-01T00:00:00.000Z",
   "post_codes": ["ZZ99 9ZZ"],
   "payroll_period_months": 12,
-  "hmrc_enabled": true
+  "hmrc_paye_enabled": true
 }'
 ```
 
 #### Connect an HMRC Account `/accounts`
 
 Create the account with the `hmrc_untied` provider, selecting the flow via `extra_login_params.flow`. The flow must be either `non_mtd` (employed) or `mtd` (self-employed). Teal uses the user's NI number and date of birth.
+
+Each flow needs its own setting on for the user: `non_mtd` needs `hmrc_paye_enabled` and `mtd` needs `hmrc_self_employed_enabled`. A flow whose setting is off returns `400` with `HMRC check is disabled for this user`.
 
 ```bash
 curl --request POST \
