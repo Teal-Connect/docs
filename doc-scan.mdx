@@ -17,7 +17,6 @@ Documents, `payroll_submissions[]` entries, `bank_statement_submissions[]` entri
 |---|---|---|---|
 | `completed` | Every check ran. | Present | Findings, or `[]` |
 | `limited` | The document has no extractable text, such as an image-only scan. The metadata, structure and file checks ran and gave the score; the text-based checks, including the model review, could not. Not a negative signal on its own, but fewer checks ran, so the score is capped at `Medium`. | Present, `Medium` or `Low` | Findings, including an `AUTHENTICITY_CHECK_FAILED` finding that says the document has no text layer |
-| `failed` | Trust analysis errored on a record stored before such uploads were rejected (see below). New uploads never get this status. | Absent | One `OTHER` finding saying why |
 | `verified_source` | The data did not come from a user upload but from a verified source: `Payroll (via Direct Connection)` or `Payroll (via User Connection)`, including payslips fetched through a connection. Trust analysis is not run on it. | Absent | Absent |
 
 ### What each status tells you
@@ -28,10 +27,9 @@ These describe what Doc Scan did and what the result covers. They are not recomm
 |---|---|
 | `completed` | `trust_score` and `trust_analysis` reflect every check. |
 | `limited` | `trust_score` reflects only the checks that work without text, and is capped at `Medium`. The checks that read the content, such as edited text, hidden text or the model review, did not run. A digital PDF of the same document, with a text layer, can be analysed in full. |
-| `failed` | There is no trust analysis result: the document has not been checked, which is different from a clean result. Doc Scan does not re-run on a stored document; a new upload is analysed from scratch. Only older records have this status. |
 | `verified_source` | The data was retrieved from the payroll provider through a connection rather than taken from a document, so document trust analysis does not apply. |
 
-`trust_analysis_status` is left out only for records stored before trust analysis existed. It is returned even if your configuration excludes `trust_score`.
+`trust_analysis_status` is left out when no trust analysis result is stored for the record. It is returned even if your configuration excludes `trust_score`.
 
 Example `trust_analysis` and status for a `limited` document:
 

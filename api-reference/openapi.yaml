@@ -2647,15 +2647,13 @@ components:
         Whether Doc Scan's trust analysis ran, separately from extraction.
         `completed`: every check ran and `trust_score` is set. `limited`: the
         document has no extractable text, so only the metadata, structure and
-        file checks ran; `trust_score` is set and capped at `Medium`. `failed`:
-        only on older records, where the analysis errored, so there is no
-        `trust_score` and `trust_analysis` holds an `OTHER` finding saying
-        why; a new upload whose analysis errors is rejected instead. `verified_source`: the data came from a verified source rather
+        file checks ran; `trust_score` is set and capped at `Medium`.
+        `verified_source`: the data came from a verified source rather
         than a user upload (Direct or User Connection payroll), so trust
-        analysis is not run. Left out only for records stored before trust
-        analysis existed. Returned even when `trust_score` is excluded by your
+        analysis is not run. Left out when no trust analysis result is stored.
+        A file whose trust analysis errors is rejected at upload, not stored. Returned even when `trust_score` is excluded by your
         configuration. See [Doc Scan](/doc-scan).
-      enum: [completed, limited, failed, verified_source]
+      enum: [completed, limited, verified_source]
       example: completed
     PaginationWithOrderedBy:
       type: object
@@ -3076,8 +3074,7 @@ components:
           nullable: true
           description: |
             Doc Scan authenticity score. Absent when `trust_analysis_status`
-            is `failed` (older records whose analysis errored) or the field is
-            left out (records stored before trust analysis existed). A missing
+            is left out, meaning no trust analysis result is stored. A missing
             score means the document was not checked, not that it passed.
         trust_analysis_status:
           "$ref": "#/components/schemas/TrustAnalysisStatus"
@@ -3085,8 +3082,8 @@ components:
           type: array
           nullable: true
           description: |
-            Findings that contributed to `trust_score`. Absent for a P45, P60
-            or Universal Credit document whose scan failed. Empty array with
+            Findings that contributed to `trust_score`. Absent when no trust
+            analysis result is stored. Empty array with
             `trust_score: High` means no rules fired.
           items:
             "$ref": "#/components/schemas/TrustAnalysisFinding"

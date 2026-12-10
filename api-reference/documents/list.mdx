@@ -5,7 +5,7 @@ openapi: 'GET /documents'
 
 Filter with `type=payslip`, `bank_statement`, `p45`, `p60` or `universal_credit` (case-insensitive). Omit `type` to return all documents.
 
-Payslip and bank statement documents include `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents include `trust_score` and `trust_analysis` only. Documents include `trust_analysis_status` (`completed`, `limited` or `failed`; left out for documents stored before trust analysis existed). Trust and metadata fields that were never computed are left out of the response; `document_external_id` is `null` when not set. `type` is left out for payslip documents, so treat a missing `type` as `payslip`. `file_contents` on the list endpoint is a download path, not the file bytes. See [Doc Scan](/doc-scan).
+Payslip and bank statement documents include `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents include `trust_score` and `trust_analysis` only. Documents include `trust_analysis_status` (`completed` or `limited`; left out when no trust analysis result is stored). Trust and metadata fields that were never computed are left out of the response; `document_external_id` is `null` when not set. `type` is left out for payslip documents, so treat a missing `type` as `payslip`. `file_contents` on the list endpoint is a download path, not the file bytes. See [Doc Scan](/doc-scan).
 
 <ResponseExample>
 
