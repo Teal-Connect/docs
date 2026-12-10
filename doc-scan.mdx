@@ -27,7 +27,7 @@ These describe what Doc Scan did and what the result covers. They are not recomm
 | `trust_analysis_status` | What the result covers |
 |---|---|
 | `completed` | `trust_score` and `trust_analysis` reflect every check. |
-| `limited` | `trust_score` reflects only the checks that work without text, and is capped at `Medium`. Content-level manipulation, such as edited figures, can't be detected on a document without text. A digital PDF of the same document, with a text layer, can be analysed in full. |
+| `limited` | `trust_score` reflects only the checks that work without text, and is capped at `Medium`. The checks that read the content, such as edited text, hidden text or the model review, did not run. A digital PDF of the same document, with a text layer, can be analysed in full. |
 | `failed` | There is no trust analysis result: the document has not been checked, which is different from a clean result. Doc Scan does not re-run on a stored document; a new upload is analysed from scratch. |
 | `verified_source` | The data was retrieved from the payroll provider through a connection rather than taken from a document, so document trust analysis does not apply. |
 
