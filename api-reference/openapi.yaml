@@ -663,10 +663,10 @@ paths:
         The `path` values you submit must match the ones returned by the presign
         step. Invalid files (no lowercase `.pdf` extension, too large, password-protected, more
         than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs
-        that can't be opened or extracted are reported in the
-        `payslip_errors` array. Each successful payroll submission includes
-        `trust_score`, unless the client configuration excludes it or the
-        scan could not run. Retrieve `trust_analysis` and `pdf_metadata` from
+        that can't be opened or extracted, or whose trust analysis errors, are
+        reported in the `payslip_errors` array and not stored. Each successful
+        payroll submission includes `trust_score`, unless the client
+        configuration excludes it. Retrieve `trust_analysis` and `pdf_metadata` from
         `GET /documents/{document_id}`. See [Doc Scan](/doc-scan).
       security:
         - BearerAuth: []
@@ -3075,12 +3075,10 @@ components:
             - "$ref": "#/components/schemas/TrustScore"
           nullable: true
           description: |
-            Doc Scan authenticity score. Absent when the scan could not run:
-            for a payslip or bank statement, `trust_analysis` then holds an
-            `OTHER` finding saying the document was not verified; for a P45,
-            P60 or Universal Credit document, `trust_analysis` is absent too.
-            A missing score means the document was not checked, not that it
-            passed.
+            Doc Scan authenticity score. Absent when `trust_analysis_status`
+            is `failed` (older records whose analysis errored) or the field is
+            left out (records stored before trust analysis existed). A missing
+            score means the document was not checked, not that it passed.
         trust_analysis_status:
           "$ref": "#/components/schemas/TrustAnalysisStatus"
         trust_analysis:
