@@ -881,6 +881,7 @@ paths:
               example:
                 document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
                 file_name: payslip1.pdf
+                type: payslip
                 uploaded_at: 2026-05-17T09:14:32.517Z
                 file_contents: JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PC9UaXRsZSAoS...
                 document_external_id: payslip123456
@@ -1008,6 +1009,7 @@ paths:
                 documents:
                   - document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
                     file_name: payslip1.pdf
+                    type: payslip
                     uploaded_at: 2026-05-17T09:14:32.517Z
                     file_contents: /documents/95a0e70b-fe02-4f47-aef9-2efff279df71
                     document_external_id: payslip123456
@@ -2653,7 +2655,8 @@ components:
         payroll), so trust analysis is not run. Left out when no trust analysis
         result is stored. Trust analysis never rejects a file: when a check
         can't run, the file is stored as `limited`. Returned even when `trust_score` is excluded by your
-        configuration. See [Doc Scan](/doc-scan).
+        configuration. More values may be added: do not fail on an unknown
+        value. See [Doc Scan](/doc-scan).
       enum: [completed, limited, verified_source]
       example: completed
     PaginationWithOrderedBy:
@@ -3040,7 +3043,7 @@ components:
     DocumentResponse:
       type: object
       required:
-        ["document_id", "file_name", "document_external_id", "uploaded_at", "file_contents"]
+        ["document_id", "file_name", "type", "document_external_id", "uploaded_at", "file_contents"]
       properties:
         document_id:
           type: string
@@ -3062,9 +3065,7 @@ components:
           example: payslip123456
         type:
           type: string
-          description: |
-            Document type. Left out for payslip documents, so treat a missing
-            `type` as `payslip`.
+          description: Document type
           enum: [payslip, bank_statement, p45, p60, universal_credit, document]
           example: payslip
         uploaded_at:
@@ -3103,11 +3104,15 @@ components:
           "$ref": "#/components/schemas/DocScanRuleType"
         title:
           type: string
-          description: Human-readable label for the category
+          description: |
+            Human-readable label for the category. The wording can change, so
+            do not parse it.
           example: Suspicious editing tool
         message:
           type: string
-          description: Detail of what was detected
+          description: |
+            Human-readable detail of what was detected. The wording can change,
+            so do not parse it.
           example: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
         location:
           "$ref": "#/components/schemas/FindingLocation"
@@ -3116,12 +3121,15 @@ components:
           type: string
           description: |
             Inverted from trust: a finding that alone would drive Low trust is
-            `high` severity.
+            `high` severity. More values may be added: do not fail on an
+            unknown value.
           enum: [high, medium, low]
           example: high
     DocScanRuleType:
       type: string
-      description: Wire name of the Doc Scan rule that fired
+      description: |
+        Wire name of the Doc Scan rule that fired. New categories may be
+        added: do not fail on an unknown value.
       enum:
         - DOCUMENT_MODIFIED_INCONSISTENT_DATES_LOW_GAP
         - DOCUMENT_MODIFIED_INCONSISTENT_DATES_MID_GAP

@@ -16,7 +16,7 @@ Documents, `payroll_submissions[]` entries, `bank_statement_submissions[]` entri
 | `trust_analysis_status` | Meaning | `trust_score` | `trust_analysis` |
 |---|---|---|---|
 | `completed` | Every check ran. | Present | Findings, or `[]` |
-| `limited` | One or more checks could not run, for example because the document has no extractable text, such as an image-only scan. The checks that ran gave the score. Not a negative signal on its own, but fewer checks ran, so the score is capped at `Medium`. See [Why a result is limited](#why-a-result-is-limited). | Present, `Medium` or `Low` | Findings, including an `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding that says what did not run |
+| `limited` | One or more checks could not run, for example because the document has no extractable text, such as an image-only scan. The checks that ran gave the score. Fewer checks ran, so the score is capped at `Medium`. See [Why a result is limited](#why-a-result-is-limited). | Present, `Medium` or `Low` | Findings, including an `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding that says what did not run |
 | `verified_source` | The data did not come from a user upload but from a verified source: `Payroll (via Direct Connection)` or `Payroll (via User Connection)`, including payslips fetched through a connection. Trust analysis is not run on it. | Absent | Absent |
 
 ### What each status tells you
@@ -29,13 +29,13 @@ These describe what Doc Scan did and what the result covers. They are not recomm
 | `limited` | `trust_score` reflects only the checks that ran, and is capped at `Medium`, so it is never `High`. The `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding says which checks did not run. |
 | `verified_source` | The data was retrieved from the payroll provider through a connection rather than taken from a document, so document trust analysis does not apply. |
 
-`trust_analysis_status` is left out when no trust analysis result is stored for the record. It is returned even if your configuration excludes `trust_score`.
+`trust_analysis_status` is left out when no trust analysis result is stored for the record. It is returned even if your configuration excludes `trust_score`. More statuses may be added; see [New values and finding text](#new-values-and-finding-text).
 
 ### Why a result is limited
 
-Trust analysis never rejects a file. When a check can't run on an uploaded file, the file is still stored, with `trust_analysis_status: "limited"`, a `trust_score` capped at `Medium` (a `Low` score stays `Low`) and a finding that says what did not run:
+Trust analysis never rejects a file. When a check can't run on an uploaded file, the file is still stored, with `trust_analysis_status: "limited"`, a `trust_score` capped at `Medium` (a `Low` score stays `Low`) and a finding that says what did not run. The messages below are examples; the wording can change.
 
-| Cause | What ran | Finding |
+| Cause | What ran | Category and example message |
 |---|---|---|
 | The document has no text layer, such as an image-only scan | The checks that work without text. The text-based checks, including the model review, did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document: the document has no text layer to verify quotes against; the score reflects the other checks only and is capped at Medium." |
 | The document's text could not be read | The checks that work without text. The text-based checks, including the model review, did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document: the document's text could not be read; the score reflects the other checks only and is capped at Medium." |
@@ -75,6 +75,8 @@ A PDF that can't be opened at all is not scored. A payslip or bank statement is 
 |---|---|
 | `POST /payroll/entries/payslips`, `GET /payroll/{user_id}` and payroll webhooks | `payroll_submissions[].trust_analysis_status` and `payroll_submissions[].trust_score` (`Low` \| `Medium` \| `High`; present when `trust_analysis_status` is `completed` or `limited`) |
 | `GET /documents` and `GET /documents/{document_id}` | `trust_analysis_status`, `trust_score`, `trust_analysis[]`, `pdf_metadata` |
+| `POST /accounts/direct-connections` and `POST /payroll/entries/connections` | `payroll_submissions[].trust_analysis_status`, always `verified_source`. No `trust_score`. |
+| `GET /users/{user_id}/trust` | `document_trust.documents[].trust_analysis_status` (`completed` or `limited`; left out when no trust analysis result is stored) and `document_trust.documents[].trust_score` (`null` when the document has no score) |
 | `POST /doc-scan`, `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_analysis_status` and `provenance.trust_score` (present when `trust_analysis_status` is `completed` or `limited`) |
 | `PUT /documents/bank-statements`, `GET /bankstatements/{user_id}` and bank statement webhooks | `bank_statement_submissions[].trust_analysis_status` and `bank_statement_submissions[].trust_score` (present when `trust_analysis_status` is `completed` or `limited`) |
 
@@ -86,7 +88,7 @@ Fetch the document endpoints when you need findings or PDF metadata. Payroll, ba
 |---|---|
 | `High` | No rules fired, or the combined findings stay below the Medium band. An empty `trust_analysis` array with `High` means nothing was flagged. Only a `completed` analysis can be `High`; a `limited` document never is. |
 | `Medium` | One or more rules fired; combined signal is moderate. Or the analysis was `limited`: not every check ran, so the score was capped at `Medium`. |
-| `Low` | Combined signal is strong. Treat as high risk. |
+| `Low` | Combined signal is strong. |
 
 `trust_score` is built from the categories present: each category counts once, however many findings it has. `severity` on each finding is inverted from trust: a finding that alone would drive Low trust is `high` severity.
 
@@ -133,6 +135,12 @@ Each finding may include `location.source`:
 - `metadata` — `fields` names the PDF info entries involved, using Teal's labels: `Producer`, `Creator`, `Author`, `Title`, `CreationDate`, `ModificationDate`. These aren't always the raw PDF key names (the PDF key for `ModificationDate` is `ModDate`).
 - `document` — the finding applies to the file as a whole
 
+## New values and finding text
+
+New `trust_analysis_status` values, finding categories and severities may be added without notice. Your integration must not fail on a value it does not recognise.
+
+A finding's `title` and `message` are human-readable text for display. Their wording can change at any time, so do not parse them: use `category`, `severity` and `location` instead.
+
 ## `pdf_metadata`
 
 Payslip and bank statement documents include extracted PDF `info` (producer, creator, dates as ISO-8601 timestamps, and similar) and `structure` (page count, version, incremental saves, encryption, signatures). Flat `producer`, `creator`, `creation_date`, and `modification_date` fields are kept for compatibility.
@@ -153,4 +161,4 @@ Uploads return `400` when validation fails:
 - 250 documents per user: an upload is rejected once the user already has more than 250
 - Password-protected PDFs are rejected
 
-Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file, including when some of its checks could not run: its `trust_score` is returned with the extracted data, for you to act on. Being a scan doesn't lower the score in itself, but a PDF whose metadata names a scanner app (Adobe Scan, CamScanner, Microsoft Lens) gets `SUSPICIOUS_TOOL` and scores `Low`. An image-only scan also skips the model review (`AUTHENTICITY_CHECK_FAILED`), so its result is `limited`.
+Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file, including when some of its checks could not run: its `trust_score` is returned with the extracted data. Being a scan doesn't lower the score in itself, but a PDF whose metadata names a scanner app (Adobe Scan, CamScanner, Microsoft Lens) gets `SUSPICIOUS_TOOL` and scores `Low`. An image-only scan also skips the model review (`AUTHENTICITY_CHECK_FAILED`), so its result is `limited`.
