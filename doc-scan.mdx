@@ -11,12 +11,12 @@ Payslip and bank statement documents return `trust_score`, `trust_analysis` and 
 
 ## Trust analysis status
 
-Documents, `payroll_submissions[]` entries, `bank_statement_submissions[]` entries and P45, P60 or Universal Credit `provenance` include `trust_analysis_status`, so you never have to infer what happened from a missing field. It is about trust analysis only, separate from extraction: a payslip can be extracted by Doc Scan while its trust analysis fails.
+Documents, `payroll_submissions[]` entries, `bank_statement_submissions[]` entries and P45, P60 or Universal Credit `provenance` include `trust_analysis_status`, so you never have to infer what happened from a missing field. It is about trust analysis only, separate from extraction: a payslip can be extracted by Doc Scan while some or all of its trust checks could not run.
 
 | `trust_analysis_status` | Meaning | `trust_score` | `trust_analysis` |
 |---|---|---|---|
 | `completed` | Every check ran. | Present | Findings, or `[]` |
-| `limited` | The document has no extractable text, such as an image-only scan. The metadata, structure and file checks ran and gave the score; the text-based checks, including the model review, could not. Not a negative signal on its own, but fewer checks ran, so the score is capped at `Medium`. | Present, `Medium` or `Low` | Findings, including an `AUTHENTICITY_CHECK_FAILED` finding that says the document has no text layer |
+| `limited` | One or more checks could not run, for example because the document has no extractable text, such as an image-only scan. The checks that ran gave the score. Not a negative signal on its own, but fewer checks ran, so the score is capped at `Medium`. See [Why a result is limited](#why-a-result-is-limited). | Present, `Medium` or `Low` | Findings, including an `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding that says what did not run |
 | `verified_source` | The data did not come from a user upload but from a verified source: `Payroll (via Direct Connection)` or `Payroll (via User Connection)`, including payslips fetched through a connection. Trust analysis is not run on it. | Absent | Absent |
 
 ### What each status tells you
@@ -26,12 +26,26 @@ These describe what Doc Scan did and what the result covers. They are not recomm
 | `trust_analysis_status` | What the result covers |
 |---|---|
 | `completed` | `trust_score` and `trust_analysis` reflect every check. |
-| `limited` | `trust_score` reflects only the checks that work without text, and is capped at `Medium`. The checks that read the content, such as edited text, hidden text or the model review, did not run. A digital PDF of the same document, with a text layer, can be analysed in full. |
+| `limited` | `trust_score` reflects only the checks that ran, and is capped at `Medium`, so it is never `High`. The `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding says which checks did not run. |
 | `verified_source` | The data was retrieved from the payroll provider through a connection rather than taken from a document, so document trust analysis does not apply. |
 
 `trust_analysis_status` is left out when no trust analysis result is stored for the record. It is returned even if your configuration excludes `trust_score`.
 
-Example `trust_analysis` and status for a `limited` document:
+### Why a result is limited
+
+Trust analysis never rejects a file. When a check can't run on an uploaded file, the file is still stored, with `trust_analysis_status: "limited"`, a `trust_score` capped at `Medium` (a `Low` score stays `Low`) and a finding that says what did not run:
+
+| Cause | What ran | Finding |
+|---|---|---|
+| The document has no text layer, such as an image-only scan | The checks that work without text. The text-based checks, including the model review, did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document: the document has no text layer to verify quotes against; the score reflects the other checks only and is capped at Medium." |
+| The document's text could not be read | The checks that work without text. The text-based checks, including the model review, did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document: the document's text could not be read; the score reflects the other checks only and is capped at Medium." |
+| The model review failed, for example because it timed out | Every rule-based check. The model review did not. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document; the score reflects the other checks only and is capped at Medium." |
+| One or more rule-based checks failed to run | The other checks, including the model review. | `OTHER`: "N of M doc-scan rule(s) failed to run and were excluded from this result; the score is capped at Medium." |
+| Trust analysis as a whole could not run | No check. `trust_score` is `Medium`. | `OTHER`: "Trust analysis could not run on this document; the score is capped at Medium." |
+
+More than one cause can apply to the same document, each with its own finding. Only a `completed` result, where every check ran, can be `High`.
+
+Example `trust_analysis` and status for a `limited` document with no text layer:
 
 ```json
 {
@@ -50,8 +64,6 @@ Example `trust_analysis` and status for a `limited` document:
 ```
 
 **Checks that run without text:** `SUSPICIOUS_TOOL`, `DOCUMENT_MODIFIED_INCONSISTENT_DATES_*`, `TITLE_WARNING`, `MANY_INCREMENTAL_SAVES_*` and `AI_GENERATED_CONTENT`. **Checks that need text:** `TEXT_MODIFIED_AFTER_SAVE_*`, `OVERLAPPING_BOUNDING_BOXES`, `WATERMARK`, `FINAL_LINES_ENCODED_BEFORE_FONT`, `HIDDEN_TEXT`, `SYNTHETIC_SIGNALS` and `PROMPT_INJECTION`.
-
-If trust analysis errors unexpectedly on an uploaded file, the file is rejected and nothing is stored for it. It is listed in `payslip_errors`, `bank_statement_errors` or, for P45, P60 and Universal Credit uploads, `errors`, with `"error": "Trust analysis could not be completed"` and its `file_name`. Other files in the same request are processed normally. Because nothing was stored, uploading the file again runs a fresh analysis. A document with no extractable text is not an error: it is stored as `limited`.
 
 A PDF that can't be opened at all is not scored. A payslip or bank statement is listed in `payslip_errors` or `bank_statement_errors` with `"error": "File could not be read"` and its `file_name`. An empty file, or a P45, P60 or Universal Credit file that can't be opened, fails the whole request with `400` (`File '<name>' could not be read`).
 
@@ -72,8 +84,8 @@ Fetch the document endpoints when you need findings or PDF metadata. Payroll, ba
 
 | Score | Meaning |
 |---|---|
-| `High` | No rules fired, or the combined findings stay below the Medium band. An empty `trust_analysis` array with `High` means nothing was flagged. A `limited` document is never `High`. |
-| `Medium` | One or more rules fired; combined signal is moderate. |
+| `High` | No rules fired, or the combined findings stay below the Medium band. An empty `trust_analysis` array with `High` means nothing was flagged. Only a `completed` analysis can be `High`; a `limited` document never is. |
+| `Medium` | One or more rules fired; combined signal is moderate. Or the analysis was `limited`: not every check ran, so the score was capped at `Medium`. |
 | `Low` | Combined signal is strong. Treat as high risk. |
 
 `trust_score` is built from the categories present: each category counts once, however many findings it has. `severity` on each finding is inverted from trust: a finding that alone would drive Low trust is `high` severity.
@@ -113,7 +125,7 @@ What the content checks look for:
 | `SYNTHETIC_SIGNALS` | The document contains placeholder content (sample names, example addresses) or dates that can't exist or contradict each other. The finding quotes the text, taken from the document itself. | `Medium` |
 | `PROMPT_INJECTION` | The document contains text addressed to an automated reviewer, telling it how to assess the document. | `Low` |
 
-`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every PDF without a text layer, such as an image-only scan, gets it, because there is no text to check the model's quotes against; a scan with a searchable text layer is reviewed. It is also raised when the review fails, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks, or the whole scan, could not run. When one check could not run, it counts as a weak signal, so alone it keeps a document `High`. When the whole scan could not run, there is no `trust_score` and `trust_analysis_status` is `failed`.
+`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every PDF without a text layer, such as an image-only scan, gets it, because there is no text to check the model's quotes against; a scan with a searchable text layer is reviewed. It is also raised when the document's text could not be read, and when the review fails, for example because it timed out. It carries no weight of its own, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`, so the result is `limited` and `trust_score` is capped at `Medium`. `OTHER` means one or more of the other checks, or trust analysis as a whole, could not run. The result is then `limited` and `trust_score` is capped at `Medium`; when no check could run, `trust_score` is `Medium`. See [Why a result is limited](#why-a-result-is-limited).
 
 Each finding may include `location.source`:
 
@@ -141,4 +153,4 @@ Uploads return `400` when validation fails:
 - 250 documents per user: an upload is rejected once the user already has more than 250
 - Password-protected PDFs are rejected
 
-Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file: its `trust_score` is returned with the extracted data, for you to act on. Being a scan doesn't lower the score in itself, but a PDF whose metadata names a scanner app (Adobe Scan, CamScanner, Microsoft Lens) gets `SUSPICIOUS_TOOL` and scores `Low`. An image-only scan also skips the model review (`AUTHENTICITY_CHECK_FAILED`).
+Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Doc Scan never rejects a file, including when some of its checks could not run: its `trust_score` is returned with the extracted data, for you to act on. Being a scan doesn't lower the score in itself, but a PDF whose metadata names a scanner app (Adobe Scan, CamScanner, Microsoft Lens) gets `SUSPICIOUS_TOOL` and scores `Low`. An image-only scan also skips the model review (`AUTHENTICITY_CHECK_FAILED`), so its result is `limited`.

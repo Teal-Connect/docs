@@ -97,8 +97,8 @@ The structure of the returned data will contain fields on employment, identity a
   Connection)`, `Payroll (via User Connection)`) apart from data extracted
   from uploaded documents (`Payslip (via Doc Scan)`). For Doc Scan entries only, `trust_score` is also present —
   it's an advisory confidence signal, not an authoritative verification
-  result. Entries include `trust_analysis_status`: `completed`, `limited` (no
-  extractable text, so only some checks ran) or `verified_source` (connection
+  result. Entries include `trust_analysis_status`: `completed`, `limited` (some
+  checks could not run, so the score is capped at `Medium`) or `verified_source` (connection
   data, not analysed).
 </Note>
 

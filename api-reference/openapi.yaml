@@ -663,8 +663,8 @@ paths:
         The `path` values you submit must match the ones returned by the presign
         step. Invalid files (no lowercase `.pdf` extension, too large, password-protected, more
         than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs
-        that can't be opened or extracted, or whose trust analysis errors, are
-        reported in the `payslip_errors` array and not stored. Each successful
+        that can't be opened or extracted are reported in the `payslip_errors`
+        array and not stored. Each successful
         payroll submission includes `trust_score`, unless the client
         configuration excludes it. Retrieve `trust_analysis` and `pdf_metadata` from
         `GET /documents/{document_id}`. See [Doc Scan](/doc-scan).
@@ -2645,13 +2645,14 @@ components:
       type: string
       description: |
         Whether Doc Scan's trust analysis ran, separately from extraction.
-        `completed`: every check ran and `trust_score` is set. `limited`: the
-        document has no extractable text, so only the metadata, structure and
-        file checks ran; `trust_score` is set and capped at `Medium`.
-        `verified_source`: the data came from a verified source rather
-        than a user upload (Direct or User Connection payroll), so trust
-        analysis is not run. Left out when no trust analysis result is stored.
-        A file whose trust analysis errors is rejected at upload, not stored. Returned even when `trust_score` is excluded by your
+        `completed`: every check ran and `trust_score` is set. `limited`: one
+        or more checks could not run, for example because the document has no
+        extractable text; `trust_score` is set and capped at `Medium`, and a
+        finding says what did not run. `verified_source`: the data came from a
+        verified source rather than a user upload (Direct or User Connection
+        payroll), so trust analysis is not run. Left out when no trust analysis
+        result is stored. Trust analysis never rejects a file: when a check
+        can't run, the file is stored as `limited`. Returned even when `trust_score` is excluded by your
         configuration. See [Doc Scan](/doc-scan).
       enum: [completed, limited, verified_source]
       example: completed
