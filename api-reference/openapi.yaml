@@ -2644,14 +2644,17 @@ components:
       type: string
       description: |
         Whether Doc Scan's trust analysis ran, separately from extraction.
-        `completed`: the analysis ran and `trust_score` is set. `failed`: the
+        `completed`: every check ran and `trust_score` is set. `limited`: the
+        document has no extractable text, so only the metadata, structure and
+        file checks ran; `trust_score` is set. `failed`: the
         analysis was attempted but could not run, so there is no
         `trust_score` and `trust_analysis` holds an `OTHER` finding saying
-        why. `not_run`: trust analysis never runs on this data, for example
-        connection-sourced payroll or documents stored before trust analysis
-        existed. Always present, even when `trust_score` is excluded by your
+        why. `verified_source`: the data came from a verified source rather
+        than a user upload (Direct or User Connection payroll), so trust
+        analysis is not run. Left out only for records stored before trust
+        analysis existed. Returned even when `trust_score` is excluded by your
         configuration. See [Doc Scan](/doc-scan).
-      enum: [completed, failed, not_run]
+      enum: [completed, limited, failed, verified_source]
       example: completed
     PaginationWithOrderedBy:
       type: object
@@ -3037,7 +3040,7 @@ components:
     DocumentResponse:
       type: object
       required:
-        ["document_id", "file_name", "document_external_id", "uploaded_at", "file_contents", "trust_analysis_status"]
+        ["document_id", "file_name", "document_external_id", "uploaded_at", "file_contents"]
       properties:
         document_id:
           type: string
@@ -3741,7 +3744,7 @@ components:
         provenance:
           type: object
           description: Which pipeline produced the extract, whether trust analysis ran on the source PDF and, if it did, the verdict.
-          required: [source, trust_analysis_status]
+          required: [source]
           properties:
             source:
               type: string
@@ -3753,7 +3756,7 @@ components:
             trust_score:
               allOf:
                 - "$ref": "#/components/schemas/TrustScore"
-              description: Absent unless `trust_analysis_status` is `completed`.
+              description: Present when `trust_analysis_status` is `completed` or `limited`.
     DocScanError:
       type: object
       required: [error]

@@ -11,15 +11,18 @@ Payslip and bank statement documents return `trust_score`, `trust_analysis` and 
 
 ## Did trust analysis run?
 
-Every document, every `payroll_submissions[]` entry and every P45, P60 or Universal Credit `provenance` includes `trust_analysis_status`. It says whether Doc Scan's trust analysis ran, so you never have to infer it from a missing field. It is separate from extraction: a payslip can be extracted by Doc Scan while its trust analysis fails.
+Documents, `payroll_submissions[]` entries and P45, P60 or Universal Credit `provenance` include `trust_analysis_status`, so you never have to infer what happened from a missing field. It is about trust analysis only, separate from extraction: a payslip can be extracted by Doc Scan while its trust analysis fails.
 
 | `trust_analysis_status` | Meaning | `trust_score` | `trust_analysis` |
 |---|---|---|---|
-| `completed` | Trust analysis ran on the document. | Present | Findings, or `[]` |
-| `failed` | Trust analysis was attempted but could not run. Treat the document as not checked, not as passed. | Absent | One `OTHER` finding saying why |
-| `not_run` | Trust analysis never runs on this data: connection-sourced payroll (`Payroll (via Direct Connection)`, `Payroll (via User Connection)`), payslips fetched by a connection, or documents stored before trust analysis existed. | Absent | Absent |
+| `completed` | Every check ran. | Present | Findings, or `[]` |
+| `limited` | The document has no extractable text, such as an image-only scan. The metadata, structure and file checks ran and gave the score; the text-based checks, including the model review, could not. Not a negative signal on its own. | Present | Findings, including an `AUTHENTICITY_CHECK_FAILED` finding that says the document has no text layer |
+| `failed` | Trust analysis was attempted but errored, for example a PDF that opens but can't be parsed. Treat the document as not checked, not as passed. | Absent | One `OTHER` finding saying why |
+| `verified_source` | The data did not come from a user upload but from a verified source: `Payroll (via Direct Connection)` or `Payroll (via User Connection)`, including payslips fetched through a connection. Trust analysis is not run on it. | Absent | Absent |
 
-`failed` covers an analysis that errored, a payslip or bank statement that opens but can't be parsed, and a P45, P60 or Universal Credit scan that failed. Image-only statements are still scored. `trust_analysis_status` is returned even if your configuration excludes `trust_score`.
+`trust_analysis_status` is left out only for records stored before trust analysis existed. It is returned even if your configuration excludes `trust_score`.
+
+**Checks that run without text:** `SUSPICIOUS_TOOL`, `DOCUMENT_MODIFIED_INCONSISTENT_DATES_*`, `TITLE_WARNING`, `MANY_INCREMENTAL_SAVES_*` and `AI_GENERATED_CONTENT`. **Checks that need text:** `TEXT_MODIFIED_AFTER_SAVE_*`, `OVERLAPPING_BOUNDING_BOXES`, `WATERMARK`, `FINAL_LINES_ENCODED_BEFORE_FONT`, `HIDDEN_TEXT`, `SYNTHETIC_SIGNALS` and `PROMPT_INJECTION`.
 
 A PDF that can't be opened at all is not scored. A payslip or bank statement is listed in `payslip_errors` or `bank_statement_errors` with `"error": "File could not be read"` and its `file_name`. An empty file, or a P45, P60 or Universal Credit file that can't be opened, fails the whole request with `400` (`File '<name>' could not be read`).
 
@@ -29,9 +32,9 @@ A PDF that can't be opened at all is not scored. A payslip or bank statement is 
 
 | Surface | Fields |
 |---|---|
-| `POST /payroll/entries/payslips`, `GET /payroll/{user_id}` and payroll webhooks | `payroll_submissions[].trust_analysis_status` and `payroll_submissions[].trust_score` (`Low` \| `Medium` \| `High`; left out unless `trust_analysis_status` is `completed`) |
+| `POST /payroll/entries/payslips`, `GET /payroll/{user_id}` and payroll webhooks | `payroll_submissions[].trust_analysis_status` and `payroll_submissions[].trust_score` (`Low` \| `Medium` \| `High`; present when `trust_analysis_status` is `completed` or `limited`) |
 | `GET /documents` and `GET /documents/{document_id}` | `trust_analysis_status`, `trust_score`, `trust_analysis[]`, `pdf_metadata` |
-| `POST /doc-scan`, `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_analysis_status` and `provenance.trust_score` (left out unless `trust_analysis_status` is `completed`) |
+| `POST /doc-scan`, `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_analysis_status` and `provenance.trust_score` (present when `trust_analysis_status` is `completed` or `limited`) |
 | Bank statement endpoints (`PUT /documents/bank-statements`, `GET /bankstatements/{user_id}`) | none — use the document endpoints |
 
 Fetch the document endpoints when you need findings or PDF metadata. Payroll and extract JSON do not include `trust_analysis`.

@@ -3,7 +3,7 @@ title: 'Retrieve a specific document'
 openapi: 'GET /documents/{document_id}'
 ---
 
-`file_contents` is the Base-64 encoded PDF, or the string `unknown` if the stored file could not be retrieved. Payslip and bank statement documents include `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents include `trust_score` and `trust_analysis` only. Every document includes `trust_analysis_status` (`completed`, `failed` or `not_run`). Trust and metadata fields that were never computed are left out of the response; `document_external_id` is `null` when not set. `type` is left out for payslip documents, so treat a missing `type` as `payslip`. See [Doc Scan](/doc-scan).
+`file_contents` is the Base-64 encoded PDF, or the string `unknown` if the stored file could not be retrieved. Payslip and bank statement documents include `trust_score`, `trust_analysis` and `pdf_metadata`. P45, P60 and Universal Credit documents include `trust_score` and `trust_analysis` only. Documents include `trust_analysis_status` (`completed`, `limited` or `failed`; left out for documents stored before trust analysis existed). Trust and metadata fields that were never computed are left out of the response; `document_external_id` is `null` when not set. `type` is left out for payslip documents, so treat a missing `type` as `payslip`. See [Doc Scan](/doc-scan).
 
 <ResponseExample>
 
