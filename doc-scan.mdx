@@ -20,6 +20,17 @@ Documents, `payroll_submissions[]` entries, `bank_statement_submissions[]` entri
 | `failed` | Trust analysis was attempted but errored, for example a PDF that opens but can't be parsed. Treat the document as not checked, not as passed. | Absent | One `OTHER` finding saying why |
 | `verified_source` | The data did not come from a user upload but from a verified source: `Payroll (via Direct Connection)` or `Payroll (via User Connection)`, including payslips fetched through a connection. Trust analysis is not run on it. | Absent | Absent |
 
+### What each status tells you
+
+These describe what Doc Scan did and what the result covers. They are not recommendations: how you use them is part of your own risk decisioning.
+
+| `trust_analysis_status` | What the result covers |
+|---|---|
+| `completed` | `trust_score` and `trust_analysis` reflect every check. |
+| `limited` | `trust_score` reflects only the checks that work without text, and is capped at `Medium`. Content-level manipulation, such as edited figures, can't be detected on a document without text. A digital PDF of the same document, with a text layer, can be analysed in full. |
+| `failed` | There is no trust analysis result: the document has not been checked, and its absence of findings means nothing. Doc Scan does not re-run on a stored document; a new upload is analysed from scratch. |
+| `verified_source` | The data was retrieved from the payroll provider through a connection rather than taken from a document, so document trust analysis does not apply. |
+
 `trust_analysis_status` is left out only for records stored before trust analysis existed. It is returned even if your configuration excludes `trust_score`.
 
 Example `trust_analysis` and status for a `limited` document:
