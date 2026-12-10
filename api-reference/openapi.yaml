@@ -665,7 +665,8 @@ paths:
         than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs
         that can't be opened or extracted are reported in the
         `payslip_errors` array. Each successful payroll submission includes
-        `trust_score`, unless the client configuration excludes it. Retrieve `trust_analysis` and `pdf_metadata` from
+        `trust_score`, unless the client configuration excludes it or the
+        scan could not run. Retrieve `trust_analysis` and `pdf_metadata` from
         `GET /documents/{document_id}`. See [Doc Scan](/doc-scan).
       security:
         - BearerAuth: []
@@ -3055,11 +3056,12 @@ components:
             - "$ref": "#/components/schemas/TrustScore"
           nullable: true
           description: |
-            Doc Scan authenticity score. If the scan fails on a payslip or bank
-            statement, this is `High` and `trust_analysis` holds an `OTHER`
-            finding saying the document was not verified. Absent for a bank
-            statement whose text can't be read, and for a P45, P60 or
-            Universal Credit document whose scan failed.
+            Doc Scan authenticity score. Absent when the scan could not run:
+            for a payslip or bank statement, `trust_analysis` then holds an
+            `OTHER` finding saying the document was not verified; for a P45,
+            P60 or Universal Credit document, `trust_analysis` is absent too.
+            A missing score means the document was not checked, not that it
+            passed.
         trust_analysis:
           type: array
           nullable: true

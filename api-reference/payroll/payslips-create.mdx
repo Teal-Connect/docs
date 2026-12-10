@@ -28,7 +28,7 @@ Follow these steps to upload payslips programmatically:
    than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs that
    can't be opened or extracted are listed in `payslip_errors` in the
    response. Successful submissions include `trust_score` (unless your
-   configuration excludes it), an advisory confidence signal, not an
+   configuration excludes it or the scan could not run), an advisory confidence signal, not an
    authoritative verification result. Retrieve
    `trust_analysis` and `pdf_metadata` from [GET /documents/{document_id}](/api-reference/documents/get).
    See [Doc Scan](/doc-scan).

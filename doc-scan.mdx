@@ -11,8 +11,7 @@ Payslip and bank statement documents return `trust_score`, `trust_analysis` and 
 
 When Doc Scan can't complete:
 
-- **Payslip or bank statement, scan failed:** `trust_score` is `High` and `trust_analysis` holds an `OTHER` finding saying the document was not verified. Don't read this `High` as a pass.
-- **Bank statement that opens but can't be parsed:** no `trust_score`, and `trust_analysis` holds a single `OTHER` finding. Image-only statements are still scored.
+- **Payslip or bank statement, scan could not run:** no `trust_score`, and `trust_analysis` holds a single `OTHER` finding saying the document was not verified. This covers a scan that failed and a bank statement that opens but can't be parsed. Image-only statements are still scored. A missing `trust_score` means the document was not checked, not that it passed.
 - **P45, P60 or Universal Credit, scan failed:** neither `trust_score` nor `trust_analysis` is returned.
 
 A PDF that can't be opened at all is not scored. A payslip or bank statement is listed in `payslip_errors` or `bank_statement_errors` with `"error": "File could not be read"` and its `file_name`. An empty file, or a P45, P60 or Universal Credit file that can't be opened, fails the whole request with `400` (`File '<name>' could not be read`).
@@ -23,7 +22,7 @@ A PDF that can't be opened at all is not scored. A payslip or bank statement is 
 
 | Surface | Fields |
 |---|---|
-| `POST /payroll/entries/payslips` and `GET /payroll/{user_id}` | `payroll_submissions[].trust_score` only (`Low` \| `Medium` \| `High`) |
+| `POST /payroll/entries/payslips` and `GET /payroll/{user_id}` | `payroll_submissions[].trust_score` only (`Low` \| `Medium` \| `High`; left out when the scan could not run) |
 | `GET /documents` and `GET /documents/{document_id}` | `trust_score`, `trust_analysis[]`, `pdf_metadata` |
 | `POST /doc-scan`, `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_score` only |
 | Bank statement endpoints (`PUT /documents/bank-statements`, `GET /bankstatements/{user_id}`) | none — use the document endpoints |
@@ -75,7 +74,7 @@ What the content checks look for:
 | `SYNTHETIC_SIGNALS` | The document contains placeholder content (sample names, example addresses) or dates that can't exist or contradict each other. The finding quotes the text, taken from the document itself. | `Medium` |
 | `PROMPT_INJECTION` | The document contains text addressed to an automated reviewer, telling it how to assess the document. | `Low` |
 
-`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every PDF without a text layer, such as an image-only scan, gets it, because there is no text to check the model's quotes against; a scan with a searchable text layer is reviewed. It is also raised when the review fails, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks, or the whole scan, could not run; it counts as a weak signal, so alone it keeps a document `High`.
+`AUTHENTICITY_CHECK_FAILED` means the model review of the content could not run on the document. Every PDF without a text layer, such as an image-only scan, gets it, because there is no text to check the model's quotes against; a scan with a searchable text layer is reviewed. It is also raised when the review fails, for example because it timed out. It does not change `trust_score`, but the document was not checked for `SYNTHETIC_SIGNALS` or `PROMPT_INJECTION`. `OTHER` means one of the other checks, or the whole scan, could not run. When one check could not run, it counts as a weak signal, so alone it keeps a document `High`. When the whole scan could not run, there is no `trust_score` (see above).
 
 Each finding may include `location.source`:
 
