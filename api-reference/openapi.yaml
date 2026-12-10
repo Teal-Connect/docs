@@ -655,8 +655,8 @@ paths:
           2. Upload the PDF content to every `presigned_url` using an HTTP `PUT`
              request with `Content-Type: application/octet-stream`. Searchable,
              machine-readable PDFs are preferred, but scanned-image PDFs are
-             accepted. Doc Scan never rejects a file; its `trust_score` is
-             returned with the extracted data.
+             accepted. Trust analysis never rejects a file that was extracted;
+             its `trust_score` is returned with the extracted data.
           3. Call this endpoint with the JSON payload returned in step one,
              echoing the `path` (and optional `external_document_id`) for every
              uploaded file so Teal can process the documents.
@@ -665,8 +665,9 @@ paths:
         than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs
         that can't be opened or extracted are reported in the `payslip_errors`
         array and not stored. Each successful
-        payroll submission includes `trust_score`, unless the client
-        configuration excludes it. Retrieve `trust_analysis` and `pdf_metadata` from
+        payroll submission includes `trust_analysis_status` and `trust_score`
+        (unless the client configuration excludes it), an advisory confidence
+        signal, not an authoritative verification result. Retrieve `trust_analysis` and `pdf_metadata` from
         `GET /documents/{document_id}`. See [Doc Scan](/doc-scan).
       security:
         - BearerAuth: []
@@ -2653,8 +2654,8 @@ components:
         finding says what did not run. `verified_source`: the data came from a
         verified source rather than a user upload (Direct or User Connection
         payroll), so trust analysis is not run. Left out when no trust analysis
-        result is stored. Trust analysis never rejects a file: when a check
-        can't run, the file is stored as `limited`. Returned even when `trust_score` is excluded by your
+        result is stored. Trust analysis never rejects a file that was
+        extracted: when a check can't run, the file is stored as `limited`. Returned even when `trust_score` is excluded by your
         configuration. More values may be added: do not fail on an unknown
         value. See [Doc Scan](/doc-scan).
       enum: [completed, limited, verified_source]
@@ -3073,16 +3074,18 @@ components:
         trust_score:
           allOf:
             - "$ref": "#/components/schemas/TrustScore"
-          nullable: true
           description: |
-            Doc Scan authenticity score. Absent when `trust_analysis_status`
+            Doc Scan authenticity score. Left out when `trust_analysis_status`
             is left out, meaning no trust analysis result is stored. A missing
             score means the document was not checked, not that it passed.
         trust_analysis_status:
-          "$ref": "#/components/schemas/TrustAnalysisStatus"
+          allOf:
+            - "$ref": "#/components/schemas/TrustAnalysisStatus"
+          description: |
+            `completed` or `limited` on documents. Left out when no trust
+            analysis result is stored.
         trust_analysis:
           type: array
-          nullable: true
           description: |
             Findings that contributed to `trust_score`. Absent when no trust
             analysis result is stored. Empty array with
@@ -3092,10 +3095,9 @@ components:
         pdf_metadata:
           allOf:
             - "$ref": "#/components/schemas/PdfMetadata"
-          nullable: true
           description: |
             Extracted PDF info and structure. Returned for payslips and bank
-            statements only.
+            statements only. Left out when not available.
     TrustAnalysisFinding:
       type: object
       required: [category, title, message, severity]
@@ -3115,8 +3117,9 @@ components:
             so do not parse it.
           example: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
         location:
-          "$ref": "#/components/schemas/FindingLocation"
-          nullable: true
+          allOf:
+            - "$ref": "#/components/schemas/FindingLocation"
+          description: Where the finding applies. Left out when not recorded.
         severity:
           type: string
           description: |
@@ -3190,7 +3193,7 @@ components:
               format: float
             message:
               type: string
-              nullable: true
+              description: Left out when not set.
     FindingLocationMetadata:
       type: object
       required: [source, fields]
@@ -3214,88 +3217,68 @@ components:
       type: object
       properties:
         info:
-          "$ref": "#/components/schemas/PdfMetadataInfo"
-          nullable: true
+          allOf:
+            - "$ref": "#/components/schemas/PdfMetadataInfo"
+          description: PDF document information entries.
         structure:
-          "$ref": "#/components/schemas/PdfMetadataStructure"
-          nullable: true
+          allOf:
+            - "$ref": "#/components/schemas/PdfMetadataStructure"
+          description: PDF file structure.
         producer:
           type: string
-          nullable: true
           description: Flat compatibility copy of `info.producer`
         creator:
           type: string
-          nullable: true
           description: Flat compatibility copy of `info.creator`
         creation_date:
           type: string
-          nullable: true
           description: Flat compatibility copy of `info.creation_date`
         modification_date:
           type: string
-          nullable: true
           description: Flat compatibility copy of `info.modification_date`
     PdfMetadataInfo:
       type: object
       properties:
         producer:
           type: string
-          nullable: true
         creator:
           type: string
-          nullable: true
         author:
           type: string
-          nullable: true
         title:
           type: string
-          nullable: true
         subject:
           type: string
-          nullable: true
         keywords:
           type: string
-          nullable: true
         creation_date:
           type: string
-          nullable: true
         modification_date:
           type: string
-          nullable: true
         trapped:
           type: string
-          nullable: true
     PdfMetadataStructure:
       type: object
       properties:
         number_of_pages:
           type: integer
-          nullable: true
         file_size_bytes:
           type: integer
           format: int64
-          nullable: true
         pdf_version:
           type: string
-          nullable: true
         encrypted:
           type: boolean
-          nullable: true
         incremental_saves:
           type: integer
-          nullable: true
         revision_count:
           type: integer
-          nullable: true
         signed:
           type: boolean
-          nullable: true
         linearized:
           type: boolean
-          nullable: true
         original_revision_readable:
           type: boolean
-          nullable: true
           description: |
             Scan-coverage flag, not a fraud signal. True when the original
             revision (rev[0]) was parsed during Doc Scan. False when candidate
@@ -3533,10 +3516,13 @@ components:
           nullable: true
           example: 0.95
         trust_score:
-          "$ref": "#/components/schemas/TrustScore"
+          allOf:
+            - "$ref": "#/components/schemas/TrustScore"
           description: Doc Scan trust score of the statement's PDF. Present when `trust_analysis_status` is `completed` or `limited`. Findings are on the [document](/api-reference/documents/get).
         trust_analysis_status:
-          "$ref": "#/components/schemas/TrustAnalysisStatus"
+          allOf:
+            - "$ref": "#/components/schemas/TrustAnalysisStatus"
+          description: "`completed` or `limited` on bank statement submissions. Left out when no trust analysis result is stored."
     BankStatementAccountInformation:
       type: object
       description: Account holder and bank details extracted from the bank statement
@@ -3762,7 +3748,9 @@ components:
               enum: [DOC_SCAN]
               example: DOC_SCAN
             trust_analysis_status:
-              "$ref": "#/components/schemas/TrustAnalysisStatus"
+              allOf:
+                - "$ref": "#/components/schemas/TrustAnalysisStatus"
+              description: "`completed` or `limited` on P45, P60 and Universal Credit extracts. Left out when no trust analysis result is stored."
             trust_score:
               allOf:
                 - "$ref": "#/components/schemas/TrustScore"
@@ -4217,8 +4205,9 @@ components:
         income_information:
           $ref: "#/components/schemas/IncomeInformation"
         trust_score:
-          "$ref": "#/components/schemas/TrustScore"
-          nullable: true
+          allOf:
+            - "$ref": "#/components/schemas/TrustScore"
+          description: Present when `trust_analysis_status` is `completed` or `limited`; left out otherwise.
         trust_analysis_status:
           "$ref": "#/components/schemas/TrustAnalysisStatus"
         source:
