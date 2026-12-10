@@ -105,7 +105,7 @@ A PDF that can't be opened at all is not scored. A payslip or bank statement is 
 | `POST /payroll/entries/payslips`, `GET /payroll/{user_id}` and payroll webhooks | `payroll_submissions[].trust_analysis_status` and `payroll_submissions[].trust_score` (`Low` \| `Medium` \| `High`; present when `trust_analysis_status` is `completed` or `limited`) |
 | `GET /documents` and `GET /documents/{document_id}` | `trust_analysis_status`, `trust_score`, `trust_analysis[]`, `pdf_metadata` |
 | `POST /accounts/direct-connections` and `POST /payroll/entries/connections` | `payroll_submissions[].trust_analysis_status`, always `verified_source`. No `trust_score`. |
-| `GET /users/{user_id}/trust` | `document_trust.documents[].trust_analysis_status` (`completed` or `limited`; left out when no trust analysis result is stored) and `document_trust.documents[].trust_score` (left out when the document has no score) |
+| [`GET /users/{user_id}/trust`](/api-reference/users/trust) | `document_trust.documents[].trust_analysis_status` (`completed` or `limited`; left out when no trust analysis result is stored) and `document_trust.documents[].trust_score` (left out when the document has no score) |
 | `POST /doc-scan`, `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_analysis_status` and `provenance.trust_score` (present when `trust_analysis_status` is `completed` or `limited`) |
 | `PUT /documents/bank-statements`, `GET /bankstatements/{user_id}` and bank statement webhooks | `bank_statement_submissions[].trust_analysis_status` and `bank_statement_submissions[].trust_score` (present when `trust_analysis_status` is `completed` or `limited`) |
 

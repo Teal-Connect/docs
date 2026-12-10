@@ -5366,7 +5366,7 @@ components:
               type: array
               items:
                 type: object
-                required: [id, type, trust_score]
+                required: [id, type]
                 properties:
                   id:
                     type: string
@@ -5378,12 +5378,16 @@ components:
                       `universal_credit` or `document`
                   trust_score:
                     type: string
-                    nullable: true
-                    enum: [Low, Medium, High, null]
+                    enum: [Low, Medium, High]
                     example: High
-                    description: The document trust score assessment. Null when the
-                      document has no trust score, for example when there were too
-                      few documents to judge
+                    description: The document trust score assessment. Left out when
+                      the document has no trust score.
+                  trust_analysis_status:
+                    allOf:
+                      - "$ref": "#/components/schemas/TrustAnalysisStatus"
+                    description: '`completed` or `limited` on documents. Left out
+                      when no trust analysis result is stored. See
+                      [Doc Scan](/doc-scan#trust-analysis-status).'
     TrustFinding:
       type: object
       required: [category, fact, outcome, values]
