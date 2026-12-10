@@ -885,6 +885,7 @@ paths:
                 file_contents: JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PC9UaXRsZSAoS...
                 document_external_id: payslip123456
                 trust_score: Low
+                doc_scan_status: scanned
                 trust_analysis:
                   - category: SUSPICIOUS_TOOL
                     title: Suspicious editing tool
@@ -1011,6 +1012,7 @@ paths:
                     file_contents: /documents/95a0e70b-fe02-4f47-aef9-2efff279df71
                     document_external_id: payslip123456
                     trust_score: Low
+                    doc_scan_status: scanned
                     trust_analysis:
                       - category: SUSPICIOUS_TOOL
                         title: Suspicious editing tool
@@ -2638,6 +2640,18 @@ components:
         absent.
       enum: [Low, Medium, High]
       example: High
+    DocScanStatus:
+      type: string
+      description: |
+        Whether Doc Scan checked the document. `scanned`: the scan ran and
+        `trust_score` is set. `failed`: Doc Scan tried but could not run, so
+        there is no `trust_score` and `trust_analysis` holds an `OTHER`
+        finding saying why. `not_scanned`: Doc Scan never runs on this data,
+        for example connection-sourced payroll or documents stored before Doc
+        Scan. Always present, even when `trust_score` is excluded by your
+        configuration. See [Doc Scan](/doc-scan).
+      enum: [scanned, failed, not_scanned]
+      example: scanned
     PaginationWithOrderedBy:
       type: object
       allOf:
@@ -3022,7 +3036,7 @@ components:
     DocumentResponse:
       type: object
       required:
-        ["document_id", "file_name", "document_external_id", "uploaded_at", "file_contents"]
+        ["document_id", "file_name", "document_external_id", "uploaded_at", "file_contents", "doc_scan_status"]
       properties:
         document_id:
           type: string
@@ -3062,6 +3076,8 @@ components:
             P60 or Universal Credit document, `trust_analysis` is absent too.
             A missing score means the document was not checked, not that it
             passed.
+        doc_scan_status:
+          "$ref": "#/components/schemas/DocScanStatus"
         trust_analysis:
           type: array
           nullable: true
@@ -3723,17 +3739,20 @@ components:
           example: 0.95
         provenance:
           type: object
-          description: Which pipeline produced the extract and the fraud-scan verdict on the source PDF. Omitted when no provenance was recorded.
-          nullable: true
-          required: [trust_score]
+          description: Which pipeline produced the extract, whether Doc Scan checked the source PDF and, if it did, the fraud-scan verdict.
+          required: [source, doc_scan_status]
           properties:
             source:
               type: string
               description: The extraction pipeline that produced this document
               enum: [DOC_SCAN]
               example: DOC_SCAN
+            doc_scan_status:
+              "$ref": "#/components/schemas/DocScanStatus"
             trust_score:
-              "$ref": "#/components/schemas/TrustScore"
+              allOf:
+                - "$ref": "#/components/schemas/TrustScore"
+              description: Absent when the scan could not run (`doc_scan_status` is `failed`).
     DocScanError:
       type: object
       required: [error]
@@ -4186,6 +4205,8 @@ components:
         trust_score:
           "$ref": "#/components/schemas/TrustScore"
           nullable: true
+        doc_scan_status:
+          "$ref": "#/components/schemas/DocScanStatus"
         source:
           type: string
           description: The source of the payroll data. Use this field to distinguish document-extracted entries (`Payslip (via Doc Scan)`) from connection-sourced entries (`Payroll (via Direct Connection)`, `Payroll (via User Connection)`).
