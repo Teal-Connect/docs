@@ -2633,8 +2633,9 @@ components:
       description: |
         Authenticity assessment from Doc Scan. An advisory confidence signal,
         not an authoritative verification result. Present on payroll
-        submissions from a payslip source, on P45, P60 and Universal Credit
-        extracts, and on uploaded document records. Never present on
+        submissions from a payslip source, on bank statement submissions, on
+        P45, P60 and Universal Credit extracts, and on uploaded document
+        records. Never present on
         API-verified Direct Connection or User Connection entries. See
         [Doc Scan](/doc-scan) for what each score means and when it is
         absent.
@@ -2646,7 +2647,7 @@ components:
         Whether Doc Scan's trust analysis ran, separately from extraction.
         `completed`: every check ran and `trust_score` is set. `limited`: the
         document has no extractable text, so only the metadata, structure and
-        file checks ran; `trust_score` is set. `failed`: the
+        file checks ran; `trust_score` is set and capped at `Medium`. `failed`: the
         analysis was attempted but could not run, so there is no
         `trust_score` and `trust_analysis` holds an `OTHER` finding saying
         why. `verified_source`: the data came from a verified source rather
@@ -3527,6 +3528,11 @@ components:
           description: Confidence score (0-1) that the document is a genuine bank statement
           nullable: true
           example: 0.95
+        trust_score:
+          "$ref": "#/components/schemas/TrustScore"
+          description: Doc Scan trust score of the statement's PDF. Present when `trust_analysis_status` is `completed` or `limited`. Findings are on the [document](/api-reference/documents/get).
+        trust_analysis_status:
+          "$ref": "#/components/schemas/TrustAnalysisStatus"
     BankStatementAccountInformation:
       type: object
       description: Account holder and bank details extracted from the bank statement
