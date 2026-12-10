@@ -81,6 +81,7 @@
               "api-reference/users/update",
               "api-reference/users/list",
               "api-reference/users/list-recurring",
+              "api-reference/users/trust",
               "api-reference/users/delete"
             ]
           },
