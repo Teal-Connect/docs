@@ -2647,10 +2647,10 @@ components:
         Whether Doc Scan's trust analysis ran, separately from extraction.
         `completed`: every check ran and `trust_score` is set. `limited`: the
         document has no extractable text, so only the metadata, structure and
-        file checks ran; `trust_score` is set and capped at `Medium`. `failed`: the
-        analysis was attempted but could not run, so there is no
+        file checks ran; `trust_score` is set and capped at `Medium`. `failed`:
+        only on older records, where the analysis errored, so there is no
         `trust_score` and `trust_analysis` holds an `OTHER` finding saying
-        why. `verified_source`: the data came from a verified source rather
+        why; a new upload whose analysis errors is rejected instead. `verified_source`: the data came from a verified source rather
         than a user upload (Direct or User Connection payroll), so trust
         analysis is not run. Left out only for records stored before trust
         analysis existed. Returned even when `trust_score` is excluded by your
