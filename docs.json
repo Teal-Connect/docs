@@ -22,6 +22,43 @@
               "authorisations",
               "recurring-checks"
             ]
+          },
+          {
+            "group": "Journeys",
+            "pages": [
+              "journeys/gallery",
+              "journeys/personas",
+              {
+                "group": "Journey guides",
+                "pages": [
+                  "journeys/guides/direct-match",
+                  "journeys/guides/bank-statements-only",
+                  "journeys/guides/uc-connect",
+                  "journeys/guides/payslips-only",
+                  "journeys/guides/not-listed-payslips",
+                  "journeys/guides/uc-fail-payslips",
+                  "journeys/guides/direct-match-nin",
+                  "journeys/guides/no-income-found",
+                  "journeys/guides/self-employed-hmrc",
+                  "journeys/guides/rejected-signin-retry",
+                  "journeys/guides/summary-add-source",
+                  "journeys/guides/uc-gaps",
+                  "journeys/guides/invalid-link",
+                  "journeys/guides/no-match-no-method",
+                  "journeys/guides/not-working-universal-credit",
+                  "journeys/guides/password-reset",
+                  "journeys/guides/payroll-signin-unavailable",
+                  "journeys/guides/uc-fail-hmrc",
+                  "journeys/guides/unlisted-employer-payroll",
+                  "journeys/guides/employed-hmrc-only",
+                  "journeys/guides/direct-identity-mismatch",
+                  "journeys/guides/direct-identity-no-income",
+                  "journeys/guides/hmrc-failure",
+                  "journeys/guides/hmrc-window-blocked",
+                  "journeys/guides/journey-error-retry"
+                ]
+              }
+            ]
           }
         ]
       },

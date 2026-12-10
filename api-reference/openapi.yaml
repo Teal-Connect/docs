@@ -141,15 +141,7 @@ paths:
           description: ID of the user to delete.
       responses:
         "204":
-          description: No Content
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: User deleted successfully.
+          description: No Content. The user and its data are deleted; there is no response body.
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -712,6 +704,11 @@ paths:
   "/payroll/{user_id}":
     get:
       summary: Returns all payroll from the system that the user has access to
+      description: >-
+        `payroll_submissions` are ordered by pay date, newest first. When a
+        payslip has no pay date, its pay interval end (then start) is used;
+        payslips with no date at all come last. Payslips with the same date are
+        ordered by employer name. `offset` and `limit` page through this order.
       parameters:
         - in: path
           name: user_id
@@ -736,7 +733,7 @@ paths:
             type: integer
             format: int32
             minimum: 1
-            maximum: 100
+            maximum: 1000
             default: 100
         - name: account_id
           in: query
@@ -2069,7 +2066,7 @@ paths:
       on Teal's storage. The stored data can subsequently be retrieved using the
       `GET /gov-connect/{user_id}` endpoint; the response only reports how many income
       submissions were retrieved. The account must have been established via a
-      Gov Connect connection (e.g. the `hmrc` provider) and the user must have HMRC
+      Gov Connect connection (the `hmrc_untied` provider) and the user must have HMRC
       enabled and a valid authorisation.
     post:
       summary: Fetch and store Gov Connect (HMRC) income data for an account
@@ -2111,7 +2108,12 @@ paths:
       Retrieve the Gov Connect (HMRC) income data that has been submitted for a user,
       either through a connected Gov Connect account or fetched via
       `POST /gov-connect/entries/connections`. The response contains submissions in the
-      Making Tax Digital (MTD) shape.
+      Making Tax Digital (MTD) shape. A tax year is listed once for every version of
+      its data. When a later fetch returns different figures for a tax year, the
+      earlier submission stays in the list. The figures are running totals for the tax year. For each `account_id` and
+      `tax_year`, use the submission with the latest `created_at` and do not add the
+      versions together. Submissions are ordered newest first, and the versions of a
+      tax year can fall on different pages.
     get:
       summary: Returns all Gov Connect (HMRC) income submissions for a user
       parameters:
@@ -2660,6 +2662,9 @@ components:
         payroll_connections_enabled:
           type: boolean
           description: Determines if payroll connections feature is enabled for this user. Overrides the same setting if present in client level configuration.
+        bank_statement_enabled:
+          type: boolean
+          description: Determines if bank statement upload is enabled for this user. Overrides the same setting if present in client level configuration.
         p45_scan_enabled:
           type: boolean
           description: Determines if P45 document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
@@ -2708,7 +2713,7 @@ components:
         webapp_link:
           type: string
           description: URL of the teal webapp with short version of token. Ignore if not utilising webapp.
-          example: https://api.sandbox.goteal.co/r/ZwgQkNEMZ4QDkQ
+          example: https://app.sandbox.goteal.co/r/ZwgQkNEMZ4QDkQ
         created_at:
           "$ref": "#/components/schemas/Date"
     ClientConfiguration:
@@ -3596,11 +3601,12 @@ components:
           type: array
           items:
             type: string
-          example: ["user-payroll-submitted", "user-hmrc-data-submitted", "user-bank-statement-submitted"]
+          example: ["user-payroll-submitted", "user-gov-connect-data-submitted", "user-bank-statement-submitted"]
         url:
           type: string
           format: url
-          example: https://webhooks.company.com
+          description: An `https` URL whose host resolves to a public address.
+          example: https://webhook.site/00000000-0000-4000-8000-000000000000
         signing_secret:
           type: string
           description: A secret to sign the body of the webhook as described at "https://docs.goteal.co"
@@ -3827,14 +3833,20 @@ components:
             ]
     PayrollSubmission:
       type: object
+      description: >-
+        One payroll record. If your Teal account is set up to exclude some
+        payroll fields, those fields are left out of every payroll record we
+        send you: API responses, webhook payloads, PDF reports and exports.
+        A field can be excluded on its own (for example
+        `identity_information.date_of_birth`) or with a whole section (for
+        example `income_information`), so any of these sections may be absent.
+        Teal still stores the full record. Contact Teal to change which fields
+        are excluded.
       required:
         - id
         - account_id
         - entry_id
         - created_at
-        - identity_information
-        - employment_information
-        - income_information
       properties:
         id:
           type: string
@@ -4349,7 +4361,7 @@ components:
         A single Gov Connect (HMRC) income submission in the Making Tax Digital (MTD)
         shape. Only the fields present for the taxpayer are returned; empty fields are
         omitted. All monetary values are returned as strings.
-      required: [id, account_id, entry_id, authorisation_id]
+      required: [id, account_id, entry_id, authorisation_id, created_at]
       properties:
         id:
           type: string
@@ -4368,10 +4380,28 @@ components:
           type: string
           format: uuid
           example: 9f8e7d6c-5b4a-3210-fedc-ba9876543210
+        created_at:
+          type: string
+          format: date-time
+          description:
+            When the submission was stored (ISO 8601, UTC). When a tax year of an
+            account is listed more than once, the submission with the latest
+            `created_at` is the current one.
+          example: "2026-12-04T09:30:15.123Z"
+        tax_year:
+          type: string
+          description:
+            The tax year the submission reports, always in the form `YYYY-YYYY`, on
+            both the self-assessment (`mtd`) and PAYE (`non_mtd`) flows. Every
+            `tax_year` field inside the submission uses the same form. Omitted when the
+            submission has no tax year.
+          example: "2025-2026"
         income_id:
           type: string
-          description: Stable identifier for the income record
-          example: "2025-26:emp:se:prop"
+          description:
+            Fingerprint of the submission's content. It changes whenever the data for
+            the tax year changes, so do not use it to match a tax year across fetches.
+          example: "462cb6f0ca01d327ca47f3cd767089db"
         identity:
           type: object
           properties:
@@ -4380,7 +4410,8 @@ components:
               example: Fred Bloggs
             date_of_birth:
               type: string
-              example: "1980-02-20"
+              format: date-time
+              example: "1980-02-20T00:00Z"
             ni_number:
               type: string
               example: QQ000001A
@@ -4398,8 +4429,21 @@ components:
                   paye_reference:
                     type: string
                     example: 120/NC15208
+                  type:
+                    type: string
+                    nullable: true
+                    description:
+                      How HMRC classes the row. `pension` is a workplace or private
+                      pension paid through PAYE. Only returned for the `non_mtd` flow.
+                      Other values may be added in future, so handle unknown values
+                      gracefully.
+                    enum: [employment, pension]
+                    example: employment
                   status:
                     type: string
+                    description:
+                      Either `active`, for a current job or a pension still being paid, or
+                      `inactive`.
                     example: active
                   start_date:
                     type: string
@@ -4415,13 +4459,21 @@ components:
                 properties:
                   tax_year:
                     type: string
-                    example: "2024-25"
+                    description: The tax year the income relates to, always in the form
+                      `YYYY-YYYY` on both the self-assessment (`mtd`) and PAYE
+                      (`non_mtd`) flows.
+                    example: "2024-2025"
                   taxable_income:
                     type: string
                     example: "28100.91"
                   tax_paid:
                     type: string
                     example: "3611.40"
+                  benefits:
+                    type: array
+                    description: Taxable benefits in kind for the employment and tax year.
+                    items:
+                      $ref: "#/components/schemas/GovConnectTypedAmount"
               updated_at:
                 type: string
                 example: "2026-06-05 13:03:39"
@@ -4441,7 +4493,7 @@ components:
                 properties:
                   tax_year:
                     type: string
-                    example: "2024-25"
+                    example: "2024-2025"
                   turnover:
                     type: string
                     example: "92500.00"
@@ -4451,6 +4503,19 @@ components:
                   tax_deducted_at_source:
                     type: string
                     example: "0.00"
+                  total_expenses:
+                    type: string
+                    description: Total allowable expenses.
+                    example: "2100.00"
+                  net_profit:
+                    type: string
+                    description: Net profit for the tax year.
+                    example: "91600.00"
+              expenses:
+                type: array
+                description: Allowable expense lines for the business and tax year.
+                items:
+                  $ref: "#/components/schemas/GovConnectTypedAmount"
         properties:
           type: array
           items:
@@ -4461,10 +4526,464 @@ components:
                 example: XPIS1
               tax_year:
                 type: string
-                example: "2024-25"
+                example: "2024-2025"
               rent_received:
                 type: string
                 example: "747.45"
+              other_income:
+                type: string
+                example: "954.32"
+              premiums_of_lease_grant:
+                type: string
+                example: "4889.23"
+              reverse_premiums:
+                type: string
+                example: "847.35"
+              rent_a_room_rents_received:
+                type: string
+                example: "488.39"
+              tax_deducted:
+                type: string
+                example: "984.29"
+              expenses:
+                type: array
+                description: Deductible expense lines. Residential finance costs and rent-a-room relief are returned as separate fields.
+                items:
+                  $ref: "#/components/schemas/GovConnectTypedAmount"
+              total_expenses:
+                type: string
+                description: Total allowable expenses.
+                example: "1450.00"
+              net_income:
+                type: string
+                description: Net property income for the tax year.
+                example: "5988.35"
+              residential_finance_costs:
+                type: string
+                description: Residential finance costs (mortgage interest).
+                example: "2884.99"
+              residential_finance_costs_carried_forward:
+                type: string
+                example: "483.91"
+              rent_a_room_relief_claimed:
+                type: string
+                description: Rent-a-room relief claimed.
+                example: "88.55"
+        filed_up_to:
+          type: string
+          description: Date HMRC data has been filed up to for this tax year.
+          format: date-time
+          example: "2025-07-05T00:00Z"
+        foreign_properties:
+          type: array
+          items:
+            type: object
+            properties:
+              property_id:
+                type: string
+                example: XFIS12345678901
+              tax_year:
+                type: string
+                example: "2025-2026"
+              rent_received:
+                type: string
+                example: "440.31"
+              other_income:
+                type: string
+                example: "802.49"
+              premiums_of_lease_grant:
+                type: string
+                example: "950.48"
+              foreign_tax_paid:
+                type: string
+                example: "734.18"
+              special_withholding_tax_or_uk_tax_paid:
+                type: string
+                example: "85.47"
+              foreign_tax_credit_relief:
+                type: boolean
+                example: false
+              expenses:
+                type: array
+                description: Deductible expense lines. Residential finance costs are returned as separate fields.
+                items:
+                  $ref: "#/components/schemas/GovConnectTypedAmount"
+              total_expenses:
+                type: string
+                description: Total allowable expenses.
+                example: "3200.00"
+              net_income:
+                type: string
+                description: Net property income for the tax year.
+                example: "-1006.72"
+              residential_finance_costs:
+                type: string
+                example: "857.99"
+              brought_forward_residential_finance_costs:
+                type: string
+                example: "600.10"
+        dividends:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            uk_dividends:
+              type: string
+              example: "1200.00"
+            other_uk_dividends:
+              type: string
+              example: "0.00"
+            foreign_dividends:
+              type: string
+              description: Total taxable foreign dividends.
+              example: "288.30"
+            foreign_dividend_details:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignDividend"
+            dividends_received_whilst_abroad:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignDividend"
+        pension_income:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            foreign_pensions:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignIncomeItem"
+        savings_income:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            uk_interest_taxed:
+              type: string
+              description: Total taxed UK interest.
+              example: "0.00"
+            uk_interest_untaxed:
+              type: string
+              description: Total untaxed UK interest.
+              example: "210.00"
+            uk_accounts:
+              type: array
+              items:
+                type: object
+                properties:
+                  account_id:
+                    type: string
+                    example: "000000000000001"
+                  taxed_uk_interest:
+                    type: string
+                    example: "0.00"
+                  untaxed_uk_interest:
+                    type: string
+                    example: "210.00"
+            foreign_interest:
+              type: array
+              items:
+                $ref: "#/components/schemas/GovConnectForeignIncomeItem"
+            securities:
+              type: object
+              properties:
+                gross_amount:
+                  type: string
+                  example: "1455.23"
+                net_amount:
+                  type: string
+                  example: "1355.11"
+                tax_taken_off:
+                  type: string
+                  example: "100.12"
+        foreign_income:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            foreign_earnings_not_taxable_uk:
+              type: string
+              example: "388.81"
+            unremittable_foreign_income:
+              type: array
+              items:
+                type: object
+                properties:
+                  country_code:
+                    type: string
+                    example: FRA
+                  amount_in_foreign_currency:
+                    type: string
+                    example: "170.38"
+                  tax_paid:
+                    type: string
+                    example: "40.31"
+        capital_gains:
+          type: object
+          properties:
+            tax_year:
+              type: string
+              example: "2025-2026"
+            disposals:
+              type: array
+              items:
+                type: object
+                required: [asset_category]
+                properties:
+                  asset_category:
+                    type: string
+                    enum: [residential, other, unlisted_shares, cryptoassets]
+                    example: other
+                  asset_type:
+                    type: string
+                    description: Asset type for `other` disposals.
+                    example: other-property
+                  asset_description:
+                    type: string
+                    example: Holiday cottage
+                  acquisition_date:
+                    type: string
+                    format: date-time
+                    example: "2018-04-06T00:00Z"
+                  disposal_date:
+                    type: string
+                    format: date-time
+                    example: "2025-05-04T00:00Z"
+                  disposal_proceeds:
+                    type: string
+                    example: "250000.00"
+                  allowable_costs:
+                    type: string
+                    description: Not returned for `residential` disposals.
+                    example: "180000.00"
+                  net_gain:
+                    type: string
+                    example: "70000.00"
+        obligations:
+          type: array
+          description: MTD filing obligations for the tax year.
+          items:
+            type: object
+            properties:
+              business_id:
+                type: string
+                example: XBIS12345678901
+              type_of_business:
+                type: string
+                example: self-employment
+              period_start:
+                type: string
+                format: date-time
+                example: "2025-04-06T00:00Z"
+              period_end:
+                type: string
+                format: date-time
+                example: "2026-04-05T00:00Z"
+              due_date:
+                type: string
+                format: date-time
+                example: "2027-01-31T00:00Z"
+              received_date:
+                type: string
+                format: date-time
+                example: "2026-01-20T00:00Z"
+              status:
+                type: string
+                example: open
+              source:
+                type: string
+                example: income-and-expenditure
+        state_benefits:
+          type: array
+          nullable: true
+          description:
+            Taxable state benefits HMRC holds for the taxpayer in this tax year. Only
+            returned for HMRC Making Tax Digital connections (`flow` `mtd`); never present
+            for the `non_mtd` flow. Omitted or null when there are none. Non-taxable
+            benefits such as Universal Credit are not available, because HMRC does not
+            hold them.
+          items:
+            "$ref": "#/components/schemas/StateBenefit"
+        state_pension:
+          nullable: true
+          description:
+            State Pension HMRC shows for the taxpayer in this tax year. Only returned for
+            the `non_mtd` flow; for the `mtd` flow State Pension is in `state_benefits`.
+            Omitted when HMRC shows none.
+          allOf:
+            - "$ref": "#/components/schemas/StatePension"
+        debts:
+          type: array
+          nullable: true
+          description:
+            Tax debts HMRC is collecting through the taxpayer's tax code in this tax year.
+            Only returned for the `non_mtd` flow. Omitted when there are none.
+          items:
+            "$ref": "#/components/schemas/DescribedAmount"
+        allowances:
+          type: array
+          nullable: true
+          description:
+            Tax-code allowances HMRC shows for the taxpayer in this tax year. Only
+            returned for the `non_mtd` flow. Omitted when there are none.
+          items:
+            "$ref": "#/components/schemas/DescribedAmount"
+
+    StatePension:
+      type: object
+      description:
+        State Pension as HMRC shows it for one tax year. HMRC shows either `year_total`,
+        or `weekly_amount` with `amount_to_date`; the values it does not show are
+        omitted. All monetary values are returned as strings.
+      properties:
+        tax_year:
+          type: string
+          description: Tax year the State Pension relates to, in the form `YYYY-YYYY`
+          example: "2026-2027"
+        weekly_amount:
+          type: string
+          description: Weekly State Pension rate
+          example: "230.25"
+        amount_to_date:
+          type: string
+          description:
+            HMRC's estimate of the State Pension received so far in the tax year, as of
+            the last time the data was fetched. Not an annual figure.
+          example: "7828.50"
+        year_total:
+          type: string
+          description: State Pension for the whole tax year
+          example: "11973.00"
+
+    DescribedAmount:
+      type: object
+      description:
+        An amount with HMRC's own wording for it. The monetary value is returned as a
+        string.
+      properties:
+        description:
+          type: string
+          description: HMRC's wording for the item. Free text, so do not match on it.
+          example: Personal Allowance
+        amount:
+          type: string
+          example: "12570.00"
+
+    GovConnectTypedAmount:
+      type: object
+      required: [type, amount]
+      properties:
+        type:
+          type: string
+          description: Line type in snake_case
+          example: medical_insurance
+        amount:
+          type: string
+          example: "4542.47"
+
+    GovConnectForeignDividend:
+      type: object
+      properties:
+        country_code:
+          type: string
+          example: DEU
+        amount_before_tax:
+          type: string
+          example: "4141.90"
+        tax_taken_off:
+          type: string
+          example: "331.55"
+        taxable_amount:
+          type: string
+          example: "288.30"
+        foreign_tax_credit_relief:
+          type: boolean
+          example: true
+
+    GovConnectForeignIncomeItem:
+      type: object
+      properties:
+        country_code:
+          type: string
+          example: DEU
+        amount_before_tax:
+          type: string
+          example: "100.23"
+        tax_taken_off:
+          type: string
+          example: "1.23"
+        special_withholding_tax:
+          type: string
+          example: "2.23"
+        taxable_amount:
+          type: string
+          example: "98.00"
+
+    StateBenefit:
+      type: object
+      description:
+        A taxable state benefit reported to HMRC for the taxpayer. All monetary values are
+        returned as strings.
+      properties:
+        tax_year:
+          type: string
+          description: Tax year the benefit relates to, in the form `YYYY-YYYY`
+          example: "2025-2026"
+        benefit_type:
+          type: string
+          nullable: true
+          description:
+            The type of state benefit. Other values may be added in future, so handle
+            unknown values gracefully. Null when HMRC does not give one.
+          enum:
+            - state_pension
+            - state_pension_lump_sum
+            - incapacity_benefit
+            - employment_support_allowance
+            - job_seekers_allowance
+            - bereavement_allowance
+            - other_state_benefits
+          example: state_pension
+        source:
+          type: string
+          description:
+            Where the figure came from. `hmrc` is a figure from HMRC's own records,
+            reported by government (for example the DWP). `customer` is a figure the
+            taxpayer added or amended through their MTD tax software (self-declared).
+          enum: [hmrc, customer]
+          example: hmrc
+        start_date:
+          type: string
+          nullable: true
+          description: Date the benefit started. Null when HMRC does not give one.
+          example: "2019-08-01T00:00Z"
+        end_date:
+          type: string
+          nullable: true
+          description: Date the benefit ended. Null for ongoing benefits.
+          example: null
+        amount:
+          type: string
+          nullable: true
+          description: Amount of the benefit for the tax year. Null when HMRC does not give one.
+          example: "9583.44"
+        tax_paid:
+          type: string
+          nullable: true
+          description: Tax paid on the benefit, if any
+          example: null
+        excluded:
+          type: boolean
+          description:
+            True when the taxpayer has told HMRC to ignore this HMRC figure, typically
+            because they replaced it with a `customer` figure. Excluded entries should not
+            be counted as income.
+          example: false
 
   securitySchemes:
     ApiKeyAuth:
