@@ -146,6 +146,37 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
+  "/users/{user_id}/trust":
+    description: User trust brings together what a user's sources say about them.
+      It shows where facts agree or disagree across sources and the lender's own input,
+      next to each document's trust score. It has no overall score; the lender decides.
+    get:
+      summary: Returns a user's trust.
+      description: Computed on every request from the user's latest data, edits and
+        deletions; `generated_at` says when. Payroll, HMRC, P45, P60 and Universal Credit
+        data behind a revoked authorisation is not used. New `category`, `fact` and source values may be added
+        over time, so treat unknown values as informational rather than failing.
+      parameters:
+        - in: path
+          name: user_id
+          schema:
+            type: string
+            format: uuid
+          required: true
+          description: ID of the user whose trust to retrieve.
+      responses:
+        "200":
+          description: The user's trust
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UserTrust"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/users/recurring":
     description: List users that are either eligible or ineliegible for recurring paroll checks
     get:
@@ -4986,6 +5017,106 @@ components:
             because they replaced it with a `customer` figure. Excluded entries should not
             be counted as income.
           example: false
+
+    UserTrust:
+      type: object
+      required: [generated_at, cross_check, document_trust]
+      properties:
+        generated_at:
+          "$ref": "#/components/schemas/Date"
+          description: When this result was computed, in UTC
+        cross_check:
+          type: object
+          required: [sources_pending, multiple_sources_compared, findings]
+          description: Where the user's sources agree or disagree with each other
+            and with the lender's input. Each finding's `values` say which source
+            gave which value.
+          properties:
+            sources_pending:
+              type: array
+              description: Sources with a connection still fetching data, either `payroll`
+                or `hmrc`. The findings may change once they finish
+              items:
+                type: string
+                example: hmrc
+            multiple_sources_compared:
+              type: boolean
+              description: True when a finding compares values from two sources or
+                documents. Agreeing with the lender's input alone does not count, so this
+                is false when the user has only one source
+            findings:
+              type: array
+              description: One finding per fact that has at least one value. A fact with
+                no values is left out.
+              items:
+                "$ref": "#/components/schemas/TrustFinding"
+        document_trust:
+          type: object
+          required: [documents]
+          description: Each document's trust score. Document trust never changes a finding.
+          properties:
+            documents:
+              type: array
+              items:
+                type: object
+                required: [id, type, trust_score]
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  type:
+                    type: string
+                    example: payslip
+                    description: One of `payslip`, `bank_statement`, `p45`, `p60`,
+                      `universal_credit` or `document`
+                  trust_score:
+                    type: string
+                    nullable: true
+                    enum: [Low, Medium, High, null]
+                    example: High
+                    description: The document trust score assessment. Null when the
+                      document has no trust score, for example when there were too
+                      few documents to judge
+    TrustFinding:
+      type: object
+      required: [category, fact, outcome, values]
+      properties:
+        category:
+          type: string
+          example: identity
+        fact:
+          type: string
+          example: ni_number
+          description: The fact compared, for example `ni_number`, `date_of_birth`
+            or `post_code`. A `post_code` from a source is compared with the lender's
+            postcodes only, not with other sources.
+        outcome:
+          type: string
+          enum: [corroborated, contradicted, not_comparable]
+          description: A fact with too little data is `not_comparable`, never a pass.
+            When two values disagree the finding is `contradicted` and neither is picked.
+        values:
+          type: array
+          description: The values compared and where each came from
+          items:
+            type: object
+            required: [value, source, source_verified]
+            properties:
+              value:
+                type: string
+                example: QQ123456C
+              source:
+                type: string
+                example: hmrc
+                description: Where the value came from, for example `payroll`, `payslip`,
+                  `hmrc`, `p45` or `p60`; `lender` is the lender's own input
+              source_verified:
+                type: boolean
+                description: True when the provider itself verified the value
+        reason:
+          type: string
+          description: Why the fact is not comparable; present only then
+          example: Not enough comparable values
 
   securitySchemes:
     ApiKeyAuth:
