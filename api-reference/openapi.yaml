@@ -2097,8 +2097,10 @@ paths:
       on Teal's storage. The stored data can subsequently be retrieved using the
       `GET /gov-connect/{user_id}` endpoint; the response only reports how many income
       submissions were retrieved. The account must have been established via a
-      Gov Connect connection (the `hmrc_untied` provider) and the user must have HMRC
-      enabled and a valid authorisation.
+      Gov Connect connection (the `hmrc_untied` provider), the setting for the account's
+      flow must be on (`hmrc_paye_enabled` for non-MTD, `hmrc_self_employed_enabled` for
+      MTD), and the user must have a valid authorisation. Creating the connection can
+      still fail if Untied's production HMRC credentials are not configured for that flow.
     post:
       summary: Fetch and store Gov Connect (HMRC) income data for an account
       parameters:
@@ -2675,7 +2677,16 @@ components:
           format: int32
           example: 36
         hmrc_enabled:
-          description: Determines if HMRC (Gov Connect) is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets both, unless the request also sets one of them. In a response it is true when either is on.
+          type: boolean
+          deprecated: true
+          example: false
+        hmrc_paye_enabled:
+          description: Determines if HMRC PAYE, for employed applicants, is enabled for this user. Overrides the same setting if present in client level configuration.
+          type: boolean
+          example: false
+        hmrc_self_employed_enabled:
+          description: Determines if HMRC self-employed (Making Tax Digital), for self-employed applicants, is enabled for this user. Overrides the same setting if present in client level configuration.
           type: boolean
           example: false
         payslip_upload_enabled:
@@ -2773,6 +2784,19 @@ components:
           type: boolean
           description: Determines if payroll connections feature is enabled for this client. When disabled, the payroll connections endpoint will return an error.
           example: true
+        hmrc_enabled:
+          type: boolean
+          deprecated: true
+          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets both, unless the request also sets one of them. In a response it is true when either is on.
+          example: false
+        hmrc_paye_enabled:
+          type: boolean
+          description: Determines if HMRC PAYE, for employed applicants, is enabled client-wide.
+          example: false
+        hmrc_self_employed_enabled:
+          type: boolean
+          description: Determines if HMRC self-employed (Making Tax Digital), for self-employed applicants, is enabled client-wide.
+          example: false
         p45_scan_enabled:
           type: boolean
           description: Determines if P45 document scanning is enabled client-wide. Gates new doc-scan uploads; existing extracts are still returned by the P45 list endpoint.
