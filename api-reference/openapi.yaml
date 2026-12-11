@@ -207,15 +207,6 @@ paths:
             minimum: 1
             maximum: 500
             default: 500
-        - name: type
-          in: query
-          description: Filter by document type
-          required: false
-          schema:
-            type: string
-            enum:
-              - Payslip
-              - Bank Statement
       responses:
         "200":
           description: OK
@@ -693,14 +684,22 @@ paths:
              each PDF file name (and optional external identifier). The response
              includes `presigned_url` and `path` values for every requested file.
           2. Upload the PDF content to every `presigned_url` using an HTTP `PUT`
-             request with `Content-Type: application/octet-stream`. Each file must be a
-             searchable, machine-readable PDF (scanned images are not supported).
+             request with `Content-Type: application/octet-stream`. Searchable,
+             machine-readable PDFs are preferred, but scanned-image PDFs are
+             accepted. Trust analysis never rejects a file that was extracted;
+             its `trust_score` is returned with the extracted data.
           3. Call this endpoint with the JSON payload returned in step one,
              echoing the `path` (and optional `external_document_id`) for every
              uploaded file so Teal can process the documents.
         The `path` values you submit must match the ones returned by the presign
-        step. Any files that failed validation or upload are reported in the
-        `payslip_errors` array.
+        step. Invalid files (no lowercase `.pdf` extension, too large, password-protected, more
+        than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs
+        that can't be opened or extracted are reported in the `payslip_errors`
+        array and not stored. Each successful
+        payroll submission includes `trust_analysis_status` and `trust_score`
+        (unless the client configuration excludes it), an advisory confidence
+        signal, not an authoritative verification result. Retrieve `trust_analysis` and `pdf_metadata` from
+        `GET /documents/{document_id}`. See [Doc Scan](/doc-scan).
       security:
         - BearerAuth: []
       requestBody:
@@ -890,7 +889,7 @@ paths:
                   - payroll periods are missing
   "/documents/{document_id}":
     get:
-      summary: Returns all documents for a user entry
+      summary: Retrieve a document by id
       parameters:
         - in: path
           name: document_id
@@ -911,6 +910,41 @@ paths:
                         type: string
                         description: Base-64 encoded string containing file contents
                         example: "JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PC9UaXRsZSAoS..."
+              example:
+                document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
+                file_name: payslip1.pdf
+                type: payslip
+                uploaded_at: 2026-05-17T09:14:32.517Z
+                file_contents: JVBERi0xLjQKJdPr6eEKMSAwIG9iago8PC9UaXRsZSAoS...
+                document_external_id: payslip123456
+                trust_score: Low
+                trust_analysis_status: completed
+                trust_analysis:
+                  - category: SUSPICIOUS_TOOL
+                    title: Suspicious editing tool
+                    message: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
+                    location:
+                      source: metadata
+                      fields:
+                        - Producer
+                    severity: high
+                pdf_metadata:
+                  info:
+                    producer: "Microsoft Word"
+                    creation_date: "2026-05-17T09:00:00Z"
+                    modification_date: "2026-05-17T09:00:00Z"
+                  structure:
+                    number_of_pages: 1
+                    file_size_bytes: 48210
+                    pdf_version: "1.7"
+                    encrypted: false
+                    incremental_saves: 1
+                    revision_count: 1
+                    signed: false
+                    linearized: false
+                  producer: "Microsoft Word"
+                  creation_date: "2026-05-17T09:00:00Z"
+                  modification_date: "2026-05-17T09:00:00Z"
         "400":
           "$ref": "#/components/responses/BadRequest"
         "401":
@@ -971,7 +1005,9 @@ paths:
             default: 500
         - name: type
           in: query
-          description: Filter documents by type
+          description: |
+            Filter by document type. Case-insensitive. Omit to return all types.
+            Unknown values are ignored (all types returned).
           required: false
           schema:
             type: string
@@ -996,6 +1032,47 @@ paths:
                               type: string
                               description: Location to download the document
                               example: "/documents/a9249254-ab10-4a2d-b709-eda95f5ecd59"
+              example:
+                pagination:
+                  offset: 0
+                  limit: 500
+                  count: 1
+                  total_count: 1
+                documents:
+                  - document_id: 95a0e70b-fe02-4f47-aef9-2efff279df71
+                    file_name: payslip1.pdf
+                    type: payslip
+                    uploaded_at: 2026-05-17T09:14:32.517Z
+                    file_contents: /documents/95a0e70b-fe02-4f47-aef9-2efff279df71
+                    document_external_id: payslip123456
+                    trust_score: Low
+                    trust_analysis_status: completed
+                    trust_analysis:
+                      - category: SUSPICIOUS_TOOL
+                        title: Suspicious editing tool
+                        message: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
+                        location:
+                          source: metadata
+                          fields:
+                            - Producer
+                        severity: high
+                    pdf_metadata:
+                      info:
+                        producer: "Microsoft Word"
+                        creation_date: "2026-05-17T09:00:00Z"
+                        modification_date: "2026-05-17T09:00:00Z"
+                      structure:
+                        number_of_pages: 1
+                        file_size_bytes: 48210
+                        pdf_version: "1.7"
+                        encrypted: false
+                        incremental_saves: 1
+                        revision_count: 1
+                        signed: false
+                        linearized: false
+                      producer: "Microsoft Word"
+                      creation_date: "2026-05-17T09:00:00Z"
+                      modification_date: "2026-05-17T09:00:00Z"
         "400":
           description: Unexpected error
           content:
@@ -2587,9 +2664,33 @@ components:
         - "$ref": "#/components/schemas/AuthorisationAcceptance"
     TrustScore:
       type: string
-      description: The document trust score assessment. Trust score will be present if the payroll data is coming from a payslip source
+      description: |
+        Authenticity assessment from Doc Scan. An advisory confidence signal,
+        not an authoritative verification result. Present on payroll
+        submissions from a payslip source, on bank statement submissions, on
+        P45, P60 and Universal Credit extracts, and on uploaded document
+        records. Never present on
+        API-verified Direct Connection or User Connection entries. See
+        [Doc Scan](/doc-scan) for what each score means and when it is
+        absent.
       enum: [Low, Medium, High]
       example: High
+    TrustAnalysisStatus:
+      type: string
+      description: |
+        Whether Doc Scan's trust analysis ran, separately from extraction.
+        `completed`: every check ran and `trust_score` is set. `limited`: one
+        or more checks could not run, for example because the document has no
+        extractable text; `trust_score` is set and capped at `Medium`, and a
+        finding says what did not run. `verified_source`: the data came from a
+        verified source rather than a user upload (Direct or User Connection
+        payroll), so trust analysis is not run. Left out when no trust analysis
+        result is stored. Trust analysis never rejects a file that was
+        extracted: when a check can't run, the file is stored as `limited`. Returned even when `trust_score` is excluded by your
+        configuration. More values may be added: do not fail on an unknown
+        value. See [Doc Scan](/doc-scan).
+      enum: [completed, limited, verified_source]
+      example: completed
     PaginationWithOrderedBy:
       type: object
       allOf:
@@ -2974,7 +3075,7 @@ components:
     DocumentResponse:
       type: object
       required:
-        ["document_id", "file_name", "type", "uploaded_at", "file_contents"]
+        ["document_id", "file_name", "type", "document_external_id", "uploaded_at", "file_contents"]
       properties:
         document_id:
           type: string
@@ -2991,15 +3092,231 @@ components:
             uploaded payslip1.pdf either the form field name
             or `external_document_id` header for the file part.
             It might not be unique and depends
-            on what's passed when uploading.
+            on what's passed when uploading. `null` when not set.
+          nullable: true
           example: payslip123456
         type:
           type: string
-          description: The type of document
+          description: Document type
           enum: [payslip, bank_statement, p45, p60, universal_credit, document]
-          example: "payslip"
+          example: payslip
         uploaded_at:
           "$ref": "#/components/schemas/Date"
+        trust_score:
+          allOf:
+            - "$ref": "#/components/schemas/TrustScore"
+          description: |
+            Doc Scan authenticity score. Left out when the document was not
+            scored. A missing score means the document was not checked, not
+            that it passed. A score without `trust_analysis_status` comes from
+            a document scored before trust analysis results were stored, and
+            does not show that every check ran.
+        trust_analysis_status:
+          allOf:
+            - "$ref": "#/components/schemas/TrustAnalysisStatus"
+          description: |
+            `completed` or `limited` on documents. Left out when no trust
+            analysis result is stored.
+        trust_analysis:
+          type: array
+          description: |
+            Findings that contributed to `trust_score`. Absent when no trust
+            analysis result is stored. Empty array with
+            `trust_score: High` means no rules fired.
+          items:
+            "$ref": "#/components/schemas/TrustAnalysisFinding"
+        pdf_metadata:
+          allOf:
+            - "$ref": "#/components/schemas/PdfMetadata"
+          description: |
+            Extracted PDF info and structure. Returned for payslips and bank
+            statements only. Left out when not available.
+    TrustAnalysisFinding:
+      type: object
+      required: [category, title, message, severity]
+      properties:
+        category:
+          "$ref": "#/components/schemas/DocScanRuleType"
+        title:
+          type: string
+          description: |
+            Human-readable label for the category. The wording can change, so
+            do not parse it.
+          example: Suspicious editing tool
+        message:
+          type: string
+          description: |
+            Human-readable detail of what was detected. The wording can change,
+            so do not parse it.
+          example: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
+        location:
+          allOf:
+            - "$ref": "#/components/schemas/FindingLocation"
+          description: Where the finding applies. Left out when not recorded.
+        severity:
+          type: string
+          description: |
+            Inverted from trust: a finding that alone would drive Low trust is
+            `high` severity. More values may be added: do not fail on an
+            unknown value.
+          enum: [high, medium, low]
+          example: high
+    DocScanRuleType:
+      type: string
+      description: |
+        Wire name of the Doc Scan rule that fired. New categories may be
+        added: do not fail on an unknown value.
+      enum:
+        - DOCUMENT_MODIFIED_INCONSISTENT_DATES_LOW_GAP
+        - DOCUMENT_MODIFIED_INCONSISTENT_DATES_MID_GAP
+        - DOCUMENT_MODIFIED_INCONSISTENT_DATES_HIGH_GAP
+        - SUSPICIOUS_TOOL
+        - TITLE_WARNING
+        - WATERMARK
+        - FINAL_LINES_ENCODED_BEFORE_FONT
+        - OVERLAPPING_BOUNDING_BOXES
+        - MANY_INCREMENTAL_SAVES_WEAK
+        - MANY_INCREMENTAL_SAVES_MID
+        - MANY_INCREMENTAL_SAVES_STRONG
+        - TEXT_MODIFIED_AFTER_SAVE_WEAK
+        - TEXT_MODIFIED_AFTER_SAVE_STRONG
+        - HIDDEN_TEXT
+        - AI_GENERATED_CONTENT
+        - SYNTHETIC_SIGNALS
+        - PROMPT_INJECTION
+        - AUTHENTICITY_CHECK_FAILED
+        - OTHER
+    FindingLocation:
+      oneOf:
+        - "$ref": "#/components/schemas/FindingLocationPageRegion"
+        - "$ref": "#/components/schemas/FindingLocationMetadata"
+        - "$ref": "#/components/schemas/FindingLocationDocument"
+      discriminator:
+        propertyName: source
+        mapping:
+          page_region: "#/components/schemas/FindingLocationPageRegion"
+          metadata: "#/components/schemas/FindingLocationMetadata"
+          document: "#/components/schemas/FindingLocationDocument"
+    FindingLocationPageRegion:
+      type: object
+      required: [source, page, box]
+      properties:
+        source:
+          type: string
+          enum: [page_region]
+        page:
+          type: integer
+          description: 1-indexed page number
+          example: 1
+        box:
+          type: object
+          required: [x, y, x_end, y_end]
+          properties:
+            x:
+              type: number
+              format: float
+            y:
+              type: number
+              format: float
+            x_end:
+              type: number
+              format: float
+            y_end:
+              type: number
+              format: float
+            message:
+              type: string
+              description: Left out when not set.
+    FindingLocationMetadata:
+      type: object
+      required: [source, fields]
+      properties:
+        source:
+          type: string
+          enum: [metadata]
+        fields:
+          type: array
+          items:
+            type: string
+          example: [Producer]
+    FindingLocationDocument:
+      type: object
+      required: [source]
+      properties:
+        source:
+          type: string
+          enum: [document]
+    PdfMetadata:
+      type: object
+      properties:
+        info:
+          allOf:
+            - "$ref": "#/components/schemas/PdfMetadataInfo"
+          description: PDF document information entries.
+        structure:
+          allOf:
+            - "$ref": "#/components/schemas/PdfMetadataStructure"
+          description: PDF file structure.
+        producer:
+          type: string
+          description: Flat compatibility copy of `info.producer`
+        creator:
+          type: string
+          description: Flat compatibility copy of `info.creator`
+        creation_date:
+          type: string
+          description: Flat compatibility copy of `info.creation_date`
+        modification_date:
+          type: string
+          description: Flat compatibility copy of `info.modification_date`
+    PdfMetadataInfo:
+      type: object
+      properties:
+        producer:
+          type: string
+        creator:
+          type: string
+        author:
+          type: string
+        title:
+          type: string
+        subject:
+          type: string
+        keywords:
+          type: string
+        creation_date:
+          type: string
+        modification_date:
+          type: string
+        trapped:
+          type: string
+    PdfMetadataStructure:
+      type: object
+      properties:
+        number_of_pages:
+          type: integer
+        file_size_bytes:
+          type: integer
+          format: int64
+        pdf_version:
+          type: string
+        encrypted:
+          type: boolean
+        incremental_saves:
+          type: integer
+        revision_count:
+          type: integer
+        signed:
+          type: boolean
+        linearized:
+          type: boolean
+        original_revision_readable:
+          type: boolean
+          description: |
+            Scan-coverage flag, not a fraud signal. True when the original
+            revision (rev[0]) was parsed during Doc Scan. False when candidate
+            boundaries failed to load, so content-change detection could not
+            run. Left out when the document has fewer than 2 saves.
     EntriesPayslipsPresignRequest:
       type: object
       required: [files]
@@ -3231,6 +3548,14 @@ components:
           description: Confidence score (0-1) that the document is a genuine bank statement
           nullable: true
           example: 0.95
+        trust_score:
+          allOf:
+            - "$ref": "#/components/schemas/TrustScore"
+          description: Doc Scan trust score of the statement's PDF. Left out when the statement was not scored. A score without `trust_analysis_status` comes from a document scored before trust analysis results were stored, and does not show that every check ran. Findings are on the [document](/api-reference/documents/get).
+        trust_analysis_status:
+          allOf:
+            - "$ref": "#/components/schemas/TrustAnalysisStatus"
+          description: "`completed` or `limited` on bank statement submissions. Left out when no trust analysis result is stored."
     BankStatementAccountInformation:
       type: object
       description: Account holder and bank details extracted from the bank statement
@@ -3407,7 +3732,7 @@ components:
             "$ref": "#/components/schemas/DocScanError"
     DocScanDocument:
       type: object
-      required: [id, type, created_at, document_id, extract, probability]
+      required: [id, type, created_at, document_id, extract, probability, provenance]
       properties:
         id:
           type: string
@@ -3447,17 +3772,22 @@ components:
           example: 0.95
         provenance:
           type: object
-          description: Which pipeline produced the extract and the fraud-scan verdict on the source PDF. Omitted when no provenance was recorded.
-          nullable: true
-          required: [source, trust_score]
+          description: Which pipeline produced the extract, whether trust analysis ran on the source PDF and, if it did, the verdict.
+          required: [source]
           properties:
             source:
               type: string
               description: The extraction pipeline that produced this document
               enum: [DOC_SCAN]
               example: DOC_SCAN
+            trust_analysis_status:
+              allOf:
+                - "$ref": "#/components/schemas/TrustAnalysisStatus"
+              description: "`completed` or `limited` on P45, P60 and Universal Credit extracts. Left out when no trust analysis result is stored."
             trust_score:
-              "$ref": "#/components/schemas/TrustScore"
+              allOf:
+                - "$ref": "#/components/schemas/TrustScore"
+              description: Left out when the document was not scored. A score without `trust_analysis_status` comes from a document scored before trust analysis results were stored, and does not show that every check ran.
     DocScanError:
       type: object
       required: [error]
@@ -3908,11 +4238,14 @@ components:
         income_information:
           $ref: "#/components/schemas/IncomeInformation"
         trust_score:
-          "$ref": "#/components/schemas/TrustScore"
-          nullable: true
+          allOf:
+            - "$ref": "#/components/schemas/TrustScore"
+          description: Doc Scan trust score of the payslip. Left out when the payslip was not scored, including payroll retrieved through a connection. A score without `trust_analysis_status` comes from a document scored before trust analysis results were stored, and does not show that every check ran.
+        trust_analysis_status:
+          "$ref": "#/components/schemas/TrustAnalysisStatus"
         source:
           type: string
-          description: The source of the payroll data
+          description: The source of the payroll data. Use this field to distinguish document-extracted entries (`Payslip (via Doc Scan)`) from connection-sourced entries (`Payroll (via Direct Connection)`, `Payroll (via User Connection)`).
           example: Payroll (via Direct Connection)
           enum:
             - Payroll (via Direct Connection)
@@ -5035,7 +5368,7 @@ components:
               type: array
               items:
                 type: object
-                required: [id, type, trust_score]
+                required: [id, type]
                 properties:
                   id:
                     type: string
@@ -5047,12 +5380,16 @@ components:
                       `universal_credit` or `document`
                   trust_score:
                     type: string
-                    nullable: true
-                    enum: [Low, Medium, High, null]
+                    enum: [Low, Medium, High]
                     example: High
-                    description: The document trust score assessment. Null when the
-                      document has no trust score, for example when there were too
-                      few documents to judge
+                    description: The document trust score assessment. Left out when
+                      the document has no trust score.
+                  trust_analysis_status:
+                    allOf:
+                      - "$ref": "#/components/schemas/TrustAnalysisStatus"
+                    description: '`completed` or `limited` on documents. Left out
+                      when no trust analysis result is stored. See
+                      [Doc Scan](/doc-scan#trust-analysis-status).'
     TrustFinding:
       type: object
       required: [category, fact, outcome, values]

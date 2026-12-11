@@ -480,6 +480,7 @@ is related to uploading a payslip.
         "document_external_id": null,
         "document_filename": null,
         "source": "Payroll (via Direct Connection)",
+        "trust_analysis_status": "verified_source",
         "identity_information": {
           "name": "Jane Doe",
           "date_of_birth": "1990-04-01",
@@ -613,7 +614,9 @@ submission data including extracted account information, balances, and transacti
             "type": "debit"
           }
         ],
-        "bank_statement_probability": 0.95
+        "bank_statement_probability": 0.95,
+        "trust_score": "High",
+        "trust_analysis_status": "completed"
       }
     ]
   }

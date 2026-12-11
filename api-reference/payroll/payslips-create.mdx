@@ -17,13 +17,21 @@ Follow these steps to upload payslips programmatically:
    of filenames (and optional external identifiers) you intend to upload. The
    response returns `presigned_url` and `path` fields for each file.
 2. **Upload PDFs** – for every returned `presigned_url`, perform an HTTP `PUT`
-   with `Content-Type: application/octet-stream`, streaming the PDF bytes. Files must be
-   searchable, machine-readable PDFs (scanned images are not supported).
+   with `Content-Type: application/octet-stream`, streaming the PDF bytes.
+   Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are
+   accepted. Trust analysis never rejects a file that was extracted; its
+   `trust_score` is returned with the extracted data.
 3. **Submit metadata** – call `POST /payroll/entries/payslips` (this endpoint) with a
    JSON payload that includes the `path` for each uploaded file and an optional
    `external_document_id`. Teal uses this metadata to process the uploaded
-   documents. Any files that fail validation are listed in `payslip_errors` in
-   the response.
+   documents. Invalid files (no lowercase `.pdf` extension, too large, password-protected, more
+   than 12 readable files, or never uploaded) fail the whole request with `400`. PDFs that
+   can't be opened or extracted are listed in `payslip_errors` in the response
+   and are not stored. Successful submissions include `trust_analysis_status` and `trust_score` (unless your
+   configuration excludes it), an advisory confidence signal, not an
+   authoritative verification result. Retrieve
+   `trust_analysis` and `pdf_metadata` from [GET /documents/{document_id}](/api-reference/documents/get).
+   See [Doc Scan](/doc-scan).
 
 <RequestExample>
 
@@ -472,7 +480,8 @@ System.out.println(submitResponse.getBody());
           "total_deductions": "1000.00"
         }
       },
-      "trust_score": "High"
+      "trust_score": "High",
+      "trust_analysis_status": "completed"
     }
   ],
   "payslip_errors" : [{
