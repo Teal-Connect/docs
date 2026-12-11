@@ -3106,9 +3106,11 @@ components:
           allOf:
             - "$ref": "#/components/schemas/TrustScore"
           description: |
-            Doc Scan authenticity score. Left out when `trust_analysis_status`
-            is left out, meaning no trust analysis result is stored. A missing
-            score means the document was not checked, not that it passed.
+            Doc Scan authenticity score. Left out when the document was not
+            scored. A missing score means the document was not checked, not
+            that it passed. A score without `trust_analysis_status` comes from
+            a document scored before trust analysis results were stored, and
+            does not show that every check ran.
         trust_analysis_status:
           allOf:
             - "$ref": "#/components/schemas/TrustAnalysisStatus"
@@ -3549,7 +3551,7 @@ components:
         trust_score:
           allOf:
             - "$ref": "#/components/schemas/TrustScore"
-          description: Doc Scan trust score of the statement's PDF. Present when `trust_analysis_status` is `completed` or `limited`. Findings are on the [document](/api-reference/documents/get).
+          description: Doc Scan trust score of the statement's PDF. Left out when the statement was not scored. A score without `trust_analysis_status` comes from a document scored before trust analysis results were stored, and does not show that every check ran. Findings are on the [document](/api-reference/documents/get).
         trust_analysis_status:
           allOf:
             - "$ref": "#/components/schemas/TrustAnalysisStatus"
@@ -3785,7 +3787,7 @@ components:
             trust_score:
               allOf:
                 - "$ref": "#/components/schemas/TrustScore"
-              description: Present when `trust_analysis_status` is `completed` or `limited`.
+              description: Left out when the document was not scored. A score without `trust_analysis_status` comes from a document scored before trust analysis results were stored, and does not show that every check ran.
     DocScanError:
       type: object
       required: [error]
@@ -4238,7 +4240,7 @@ components:
         trust_score:
           allOf:
             - "$ref": "#/components/schemas/TrustScore"
-          description: Present when `trust_analysis_status` is `completed` or `limited`; left out otherwise.
+          description: Doc Scan trust score of the payslip. Left out when the payslip was not scored, including payroll retrieved through a connection. A score without `trust_analysis_status` comes from a document scored before trust analysis results were stored, and does not show that every check ran.
         trust_analysis_status:
           "$ref": "#/components/schemas/TrustAnalysisStatus"
         source:

@@ -29,7 +29,7 @@ These describe what Doc Scan did and what the result covers. They are not recomm
 | `limited` | `trust_score` reflects only the checks that ran, and is capped at `Medium`, so it is never `High`. The `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding says which checks did not run. |
 | `verified_source` | The data was retrieved from the payroll provider through a connection rather than taken from a document, so document trust analysis does not apply. |
 
-`trust_analysis_status` is left out when no trust analysis result is stored for the record, including documents scored before the status was introduced. It is returned even if your configuration excludes `trust_score`. More statuses may be added; see [New values and finding text](#new-values-and-finding-text).
+`trust_analysis_status` is left out when no trust analysis result is stored for the record, including documents scored before the status was introduced. Such a document can still return a `trust_score`; that score does not show that every check ran. `trust_analysis_status` is returned even if your configuration excludes `trust_score`. More statuses may be added; see [New values and finding text](#new-values-and-finding-text).
 
 ### Why a result is limited
 
