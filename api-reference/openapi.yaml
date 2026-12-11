@@ -2066,8 +2066,10 @@ paths:
       on Teal's storage. The stored data can subsequently be retrieved using the
       `GET /gov-connect/{user_id}` endpoint; the response only reports how many income
       submissions were retrieved. The account must have been established via a
-      Gov Connect connection (the `hmrc_untied` provider) and the user must have HMRC
-      enabled and a valid authorisation.
+      Gov Connect connection (the `hmrc_untied` provider), the setting for the account's
+      flow must be on (`hmrc_paye_enabled` for non-MTD, `hmrc_self_employed_enabled` for
+      MTD), and the user must have a valid authorisation. Creating the connection can
+      still fail if Untied's production HMRC credentials are not configured for that flow.
     post:
       summary: Fetch and store Gov Connect (HMRC) income data for an account
       parameters:
