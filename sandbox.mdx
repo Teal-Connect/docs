@@ -8,7 +8,8 @@ description: "Test Teal on the sandbox: the demo personas, four happy paths and 
   sandbox-2's mock set goes live. Facts checked against payroll-api master 93a392bad (mock-provider README,
   direct-personas.json, ScraperPersonas, UntiedPersonas, DemoPayslips) and compose-payroll-api master 1842fc5
   (README "Sandbox provider list", payroll-api/sandbox-mock-set/payroll-api.conf, haproxy-backend-sandbox.cfg) plus
-  compose-payroll-api#288 (public demo payslip route).
+  compose-payroll-api#288 (public demo payslip route). A third Direct Connection: payroll-api#2097 and
+  compose-payroll-api#295. The page names no Direct Connection provider.
   Screens come from the unpublished staging-lucho baseline candidate of docs#161 and are refreshed from the journey
   gallery (docs#168) once it is published. Placeholder format: SCREEN: <surface> <journey> <screen id>  /  VIDEO: <surface> <journey>
 */}
@@ -34,9 +35,9 @@ Three applicants tell the sandbox story. Their pay is fictional and dated from t
 
 | Persona | Applicant | NI number | Born | Postcode | Story |
 |---|---|---|---|---|---|
-| `demo-two-jobs` | Hannah Price | QQ200001A | 1991-08-14 | N16 0AS | Two jobs at once: full-time monthly at Lumio Technologies Ltd (IRIS) and part-time weekly at Tesco Stores Ltd (Sage), both paid across the last 12 months. |
-| `demo-job-change` | Daniel Moore | QQ200002A | 1983-05-27 | SE5 9RS | A job that ended: Direct Connections hold only his South Thames NHS Foundation Trust job (IRIS, monthly), which ended three pay periods ago. His new job at Riverside Care Group is found through User Connections. |
-| `demo-missing-months` | Priya Shah | QQ200003A | 1994-02-09 | E17 4JH | Missing months: part-time monthly at Midland Construction Ltd (IRIS) with three months missing (the 5th to 7th pay periods back from the newest), and part-time weekly at Pennine Logistics Ltd (Sage) across 12 months. User Connections return exactly the missing Midland months. |
+| `demo-two-jobs` | Hannah Price | QQ200001A | 1991-08-14 | N16 0AS | Two jobs at once: full-time monthly at Lumio Technologies Ltd and part-time weekly at Tesco Stores Ltd, both paid across the last 12 months. |
+| `demo-job-change` | Daniel Moore | QQ200002A | 1983-05-27 | SE5 9RS | A job that ended: Direct Connections hold only his South Thames NHS Foundation Trust job (monthly), which ended three pay periods ago. His new job at Riverside Care Group is found through User Connections. |
+| `demo-missing-months` | Priya Shah | QQ200003A | 1994-02-09 | E17 4JH | Missing months: part-time monthly at Midland Construction Ltd with three months missing (the 5th to 7th pay periods back from the newest), and part-time weekly at Pennine Logistics Ltd across 12 months. User Connections return exactly the missing Midland months. |
 
 What each one returns:
 
@@ -88,8 +89,8 @@ The sandbox has many more personas for other outcomes. The [test persona index](
 
 | Persona | Source | What to enter | Outcome |
 |---|---|---|---|
-| `direct-monthly-covered` (Sarah Chen), `direct-weekly-covered` (James Oconnor), `direct-fortnightly-covered` (Amina Diallo) | Direct Connections | Name, date of birth, NI number and postcode from the persona index | Matched; monthly, weekly or fortnightly pay from two employers across the window |
-| `direct-mismatched-identity` | Direct Connections | Sarah Chen's NI number AB654321C, surname Chen-Morgan, born 1991-05-23, postcode E1 6PG | No match, so the hosted journey goes on to the other sources |
+| `direct-monthly-covered` (Sarah Chen), `direct-weekly-covered` (James Oconnor), `direct-fortnightly-covered` (Amina Diallo) | Direct Connections | Name, date of birth, NI number and postcode from the persona index | Matched; monthly, weekly or fortnightly pay from three employers across the window, one at each Direct Connection |
+| `direct-mismatched-identity` | Direct Connections | Sarah Chen's NI number AB654321C, first name Sara, surname Chen-Morgan, born 1991-05-23, postcode E2 7DG | No match at any Direct Connection, so the hosted journey goes on to the other sources |
 | `scraper-full-window` | User Connections, CGI iPayView | Sign-in `scraper-full-window`, any password, code `123` | Monthly pay across the window |
 | `scraper-full-window-nomfa` | User Connections, Brightpay Cloud | Sign-in `scraper-full-window-nomfa`, any password | Monthly pay across the window, no code step |
 | `scraper-gap-recent`, `scraper-weekly`, `scraper-fortnightly`, ... | User Connections, CGI iPayView | The persona id as the sign-in, any password, code `123` | Gaps and other pay frequencies |
@@ -124,7 +125,7 @@ A sandbox lists exactly nine payroll providers, the ones Teal has test personas 
 | `newpayroll` | Newpayroll | The OAuth sign-in page (`oauth-consent`, `oauth-cancel`, `oauth-provider-error`) |
 | `hmrc_untied` | HMRC | The Gov Connect personas (`hmrc-*`) |
 
-For pay across the window, use CGI iPayView or Brightpay Cloud; the ADP, Employment Hero and Deel personas are for failed sign-ins. IRIS and Sage are Direct Connections: you do not connect them yourself, and `POST /accounts/direct-connections` looks the applicant up at both. They are not in the provider list.
+For pay across the window, use CGI iPayView or Brightpay Cloud; the ADP, Employment Hero and Deel personas are for failed sign-ins. Direct Connections are not in the provider list: you do not connect them yourself, and `POST /accounts/direct-connections` looks the applicant up at every one.
 
 ## Initial Setup
 
@@ -327,7 +328,7 @@ Complete Initial Setup and User Setup first. Each path below lists its calls in 
 
 ### Path 1: Direct Connections
 
-Persona Hannah Price (`demo-two-jobs`). The lookup finds her at both Direct Connections, so no payroll sign-in is needed.
+Persona Hannah Price (`demo-two-jobs`). The lookup finds both her jobs through Direct Connections, so no payroll sign-in is needed.
 
 **Applicant:** Hannah Price, NI number QQ200001A, born 1991-08-14, postcode N16 0AS.
 
@@ -342,7 +343,7 @@ Persona Hannah Price (`demo-two-jobs`). The lookup finds her at both Direct Conn
 
 #### Direct Connections `/accounts/direct-connections`
 
-The endpoint takes a `user_id` (and optionally an `ni_number`). It looks the applicant up at every Direct Connection (IRIS and Sage), creates an account for each provider that holds data and returns the payroll directly, so there is no separate `/payroll/entries/connections` call.
+The endpoint takes a `user_id` (and optionally an `ni_number`). It looks the applicant up at every Direct Connection, creates an account for each provider that holds data and returns the payroll directly, so there is no separate `/payroll/entries/connections` call.
 
 ```bash
 curl --request POST \
@@ -411,7 +412,8 @@ What to expect:
 - Hannah Price: status `201`, the webhook `user-payroll-submitted`, and two employments: Lumio Technologies Ltd, monthly (gross 3750.00, net 2805.84; about 12 rows for 12 months) and Tesco Stores Ltd, weekly (about 52 rows).
 - Daniel Moore (`demo-job-change`): only the South Thames NHS Foundation Trust job, monthly, with no pay in the last three pay periods. His new job comes from [path 2](#path-2-user-connections).
 - Priya Shah (`demo-missing-months`): Midland Construction Ltd, monthly, with three months missing, and Pennine Logistics Ltd, weekly, across 12 months.
-- With a surname or date of birth that does not match, as `direct-mismatched-identity` has, the lookup finds nothing and returns no submissions.
+- Direct Connections do not all match the same way: some match only when every detail sent matches, others on the NI number plus one other detail, or on three of date of birth, first name, surname and postcode without the NI number. Teal keeps only records whose date of birth is the applicant's. So a wrong postcode or first name can still find the applicant at one Direct Connection, but a wrong date of birth finds nothing at any.
+- `direct-mismatched-identity` differs from Sarah Chen in every detail but the NI number, so no Direct Connection finds it and the lookup returns no submissions.
 
 #### Webapp
 
