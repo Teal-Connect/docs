@@ -991,7 +991,7 @@ Set the iframe `src` to `https://app.<env>.goteal.co/?callback_url=<your-parent-
 #### Which parent origins are accepted
 
 - The origin of the client's registered `client_callback_url`.
-- Outside production only, a loopback origin (`http(s)://localhost`, `http(s)://127.0.0.1` or `http://[::1]`, any port), for clients whose configuration has `allow_loopback_embed` set to `true`. Use this for local demos against Sandbox or Staging. Production never accepts a loopback parent.
+- Outside production only, a loopback origin (`http(s)://localhost`, `http(s)://127.0.0.1` or `http://[::1]`, any port), for clients whose configuration has `allow_loopback_embed` set to `true`. Use this for local demos against Sandbox or Staging. In production this setting has no effect: the opt-in exception for loopback origins is disabled, and only a parent origin that exactly matches the registered `client_callback_url` origin is accepted (whatever that origin is).
 
 <Note>
   The token is held in memory only — it is never persisted to cookies, localStorage, or sessionStorage within the iframe. The session lasts for the lifetime of the iframe. If the iframe is destroyed and re-created, the parent must respond to a new `teal:session_required` message.
