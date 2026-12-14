@@ -2790,6 +2790,22 @@ components:
           nullable: true
           description: Editable display name for the client. This can be customized and is separate from the internal client name.
           example: "Acme Corporation"
+        allow_loopback_embed:
+          type: boolean
+          default: false
+          description: |
+            Non-production only. When `true`, the hosted webapp can be embedded from a loopback
+            parent origin (`http://localhost`, `https://localhost`, `http://127.0.0.1`,
+            `https://127.0.0.1` or `http://[::1]`, with an optional port), so you can run local
+            demos and tests without registering a `client_callback_url`. It is honoured only in
+            Sandbox and staging environments and ignored in production.
+
+            Always returned by `GET /configuration`. On `PATCH /configuration`, omitting the field
+            leaves the stored value unchanged. Setting it to `true` in an environment where loopback
+            embedding is not allowed (production) returns `400 Bad Request` with the error
+            `[allow_loopback_embed] param can only be true in local, staging and sandbox environments.`
+            Setting it to `false` is always accepted.
+          example: false
     Accounts:
       type: object
       required: [payroll_provider]
