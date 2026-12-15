@@ -1723,7 +1723,8 @@ paths:
       description: >-
         Returns the TOTP secret to add to an authenticator app and a new challenge session.
         Send the app's code with that session to `POST /members/mfa/verify` before
-        `challengeExpiresAt`.
+        `challengeExpiresAt`. Other identity provider errors answer 400
+        `{"errors":["Failed to generate MFA code"]}`.
       security: []
       requestBody:
         required: true
@@ -1772,8 +1773,10 @@ paths:
           $ref: "#/components/responses/MfaChallenge"
         "400":
           description: >-
-            The request is invalid, or the code was not accepted. Without `code`
-            `MFA_SESSION_EXPIRED` the session is still usable: retry with a new code.
+            The request is invalid, or the code was not accepted. Only
+            `{"errors":["Invalid code."]}` means the code was wrong: retry with a new code and the
+            same session. Any other 400 (a validation error, or `"Failed to verify and save MFA
+            code"`) is not a wrong code.
           content:
             application/json:
               schema:
@@ -2371,21 +2374,26 @@ components:
     MfaChallenge:
       description: >-
         Signed in with the previous step; an MFA step is still needed. Answer it with the
-        returned `session` before `challengeExpiresAt`.
+        returned `session` before `challengeExpiresAt` (an estimate: a `code`
+        `MFA_SESSION_EXPIRED` response ends the challenge even before that time).
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/MfaChallengeResponse"
     MfaSessionExpired:
       description: >-
-        With `code` `MFA_SESSION_EXPIRED`, the challenge session has expired or is not valid:
-        start again with `POST /members/signin` (or `/members/initial-signin`). Any other 401,
-        such as `{"errors":["Invalid code."]}`, means the code was wrong and the same session can
-        be retried with a new code.
+        With `code` `MFA_SESSION_EXPIRED` (`{"errors":["Invalid or expired session."],
+        "code":"MFA_SESSION_EXPIRED"}`), the challenge session has expired or is not valid:
+        start again with `POST /members/signin` (or `/members/initial-signin`), even if
+        `challengeExpiresAt` has not passed yet. Only `{"errors":["Invalid code."]}` (from
+        `POST /members/mfa/validate`) means the code was wrong and the same session can be
+        retried with a new code. Any other 401 without a `code`, such as
+        `{"errors":["Invalid or expired session."]}` after too many attempts or for a disabled
+        member, cannot be retried with the same session: sign in again.
       content:
         application/json:
           schema:
-            oneOf:
+            anyOf:
               - $ref: "#/components/schemas/MfaSessionExpiredError"
               - $ref: "#/components/schemas/Error"
     ResourceNotFound:
@@ -3970,8 +3978,11 @@ components:
           type: string
           format: date-time
           description: >-
-            ISO 8601 UTC time after which the session is no longer accepted and the member must
-            sign in again.
+            Estimated ISO 8601 UTC time after which the session is no longer accepted and the
+            member must sign in again: the time the session was issued plus the session lifetime
+            Teal last read from the identity provider. The session can be rejected earlier (for
+            example if that lifetime was shortened), so treat a `code` `MFA_SESSION_EXPIRED`
+            response as final even before this time.
           example: "2026-12-15T10:03:00Z"
     MfaSetupChallengeResponse:
       type: object
@@ -3991,8 +4002,11 @@ components:
           type: string
           format: date-time
           description: >-
-            ISO 8601 UTC time after which the session is no longer accepted and the member must
-            sign in again.
+            Estimated ISO 8601 UTC time after which the session is no longer accepted and the
+            member must sign in again: the time the session was issued plus the session lifetime
+            Teal last read from the identity provider. The session can be rejected earlier (for
+            example if that lifetime was shortened), so treat a `code` `MFA_SESSION_EXPIRED`
+            response as final even before this time.
           example: "2026-12-15T10:03:00Z"
     MfaSessionExpiredError:
       type: object
