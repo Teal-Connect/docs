@@ -1676,8 +1676,134 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MemberSignInResponse"
+        "202":
+          $ref: "#/components/responses/MfaChallenge"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          description: The email or password is incorrect.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  "/members/initial-signin":
+    post:
+      summary: First sign-in of an invited member
+      description: >-
+        Sets the member's own password and name in place of the temporary password from the
+        invitation email. Teal requires MFA, so this usually answers 202 with an `MFA_SETUP`
+        challenge: continue with `POST /members/mfa/setup`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberInitialSignInRequest"
+      responses:
+        "200":
+          description: Successful signin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberSignInResponse"
+        "202":
+          $ref: "#/components/responses/MfaChallenge"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          description: The email or temporary password is incorrect.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  "/members/mfa/setup":
+    post:
+      summary: Start authenticator app setup for an MFA_SETUP challenge
+      description: >-
+        Returns the TOTP secret to add to an authenticator app and a new challenge session.
+        Send the app's code with that session to `POST /members/mfa/verify` before
+        `challengeExpiresAt`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - session
+              properties:
+                session:
+                  type: string
+                  description: The `session` of the `MFA_SETUP` challenge.
+      responses:
+        "201":
+          description: The TOTP secret and the session to verify it with.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MfaSetupChallengeResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/MfaSessionExpired"
+  "/members/mfa/verify":
+    post:
+      summary: Finish authenticator app setup and sign in
+      description: >-
+        Verifies the first code from the authenticator app, enables MFA for the member and
+        completes the sign-in.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaCodeRequest"
+      responses:
+        "200":
+          description: Successful signin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberSignInResponse"
+        "202":
+          $ref: "#/components/responses/MfaChallenge"
+        "400":
+          description: >-
+            The request is invalid, or the code was not accepted. Without `code`
+            `MFA_SESSION_EXPIRED` the session is still usable: retry with a new code.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          $ref: "#/components/responses/MfaSessionExpired"
+  "/members/mfa/validate":
+    post:
+      summary: Answer a SOFTWARE_TOKEN_MFA challenge and sign in
+      description: Sends the current code from the member's authenticator app.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaCodeRequest"
+      responses:
+        "200":
+          description: Successful signin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberSignInResponse"
+        "202":
+          $ref: "#/components/responses/MfaChallenge"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/MfaSessionExpired"
   "/members/{member_id}":
     get:
       summary: Returns a Member.
@@ -2242,6 +2368,26 @@ components:
         application/json:
           schema:
             "$ref": "#/components/schemas/UnauthorizedBarer"
+    MfaChallenge:
+      description: >-
+        Signed in with the previous step; an MFA step is still needed. Answer it with the
+        returned `session` before `challengeExpiresAt`.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/MfaChallengeResponse"
+    MfaSessionExpired:
+      description: >-
+        With `code` `MFA_SESSION_EXPIRED`, the challenge session has expired or is not valid:
+        start again with `POST /members/signin` (or `/members/initial-signin`). Any other 401,
+        such as `{"errors":["Invalid code."]}`, means the code was wrong and the same session can
+        be retried with a new code.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: "#/components/schemas/MfaSessionExpiredError"
+              - $ref: "#/components/schemas/Error"
     ResourceNotFound:
       description: Resource not found
       content:
@@ -3758,6 +3904,110 @@ components:
           description: The password of the member
           format: password
           example: mySecurePassword123
+    MemberInitialSignInRequest:
+      type: object
+      required:
+        - username
+        - tmp_password
+        - password
+        - name
+      properties:
+        username:
+          type: string
+          description: The member's email address
+          example: john.doe@example.com
+        tmp_password:
+          type: string
+          format: password
+          description: The temporary password from the invitation email
+        password:
+          type: string
+          format: password
+          description: The member's new password
+        name:
+          type: string
+          description: The member's name
+          example: John Doe
+    MfaCodeRequest:
+      type: object
+      required:
+        - username
+        - mfa_code
+        - session
+      properties:
+        username:
+          type: string
+          description: The member's email address
+          example: john.doe@example.com
+        mfa_code:
+          type: string
+          pattern: '^\d{6}$'
+          description: The 6-digit code from the authenticator app
+          example: "123456"
+        session:
+          type: string
+          description: The `session` of the challenge being answered
+    MfaChallengeResponse:
+      type: object
+      description: >-
+        An MFA step is needed to finish signing in. Note the camelCase `challengeExpiresAt`.
+      required:
+        - session
+        - challenge
+        - challengeExpiresAt
+      properties:
+        session:
+          type: string
+          description: Send this with the next MFA request.
+        challenge:
+          type: string
+          description: >-
+            `MFA_SETUP`: the member has no authenticator app yet, continue with
+            `POST /members/mfa/setup`. `SOFTWARE_TOKEN_MFA`: continue with
+            `POST /members/mfa/validate`.
+          example: SOFTWARE_TOKEN_MFA
+        challengeExpiresAt:
+          type: string
+          format: date-time
+          description: >-
+            ISO 8601 UTC time after which the session is no longer accepted and the member must
+            sign in again.
+          example: "2026-12-15T10:03:00Z"
+    MfaSetupChallengeResponse:
+      type: object
+      description: Note the camelCase `challengeExpiresAt`.
+      required:
+        - secret
+        - session
+        - challengeExpiresAt
+      properties:
+        secret:
+          type: string
+          description: The TOTP secret to add to the authenticator app.
+        session:
+          type: string
+          description: Send this with the code to `POST /members/mfa/verify`.
+        challengeExpiresAt:
+          type: string
+          format: date-time
+          description: >-
+            ISO 8601 UTC time after which the session is no longer accepted and the member must
+            sign in again.
+          example: "2026-12-15T10:03:00Z"
+    MfaSessionExpiredError:
+      type: object
+      required:
+        - errors
+        - code
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+          example: ["Invalid or expired session."]
+        code:
+          type: string
+          enum: [MFA_SESSION_EXPIRED]
     MemberSignInResponse:
       type: object
       required:
