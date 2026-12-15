@@ -262,6 +262,11 @@ paths:
       providing a stream of income and employment data
     post:
       summary: Creates an account for the user e.g. a Xero account
+      description: >-
+        For a Gov Connect (HMRC) account (the `hmrc_untied` provider), the setting for the
+        flow in `extra_login_params.flow` must be on for the user: `non_mtd` needs
+        `hmrc_paye_enabled` and `mtd` needs `hmrc_self_employed_enabled`. Otherwise the
+        request returns `400` with `HMRC check is disabled for this user`.
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       requestBody:
@@ -2677,7 +2682,7 @@ components:
           format: int32
           example: 36
         hmrc_enabled:
-          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets both, unless the request also sets one of them. In a response it is true when either is on.
+          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets each of them that the request does not set itself, so `hmrc_enabled` true with `hmrc_paye_enabled` false turns PAYE off and self-employed on. In a response it is true when either is on.
           type: boolean
           deprecated: true
           example: false
@@ -2787,7 +2792,7 @@ components:
         hmrc_enabled:
           type: boolean
           deprecated: true
-          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets both, unless the request also sets one of them. In a response it is true when either is on.
+          description: Deprecated, use `hmrc_paye_enabled` and `hmrc_self_employed_enabled`. In a request it sets each of them that the request does not set itself, so `hmrc_enabled` true with `hmrc_paye_enabled` false turns PAYE off and self-employed on. In a response it is true when either is on.
           example: false
         hmrc_paye_enabled:
           type: boolean
