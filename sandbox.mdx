@@ -969,9 +969,14 @@ When embedding the webapp in a cross-origin iframe, `SameSite=Lax` cookies are n
 4. The webapp accepts the reply only from its parent window, and, with a `callback_url`, only from that origin. It then asks the API to confirm that the token's client accepts the parent's origin (see [Which parent origins are accepted](#which-parent-origins-are-accepted)). A token from an origin that is not accepted is discarded.
 5. The webapp uses the token as an in-memory `Authorization: Bearer` credential for all API calls within that iframe session.
 
-Your parent page must include a message listener. Before replying, check that the message comes from the Teal iframe (`event.source`) and that `event.origin` is exactly the webapp's origin, then reply to that origin only, never to `"*"`:
+Your parent page must include the iframe and a message listener. Before replying, check that the message comes from the Teal iframe (`event.source`) and that `event.origin` is exactly the webapp's origin, then reply to that origin only, never to `"*"`. Have the token ready before the iframe loads, and reply straight away (see the timing below):
+
+```html
+<iframe id="teal" src="https://app.yourdomain.goteal.co/?callback_url=https://your-parent-origin.example"></iframe>
+```
 
 ```javascript
+// Must match the id of the iframe above.
 const tealFrame = document.getElementById('teal');
 
 window.addEventListener('message', (event) => {
@@ -986,12 +991,12 @@ window.addEventListener('message', (event) => {
 });
 ```
 
-Set the iframe `src` to `https://app.<env>.goteal.co/?callback_url=<your-parent-origin>`. The `callback_url` parameter tells the webapp which origin to trust for the postMessage exchange. You can leave `callback_url` out when your parent page's origin is one the API accepts for your client (see below): the origin of your registered `client_callback_url`, or, outside production, a loopback origin with the opt-in turned on. The webapp then takes the parent's origin from its reply, and trusts it only once the API has accepted it. If the parent does not answer, the frame shows that the link has expired.
+Set the iframe `src` to `https://app.<env>.goteal.co/?callback_url=<your-parent-origin>`. The `callback_url` parameter tells the webapp which origin to trust for the postMessage exchange. You can leave `callback_url` out when your parent page's origin is one the API accepts for your client (see below): the origin of your registered `client_callback_url`, or, outside production, a loopback origin with the opt-in turned on. The webapp then takes the parent's origin from its reply, and trusts it only once the API has accepted it. If the parent does not answer in time, the frame shows that the link has expired. The webapp waits up to 5 seconds for the reply with a `callback_url`, but only 2 seconds the first time it is embedded without one, so mint the token before you load the iframe rather than after `teal:session_required` arrives.
 
 #### Which parent origins are accepted
 
 - The origin of the client's registered `client_callback_url`.
-- Outside production only, a loopback origin (`http(s)://localhost`, `http(s)://127.0.0.1` or `http://[::1]`, any port), for clients whose configuration has `allow_loopback_embed` set to `true`. Use this for local demos against Sandbox or Staging. Turn it on with `PATCH /configuration` and `{ "allow_loopback_embed": true }`; in production that request is refused with `400 Bad Request`. In production this setting has no effect: the opt-in exception for loopback origins is disabled, and only a parent origin that exactly matches the registered `client_callback_url` origin is accepted (whatever that origin is).
+- Outside production only, a loopback origin (`http(s)://localhost`, `http(s)://127.0.0.1` or `http://[::1]`, any port), for clients whose configuration has `allow_loopback_embed` set to `true`. Use this for local demos and tests against Sandbox. Turn it on with `PATCH /configuration` and `{ "allow_loopback_embed": true }`; in production that request is refused with `400 Bad Request`. In production this setting has no effect: the opt-in exception for loopback origins is disabled, and only a parent origin that exactly matches the registered `client_callback_url` origin is accepted (whatever that origin is).
 
 <Note>
   The token is held in memory only — it is never persisted to cookies, localStorage, or sessionStorage within the iframe. The session lasts for the lifetime of the iframe. If the iframe is destroyed and re-created, the parent must respond to a new `teal:session_required` message.

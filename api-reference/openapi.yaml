@@ -2798,16 +2798,13 @@ components:
             parent origin (`http://localhost`, `https://localhost`, `http://127.0.0.1`,
             `https://127.0.0.1` or `http://[::1]`, with an optional port), so you can run local
             demos and tests without registering a `client_callback_url`. It is honoured only in
-            Sandbox, staging and local environments. In production this setting has no effect: the
+            Sandbox. In production this setting has no effect: the
             opt-in exception for loopback origins is disabled, and only a parent origin that exactly
             matches the registered `client_callback_url` origin is accepted (whatever that origin is).
 
             Always returned by `GET /configuration`. On `PATCH /configuration`, omitting the field
-            leaves the stored value unchanged. Setting it to `true` in an environment where loopback
-            embedding is not allowed (production, or any environment other than Sandbox, staging or
-            local) returns `400 Bad Request` with the error
-            `[allow_loopback_embed] param can only be true in local, staging and sandbox environments.`
-            Setting it to `false` is always accepted.
+            leaves the stored value unchanged. Setting it to `true` in production returns
+            `400 Bad Request`. Setting it to `false` is always accepted.
           example: false
     Accounts:
       type: object
