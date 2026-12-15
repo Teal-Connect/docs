@@ -75,7 +75,9 @@ USER_FIELDS = [
     ("fact.sourcesEnabled.userConnection", "User Connections", "payroll_connections_enabled"),
     ("fact.sourcesEnabled.docScan", "Doc Scan", "payslip_upload_enabled"),
     ("fact.sourcesEnabled.bankStatement", "Bank statements", "bank_statement_enabled"),
-    ("fact.sourcesEnabled.hmrc", "Gov Connect", "hmrc_enabled"),
+    # The journeys were captured with both HMRC settings on, and the employed or self-employed picker needs both.
+    ("fact.sourcesEnabled.hmrc", "HMRC PAYE", "hmrc_paye_enabled"),
+    ("fact.sourcesEnabled.hmrc", "HMRC self-employed (MTD)", "hmrc_self_employed_enabled"),
 ]
 
 INPUT_LABELS = {
