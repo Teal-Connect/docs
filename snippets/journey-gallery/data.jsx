@@ -3081,9 +3081,9 @@ export const GALLERY_DATA = {
        "image": "/images/journeys/not-working-universal-credit/most-common--06-summary-empty.webp"
       },
       {
-       "node": "finished",
+       "node": "done",
        "external": false,
-       "image": "/images/journeys/no-income-found/not-working-universal-credit--most-common--07-finished-empty.webp"
+       "image": "/images/journeys/not-working-universal-credit/most-common--07-done-empty.webp"
       }
      ],
      "persona": {
