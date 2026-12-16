@@ -99,6 +99,17 @@ class Snapshot(unittest.TestCase):
             self.assertTrue((ROOT / f"journeys/guides/{jid}.mdx").exists(), jid)
         self.assertIn("Making Tax Digital", (ROOT / "journeys/guides/self-employed-hmrc.mdx").read_text())
 
+    def test_create_user_examples_use_the_split_hmrc_settings(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts/journey-gallery/refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        body = json.loads(refresh.api_body(None, {"fact.sourcesEnabled.hmrc": True}))
+        self.assertEqual((body.get("hmrc_paye_enabled"), body.get("hmrc_self_employed_enabled")), (True, True))
+        self.assertNotIn("hmrc_enabled", body)
+        stale = [p.name for p in (ROOT / "journeys/guides").glob("*.mdx") if '"hmrc_enabled"' in p.read_text()]
+        self.assertEqual(stale, [], "guides still send the deprecated hmrc_enabled")
+
     def test_no_demo_personas(self):
         text = (json.dumps(DATA) + json.dumps(PERSONAS)).lower()
         for name in DEMO:
