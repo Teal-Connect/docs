@@ -262,11 +262,6 @@ paths:
       providing a stream of income and employment data
     post:
       summary: Creates an account for the user e.g. a Xero account
-      description: >-
-        For a Gov Connect (HMRC) account (the `hmrc_untied` provider), the setting for the
-        flow in `extra_login_params.flow` must be on for the user: `non_mtd` needs
-        `hmrc_paye_enabled` and `mtd` needs `hmrc_self_employed_enabled`. Otherwise the
-        request returns `400` with `HMRC check is disabled for this user`.
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       requestBody:
@@ -2840,6 +2835,10 @@ components:
           description: |
             Optional extra login parameters required by some providers.
             Dayforce connections require `extra_login_params.company_name`.
+            Gov Connect (`hmrc_untied`) connections need the user's setting for
+            `extra_login_params.flow` on: `non_mtd` needs `hmrc_paye_enabled` and `mtd` needs
+            `hmrc_self_employed_enabled`. Otherwise the request returns `400` with
+            `HMRC check is disabled for this user`.
           additionalProperties:
             type: string
           example:
