@@ -110,6 +110,33 @@ class Snapshot(unittest.TestCase):
         stale = [p.name for p in (ROOT / "journeys/guides").glob("*.mdx") if '"hmrc_enabled"' in p.read_text()]
         self.assertEqual(stale, [], "guides still send the deprecated hmrc_enabled")
 
+    def test_create_user_example_follows_a_paye_only_variation(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts/journey-gallery/refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        req = {"fact.sourcesEnabled.hmrc": True, "trait.config.hmrcPaye": True, "trait.config.hmrcSelfEmployed": False}
+        body = json.loads(refresh.api_body(None, req))
+        self.assertEqual((body["hmrc_paye_enabled"], body["hmrc_self_employed_enabled"]), (True, False))
+
+    def test_create_user_example_falls_back_to_aggregate_hmrc_for_an_unset_trait(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts/journey-gallery/refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        req = {"fact.sourcesEnabled.hmrc": True, "trait.config.hmrcSelfEmployed": True}
+        body = json.loads(refresh.api_body(None, req))
+        self.assertEqual((body["hmrc_paye_enabled"], body["hmrc_self_employed_enabled"]), (True, True))
+
+    def test_create_user_example_omits_hmrc_when_the_variation_does_not_set_it(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts/journey-gallery/refresh.py")
+        refresh = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(refresh)
+        body = json.loads(refresh.api_body(None, {"fact.sourcesEnabled.docScan": True}))
+        self.assertNotIn("hmrc_paye_enabled", body)
+        self.assertNotIn("hmrc_self_employed_enabled", body)
+
     def test_no_demo_personas(self):
         text = (json.dumps(DATA) + json.dumps(PERSONAS)).lower()
         for name in DEMO:
