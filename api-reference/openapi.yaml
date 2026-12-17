@@ -4084,17 +4084,30 @@ components:
         pay_date:
           "$ref": "#/components/schemas/Date"
           type: string
-          description: The date the payroll was submitted
+          nullable: true
+          description: >-
+            The date the employee was paid. For an uploaded payslip, null when the
+            payslip prints no pay date that can be read, or prints one more than
+            31 days after the upload, which is treated as a misread.
           example: 2023-05-27
         pay_interval_start:
           "$ref": "#/components/schemas/Date"
           type: string
-          description: The start date of the pay interval
+          nullable: true
+          description: >-
+            The start date of the pay interval. For an uploaded payslip this is the
+            date the payslip covers, so it need not be the first of a month: a
+            payslip for 26 May to 25 June returns 2023-05-26. Other sources return
+            the period on the calendar grid. Null when no period can be established.
           example: 2023-05-01
         pay_interval_end:
           "$ref": "#/components/schemas/Date"
           type: string
-          description: The end date of the pay interval
+          nullable: true
+          description: >-
+            The end date of the pay interval. For an uploaded payslip, the date the
+            payslip covers to (for example 2023-06-25), not necessarily a month end.
+            Null when no period can be established.
           example: 2023-05-31
         pay_frequency:
           type: string
@@ -4124,7 +4137,11 @@ components:
           example: "2500.00"
         base_salary:
           type: string
-          description: The base salary
+          nullable: true
+          description: >-
+            The base salary. For an uploaded payslip it is read only from a basic
+            pay or salary line, so it is null when the payslip prints none rather
+            than a copy of gross pay.
           example: "3000.00"
         bonus:
           type: string

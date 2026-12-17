@@ -25,6 +25,23 @@ Follow these steps to upload payslips programmatically:
    documents. Any files that fail validation are listed in `payslip_errors` in
    the response.
 
+## Pay dates and periods read from a payslip
+
+Uploaded payslips report the period the payslip prints. A payslip covering
+26 May to 25 June returns:
+
+```json
+"pay_date": "2023-06-25",
+"pay_interval_start": "2023-05-26",
+"pay_interval_end": "2023-06-25"
+```
+
+Other payroll sources return periods on the calendar grid (for example
+2023-06-01 to 2023-06-30). When a payslip prints a month name instead of dates,
+that calendar month is used. `pay_date` is null when the payslip prints no
+readable pay date, or one more than 31 days after the upload. The interval is
+null when no period can be established.
+
 <RequestExample>
 
 ```bash cURL
