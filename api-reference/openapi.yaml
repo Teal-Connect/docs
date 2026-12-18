@@ -3227,10 +3227,12 @@ components:
             message:
               type: string
               description: >-
-                Left out when not set. For `HIDDEN_TEXT` it quotes the hidden text,
-                and for `SYNTHETIC_SIGNALS` the text the finding is about, taken
-                from the document itself, so it can contain personal data (up to
-                200 characters; a `HIDDEN_TEXT` quote ends with `…` when cut short).
+                Left out when not set. For `HIDDEN_TEXT` and `SYNTHETIC_SIGNALS`
+                findings (coming soon) it quotes text from the uploaded document, so
+                it can contain personal data and is controlled by the uploader:
+                show it as plain text and keep it out of logs. The quoted text is
+                up to 200 characters before the surrounding single quotes are added;
+                a `HIDDEN_TEXT` quote that is cut short ends with `…`.
     FindingLocationMetadata:
       type: object
       required: [source, fields]
