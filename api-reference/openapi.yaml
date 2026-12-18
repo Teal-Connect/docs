@@ -3226,7 +3226,10 @@ components:
               format: float
             message:
               type: string
-              description: Left out when not set.
+              description: >-
+                Left out when not set. For `HIDDEN_TEXT` it quotes the hidden text,
+                taken from the document itself, so it can contain personal data
+                (up to 200 characters, ending with `…` when cut short).
     FindingLocationMetadata:
       type: object
       required: [source, fields]

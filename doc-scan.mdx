@@ -152,7 +152,7 @@ What the content checks look for:
 
 | `category` | Raised when | Alone gives |
 |---|---|---|
-| `HIDDEN_TEXT` | At least 3 characters on a page are invisible or smaller than 1pt. Invisible text on a page that shows an image, such as the searchable layer over a scan, is not counted. | `Low` |
+| `HIDDEN_TEXT` | At least 3 characters on a page are invisible or smaller than 1pt. Invisible text on a page that shows an image, such as the searchable layer over a scan, is not counted. The finding's `location.box.message` quotes the hidden text, taken from the document itself, so it can contain personal data. It holds up to 200 characters and ends with `…` when cut short. Findings from documents scanned before the quote was added have no `message`. | `Low` |
 | `AI_GENERATED_CONTENT` | The PDF's raw bytes contain the IPTC `trainedAlgorithmicMedia` source-type tag, as written by AI image generators and C2PA manifests, marking embedded content as AI-generated or AI-edited. | `Low` |
 | `SYNTHETIC_SIGNALS` | The document contains placeholder content (sample names, example addresses) or dates that can't exist or contradict each other. The finding quotes the text, taken from the document itself. | `Medium` |
 | `PROMPT_INJECTION` | The document contains text addressed to an automated reviewer, telling it how to assess the document. | `Low` |
