@@ -26,7 +26,7 @@ These describe what Doc Scan did and what the result covers. They are not recomm
 | `trust_analysis_status` | What the result covers |
 |---|---|
 | `completed` | `trust_score` and `trust_analysis` reflect every check. |
-| `limited` | `trust_score` reflects only the checks that ran, and is capped at `Medium`, so it is never `High`. The `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding says which checks did not run. |
+| `limited` | `trust_score` reflects only the checks that ran, and is capped at `Medium`. A document scored before the cap was introduced can still return its stored `High`. The `AUTHENTICITY_CHECK_FAILED` or `OTHER` finding says which checks did not run. |
 | `verified_source` | The data was retrieved from the payroll provider through a connection rather than taken from a document, so document trust analysis does not apply. |
 
 `trust_analysis_status` is left out when no trust analysis result is stored for the record, including documents scored before the status was introduced. Such a document can still return a `trust_score`; that score does not show that every check ran. `trust_analysis_status` is returned even if your configuration excludes `trust_score`. More statuses may be added; see [New values and finding text](#new-values-and-finding-text).
@@ -45,7 +45,7 @@ Trust analysis never rejects a file that was extracted. When a check can't run o
 | One or more rule-based checks failed to run | The other checks, including the model review. The `OTHER` finding counts toward the score like any other category, so the score can be lower than `Medium`. | `OTHER`: "N of M doc-scan rule(s) failed to run and were excluded from this result; the score is capped at Medium." |
 | Trust analysis as a whole could not run | No check. `trust_score` is `Medium`. | `OTHER`: "Trust analysis could not run on this document; the score is capped at Medium." |
 
-More than one cause can apply to the same document, each with its own finding. Only a `completed` result, where every check ran, can be `High`.
+More than one cause can apply to the same document, each with its own finding. A document scored now is only `High` when the result is `completed`. A document scored before the cap was introduced can be `limited` with a stored `High` score; the API returns the score as it was stored.
 
 Example `GET /documents/{document_id}` response for a `limited` document: an image-only scan of a bank statement, which has no text layer:
 
@@ -103,12 +103,15 @@ A PDF that can't be opened at all is not scored. A payslip or bank statement is 
 
 | Surface | Fields |
 |---|---|
-| `POST /payroll/entries/payslips`, `GET /payroll/{user_id}` and payroll webhooks | `payroll_submissions[].trust_analysis_status` and `payroll_submissions[].trust_score` (`Low` \| `Medium` \| `High`; present when `trust_analysis_status` is `completed` or `limited`) |
+| `POST /payroll/entries/payslips`, `GET /payroll/{user_id}` and payroll webhooks | `payroll_submissions[].trust_analysis_status` and `payroll_submissions[].trust_score` (`Low` \| `Medium` \| `High`; present when `trust_analysis_status` is `completed` or `limited`, unless your configuration excludes `trust_score`) |
 | `GET /documents` and `GET /documents/{document_id}` | `trust_analysis_status`, `trust_score`, `trust_analysis[]`, `pdf_metadata` |
-| `POST /accounts/direct-connections` and `POST /payroll/entries/connections` | `payroll_submissions[].trust_analysis_status`, always `verified_source`. No `trust_score`. |
+| `POST /accounts/direct-connections`, and connection payroll in `GET /payroll/{user_id}` and payroll webhooks | `payroll_submissions[].trust_analysis_status`, always `verified_source`. No `trust_score`. |
+| `POST /payroll/entries/connections` | No trust fields. The response only has `payroll_submissions_count`; fetch the submissions with `GET /payroll/{user_id}`. |
 | [`GET /users/{user_id}/trust`](/api-reference/users/trust) | `document_trust.documents[].trust_analysis_status` (`completed` or `limited`; left out when no trust analysis result is stored) and `document_trust.documents[].trust_score` (left out when the document has no score) |
 | `POST /doc-scan`, `GET /p45/{user_id}`, `GET /p60/{user_id}` and `GET /universal-credit/{user_id}` | `provenance.trust_analysis_status` and `provenance.trust_score` (present when `trust_analysis_status` is `completed` or `limited`) |
 | `PUT /documents/bank-statements`, `GET /bankstatements/{user_id}` and bank statement webhooks | `bank_statement_submissions[].trust_analysis_status` and `bank_statement_submissions[].trust_score` (present when `trust_analysis_status` is `completed` or `limited`) |
+
+A document scored before `trust_analysis_status` was introduced can return `trust_score` with no `trust_analysis_status`; that score does not show that every check ran.
 
 Fetch the document endpoints when you need findings or PDF metadata. Payroll, bank statement and extract JSON do not include `trust_analysis`.
 
@@ -116,7 +119,7 @@ Fetch the document endpoints when you need findings or PDF metadata. Payroll, ba
 
 | Score | Meaning |
 |---|---|
-| `High` | No rules fired, or the combined findings stay below the Medium band. An empty `trust_analysis` array with `High` means nothing was flagged. Only a `completed` analysis can be `High`; a `limited` document never is. |
+| `High` | No rules fired, or the combined findings stay below the Medium band. An empty `trust_analysis` array with `High` means nothing was flagged. A new `limited` result is never `High`, but a document scored before the cap was introduced can be `limited` with a stored `High`. |
 | `Medium` | One or more rules fired; combined signal is moderate. Or the analysis was `limited`: not every check ran, so the score was capped at `Medium`. |
 | `Low` | Combined signal is strong. |
 
