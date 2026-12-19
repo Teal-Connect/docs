@@ -687,7 +687,8 @@ paths:
              request with `Content-Type: application/octet-stream`. Searchable,
              machine-readable PDFs are preferred, but scanned-image PDFs are
              accepted. Trust analysis never rejects a file that was extracted;
-             its `trust_score` is returned with the extracted data.
+             its `trust_score` is returned with the extracted data, unless your
+             configuration excludes it.
           3. Call this endpoint with the JSON payload returned in step one,
              echoing the `path` (and optional `external_document_id`) for every
              uploaded file so Teal can process the documents.

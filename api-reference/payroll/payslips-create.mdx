@@ -20,7 +20,8 @@ Follow these steps to upload payslips programmatically:
    with `Content-Type: application/octet-stream`, streaming the PDF bytes.
    Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are
    accepted. Trust analysis never rejects a file that was extracted; its
-   `trust_score` is returned with the extracted data.
+   `trust_score` is returned with the extracted data, unless your configuration
+   excludes it.
 3. **Submit metadata** – call `POST /payroll/entries/payslips` (this endpoint) with a
    JSON payload that includes the `path` for each uploaded file and an optional
    `external_document_id`. Teal uses this metadata to process the uploaded
