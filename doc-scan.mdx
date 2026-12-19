@@ -40,7 +40,7 @@ Trust analysis never rejects a file that was extracted. When a check can't run o
 | The document has no text layer, such as an image-only scan | The checks that work without text. The text-based checks, including the model review, did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document: the document has no text layer to verify quotes against; the score reflects the other checks only and is capped at Medium." |
 | The document's text could not be read | The checks that read the file's raw bytes: `MANY_INCREMENTAL_SAVES_*` and `AI_GENERATED_CONTENT`. If the file can still be opened, `TEXT_MODIFIED_AFTER_SAVE_*`, `HIDDEN_TEXT`, `PAGE_COMMENTS` and `HAND_WRITTEN_FILE` can also run. The other metadata- and text-based checks, including the model review, did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document: the document's text could not be read; the score reflects the other checks only and is capped at Medium." |
 | The model review failed, for example because it timed out | Every rule-based check. The model review did not. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check could not run on this document; the score reflects the other checks only and is capped at Medium." |
-| The model review did not answer every one of its checks | Every rule-based check, and the model review's checks that it answered. The unanswered checks did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check did not answer every question (Dates, Placeholder values); the score reflects the checks that ran and is capped at Medium." |
+| The model review did not answer every one of its checks | Every rule-based check, and the model review's checks that it answered. The unanswered checks did not run. | `AUTHENTICITY_CHECK_FAILED`: "The authenticity check did not answer every question (Placeholder values, Dates); the score reflects the checks that ran and is capped at Medium." |
 | The PDF was saved more than once but its original or final version could not be read, or it was saved too many times to compare its versions | Every check except the comparison of the text against the original version: `TEXT_MODIFIED_AFTER_SAVE_*` did not run. `MANY_INCREMENTAL_SAVES_*` still reports the saves. | `OTHER`: "The document's original version could not be read, so edits made after it was saved were not checked; the score is capped at Medium." |
 | One or more rule-based checks failed to run | The other checks, including the model review. The `OTHER` finding counts toward the score like any other category, so the score can be lower than `Medium`. | `OTHER`: "N of M doc-scan rule(s) failed to run and were excluded from this result; the score is capped at Medium." |
 | Trust analysis as a whole could not run | No check. `trust_score` is `Medium`. | `OTHER`: "Trust analysis could not run on this document; the score is capped at Medium." |
@@ -168,7 +168,7 @@ What the content checks look for:
 
 Each finding may include `location.source`:
 
-- `page_region` — 1-indexed `page` and `box` (`x`, `y`, `x_end`, `y_end`, optional `message`). Coordinates are normally fractions of the page width and height, measured from the top-left with `y` increasing downward. They are not clamped, so a value can fall outside 0–1, and they are raw PDF points when the page size is unknown.
+- `page_region` — 1-indexed `page` and `box` (`x`, `y`, `xEnd`, `yEnd`, optional `message`). Coordinates are normally fractions of the page width and height, measured from the top-left with `y` increasing downward. They are not clamped, so a value can fall outside 0–1, and they are raw PDF points when the page size is unknown.
 - `metadata` — `fields` names the PDF info entries involved, using Teal's labels: `Producer`, `Creator`, `Author`, `Title`, `CreationDate`, `ModificationDate`. These aren't always the raw PDF key names (the PDF key for `ModificationDate` is `ModDate`).
 - `document` — the finding applies to the file as a whole
 
@@ -197,7 +197,7 @@ Uploads return `400` when validation fails:
 - PDF files only, with a lowercase `.pdf` file name extension
 - 2 MB per payslip, 5 MB per bank statement, 10 MB per P45, P60 or Universal Credit file
 - 12 files per request (for payslips, counted among the files that can be opened)
-- 250 documents per user: an upload is rejected once the user already has more than 250
+- Uploads are rejected once the user already has more than 250 stored documents (the check runs before the upload, so one request can take the total past 250)
 - Password-protected PDFs are rejected
 
 Searchable, machine-readable PDFs are preferred, but scanned-image PDFs are accepted. Trust analysis never rejects a file that was extracted, including when some of its checks could not run: its `trust_score` is returned with the extracted data. A scan with a searchable text layer is scored like any other PDF. An image-only scan skips the model review (`AUTHENTICITY_CHECK_FAILED`), so it is `limited` and its score is at most `Medium`. A PDF whose metadata names a scanner app (Adobe Scan, CamScanner, Microsoft Lens) gets `SUSPICIOUS_TOOL` and scores `Low`.

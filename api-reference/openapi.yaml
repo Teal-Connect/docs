@@ -3147,9 +3147,13 @@ components:
           type: string
           description: |
             Human-readable detail of what was detected. The wording can change,
-            so do not parse it. For `PAGE_COMMENTS` (coming soon) it quotes text
-            taken from the uploaded document, which whoever uploaded it controls:
-            show it as untrusted document text, never as Teal's own wording.
+            so do not parse it. It often quotes text from the uploaded document
+            or its metadata, for example for `SYNTHETIC_SIGNALS`,
+            `PROMPT_INJECTION`, `OVERLAPPING_BOUNDING_BOXES` and
+            `TEXT_MODIFIED_AFTER_SAVE_*`, and for `PAGE_COMMENTS` (coming soon).
+            The uploader controls that text and it can contain personal data:
+            show it as untrusted document text, never as Teal's own wording,
+            and keep it out of logs.
           example: "PDF was processed using 'microsoft word', a third-party PDF editing tool. Genuine payslips produced by payroll software should not require external PDF editors."
         location:
           allOf:
@@ -3215,7 +3219,7 @@ components:
           example: 1
         box:
           type: object
-          required: [x, y, x_end, y_end]
+          required: [x, y, xEnd, yEnd]
           properties:
             x:
               type: number
@@ -3223,21 +3227,23 @@ components:
             y:
               type: number
               format: float
-            x_end:
+            xEnd:
               type: number
               format: float
-            y_end:
+            yEnd:
               type: number
               format: float
             message:
               type: string
               description: >-
-                Left out when not set. For `HIDDEN_TEXT` and `SYNTHETIC_SIGNALS`
-                findings (coming soon) it quotes text from the uploaded document, so
-                it can contain personal data and is controlled by the uploader:
-                show it as plain text and keep it out of logs. The quoted text is
-                up to 200 characters before the surrounding single quotes are added;
-                a `HIDDEN_TEXT` quote that is cut short ends with `…`.
+                Left out when not set. It quotes text from the uploaded document:
+                today for `OVERLAPPING_BOUNDING_BOXES` and
+                `TEXT_MODIFIED_AFTER_SAVE_*`, and for `HIDDEN_TEXT` and
+                `SYNTHETIC_SIGNALS` (coming soon). The uploader controls that text
+                and it can contain personal data: show it as plain text and keep
+                it out of logs. For `HIDDEN_TEXT` and `SYNTHETIC_SIGNALS` the quoted
+                text is up to 200 characters before the surrounding single quotes
+                are added; a `HIDDEN_TEXT` quote that is cut short ends with `…`.
     FindingLocationMetadata:
       type: object
       required: [source, fields]
