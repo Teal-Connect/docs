@@ -147,7 +147,7 @@ Fetch the document endpoints when you need findings or PDF metadata. Payroll, ba
 | `HIDDEN_TEXT` | Hidden text |
 | `AI_GENERATED_CONTENT` | AI-generated content marker |
 | `PAGE_COMMENTS` | Notes hidden in the file (coming soon) |
-| `HAND_WRITTEN_FILE` | Hand-written file (coming soon) |
+| `HAND_WRITTEN_FILE` | Likely written by AI (coming soon) |
 | `SYNTHETIC_SIGNALS` | Authenticity concern |
 | `PROMPT_INJECTION` | Embedded instructions |
 | `AUTHENTICITY_CHECK_FAILED` | Authenticity check did not run |
@@ -160,7 +160,7 @@ What the content checks look for:
 | `HIDDEN_TEXT` | At least 3 characters on a page are invisible or smaller than 1pt. Invisible text on a page that shows an image, such as the searchable layer over a scan, is not counted. Coming soon: the finding's `location.box.message` will quote the hidden text, taken from the document itself, so it can contain personal data. The quoted text is up to 200 characters, cut short with `…`, and wrapped in single quotes. Until then, and on findings from documents scanned before the change, there is no `message`. | `Low` |
 | `AI_GENERATED_CONTENT` | The PDF's raw bytes contain the IPTC `trainedAlgorithmicMedia` source-type tag, as written by AI image generators and C2PA manifests, marking embedded content as AI-generated or AI-edited. | `Low` |
 | `PAGE_COMMENTS` | Coming soon. The code that draws a page contains comments of four or more words, which no reader shows. Someone who writes a PDF by hand, or has an AI model write it, leaves notes like these; PDF software writes at most short markers, which are not counted. `message` quotes the notes, taken from the document itself, so it can contain personal data: up to 200 characters, cut short with `…`, wrapped in single quotes. `location` is `document`. | `Low` |
-| `HAND_WRITTEN_FILE` | Coming soon. The PDF looks typed out by hand rather than exported by software: nothing in it is compressed, no font is embedded, it names no producing software and it has no file ID. Each of these alone is common in genuine documents, so only all four together raise the finding. `location` is `document`. | `Medium` |
+| `HAND_WRITTEN_FILE` | Coming soon. The PDF was most likely written by an AI chatbot rather than exported by software: chatbots asked for a PDF write its code out directly, so nothing in it is compressed, no font is embedded, it names no producing software and it has no file ID. Each of these alone is common in genuine documents, so only all four together raise the finding. `location` is `document`. | `Medium` |
 | `SYNTHETIC_SIGNALS` | The document contains placeholder content (sample names, example addresses) or dates that can't exist or contradict each other. Today a single finding covers every signal, quoting the text in its `message` with `location` set to `document`. Coming soon: one finding for each signal, with `location.box.message` quoting the text (up to 200 characters, wrapped in single quotes) and the box marking where it is on the page. When the text can't be placed on one page, `location` stays `document` and the quote is in `message`. Findings already stored keep the format they were created with. Either way the quote is taken from the document itself, so it can contain personal data. | `Medium` |
 | `PROMPT_INJECTION` | The document contains text addressed to an automated reviewer, telling it how to assess the document. | `Low` |
 
