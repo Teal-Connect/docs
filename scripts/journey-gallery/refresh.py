@@ -626,7 +626,9 @@ def console_frame(tile: dict | None, indent: str = "   ") -> list[str]:
 
 def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: dict) -> str:
     built = [v for v in j["variations"] if v["built"]]
-    main = max(built, key=lambda v: v["weight"])
+    # No built variation (every one blocked/not built on this run's environment): the heaviest variation
+    # regardless, as `build()` already falls back for `main_v` above.
+    main = max(built or j["variations"], key=lambda v: v["weight"])
     identity = (main["persona"].get("identity") or None)
     title = j["title"].replace('"', "'")
     L = ["---", f'title: "{esc(title)}"', f'description: "{esc(OUTCOMES.get(j["outcome"], ""))}. Replay it in sandbox with a test persona."',
