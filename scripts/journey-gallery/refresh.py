@@ -61,6 +61,8 @@ LABELS = {
     "fact.sourcesEnabled.userConnection": "User Connections",
     "fact.sourcesEnabled.docScan": "Payslips (Doc Scan)",
     "fact.sourcesEnabled.hmrc": "HMRC",
+    "trait.config.hmrcPaye": "HMRC PAYE",
+    "trait.config.hmrcSelfEmployed": "HMRC self-employed (MTD)",
     "fact.sourcesEnabled.bankStatement": "Bank statements",
     "trait.config.niNumberCollection": "Ask for the National Insurance number if there's no match",
     "trait.config.p45Scan": "P45",
@@ -70,12 +72,16 @@ LABELS = {
     "trait.config.callback": "Return address",
 }
 
-# Per-user source switches in the Console's user form (UserForm.tsx) and their POST /users fields.
+# Per-user source switches in the Console's user form (UserForm.tsx) and their POST /users fields. Each switch reads
+# the first requirement the variation sets.
 USER_FIELDS = [
-    ("fact.sourcesEnabled.userConnection", "User Connections", "payroll_connections_enabled"),
-    ("fact.sourcesEnabled.docScan", "Doc Scan", "payslip_upload_enabled"),
-    ("fact.sourcesEnabled.bankStatement", "Bank statements", "bank_statement_enabled"),
-    ("fact.sourcesEnabled.hmrc", "Gov Connect", "hmrc_enabled"),
+    (("fact.sourcesEnabled.userConnection",), "User Connections", "payroll_connections_enabled"),
+    (("fact.sourcesEnabled.docScan",), "Doc Scan", "payslip_upload_enabled"),
+    (("fact.sourcesEnabled.bankStatement",), "Bank statements", "bank_statement_enabled"),
+    # Older snapshots carry only the aggregate HMRC fact; their journeys were captured with both settings on.
+    (("trait.config.hmrcPaye", "fact.sourcesEnabled.hmrc"), "HMRC PAYE", "hmrc_paye_enabled"),
+    (("trait.config.hmrcSelfEmployed", "fact.sourcesEnabled.hmrc"), "HMRC self-employed (MTD)",
+     "hmrc_self_employed_enabled"),
 ]
 
 INPUT_LABELS = {
@@ -604,9 +610,10 @@ def api_body(identity: dict | None, req: dict) -> str:
             "payroll_period_months": 12}
     if identity and identity.get("ni_number"):
         body["ni_number"] = identity["ni_number"]
-    for k, _, field in USER_FIELDS:
-        if k in req:
-            body[field] = bool(req[k])
+    for keys, _, field in USER_FIELDS:
+        key = next((k for k in keys if k in req), None)
+        if key:
+            body[field] = bool(req[key])
     return json.dumps(body, indent=2)
 
 
