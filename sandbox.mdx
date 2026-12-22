@@ -107,7 +107,7 @@ Two journeys send the applicant to a page that stands in for a real website: the
 - Do not enter real credentials or personal data on them.
 - You do not need an account anywhere to use them: follow the page's instructions. On the payroll sign-in page, the sign-in name `oauth-consent` consents, `oauth-cancel` cancels and `oauth-provider-error` fails.
 
-![The Teal sandbox HMRC test page: a banner saying it is a test simulation, and the heading HMRC consent simulation: accepted](/images/sandbox/hmrc-test-page.png)
+<Frame caption="Continue on the HMRC test page"><img src="/images/sandbox/hmrc-test-page.png" alt="The Teal sandbox HMRC test page: a banner saying it is a test simulation, and the heading HMRC consent simulation: accepted" loading="lazy" style={{ width: "220px" }} /></Frame>
 
 ## Providers
 
@@ -174,7 +174,7 @@ Replace the `url` with your own webhook.site address: the sandbox refuses a URL 
 }
 ```
 
-![Console Create webhook dialog for the user-payroll-submitted event, with an error message because the URL could not be resolved](/images/sandbox/console-webhook-create-refusal.png)
+<Frame caption="Create a webhook in the Console"><img src="/images/sandbox/console-webhook-create-refusal.png" alt="Console Create webhook dialog with a name, the user-payroll-submitted event and a URL" loading="lazy" style={{ width: "400px" }} /></Frame>
 
 ### Configure Client Settings `/configuration`
 
@@ -213,9 +213,9 @@ curl --request PATCH \
 
 The same settings are in the console:
 
-![Console Configuration page with months of income and supporting document settings, and a change not yet published](/images/sandbox/console-configuration-products.png)
+<Frame caption="Choose your settings, then publish the changes"><img src="/images/sandbox/console-configuration-products.png" alt="Console Configuration page with months of income and supporting document settings, and a change not yet published" loading="lazy" style={{ width: "560px" }} /></Frame>
 
-![Console Preview the journey dialog listing the steps applicants go through](/images/sandbox/console-journey-preview.png)
+<Frame caption="Preview the steps your applicants go through"><img src="/images/sandbox/console-journey-preview.png" alt="Console Preview the journey dialog listing the steps applicants go through" loading="lazy" style={{ width: "400px" }} /></Frame>
 
 ## User Setup
 
@@ -418,11 +418,11 @@ What to expect:
 
 Open the `webapp_link` of the user. The applicant sees the consent screen, the summary of the payroll found and the done screen.
 
-![Webapp consent screen: share your income with the client](/images/sandbox/webapp-direct-match-consent.png)
-
-![Webapp summary screen listing the payroll found for each employer](/images/sandbox/webapp-direct-match-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-direct-match-done.png)
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <Frame caption="Give consent"><img src="/images/sandbox/webapp-direct-match-consent.png" alt="Webapp consent screen: share your income with the client" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Check and share"><img src="/images/sandbox/webapp-direct-match-summary.png" alt="Webapp summary screen listing the payroll found for each employer" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Finish"><img src="/images/sandbox/webapp-direct-match-done.png" alt="Webapp done screen after the applicant confirms" loading="lazy" style={{ width: "220px" }} /></Frame>
+</div>
 
 {/* VIDEO: webapp direct-match */}
 
@@ -549,25 +549,22 @@ Open the `webapp_link`. The applicant gives consent, enters their NI number, cho
 
 The screens below are the `uc-connect` journey of the [journey gallery](/journeys/gallery), walked with an applicant the Direct Connections do not find (`direct-mismatched-identity`), the employer Department for Environment, Food and Rural affairs (CGI iPayView) and the sign-in `scraper-full-window`.
 
-![Webapp consent screen](/images/sandbox/webapp-uc-connect-consent.png)
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <Frame caption="Give consent"><img src="/images/sandbox/webapp-uc-connect-consent.png" alt="Webapp consent screen" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Find the employer"><img src="/images/sandbox/webapp-uc-connect-connect.png" alt="Webapp screen to find the applicant's employer" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Pick the payroll provider"><img src="/images/sandbox/webapp-uc-connect-employer-payroll.png" alt="Webapp screen to pick the payroll provider the employer uses" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Sign in to payroll"><img src="/images/sandbox/webapp-uc-connect-signin.png" alt="Webapp payroll sign-in form with username and password fields" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Check and share"><img src="/images/sandbox/webapp-uc-connect-summary.png" alt="Webapp summary screen listing the pay found through the connected payroll" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Finish"><img src="/images/sandbox/webapp-uc-connect-done.png" alt="Webapp done screen after the applicant confirms" loading="lazy" style={{ width: "220px" }} /></Frame>
+</div>
 
 {/* SCREEN: webapp uc-connect ninCapture */}
-
-![Webapp screen to find the applicant's employer](/images/sandbox/webapp-uc-connect-connect.png)
-
-![Webapp screen to pick the payroll provider the employer uses](/images/sandbox/webapp-uc-connect-employer-payroll.png)
-
-![Webapp payroll sign-in form with username and password fields](/images/sandbox/webapp-uc-connect-signin.png)
-
-![Webapp summary screen listing the pay found through the connected payroll](/images/sandbox/webapp-uc-connect-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-uc-connect-done.png)
 
 {/* VIDEO: webapp uc-connect */}
 
 In the console, an applicant that connects payroll only is created like this, and a share link opens the connection for them:
 
-![Console Create new user dialog with name, date of birth and postcode](/images/sandbox/console-applicant-create.png)
+<Frame caption="Create a user in the Console"><img src="/images/sandbox/console-applicant-create.png" alt="Console Create new user dialog with name, date of birth and postcode" loading="lazy" style={{ width: "320px" }} /></Frame>
 
 {/* SCREEN: console applicant-share-link applicant-share-link--connection-link */}
 
@@ -683,15 +680,14 @@ What to expect: status `201`, one payroll submission per payslip (three for Priy
 
 Open the `webapp_link`. The applicant gives consent, enters their NI number, uploads the payslips and reaches the summary.
 
-![Webapp consent screen](/images/sandbox/webapp-payslips-only-consent.png)
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <Frame caption="Give consent"><img src="/images/sandbox/webapp-payslips-only-consent.png" alt="Webapp consent screen" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Upload the payslips"><img src="/images/sandbox/webapp-payslips-only-upload.png" alt="Webapp screen to choose payslip PDFs to upload" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Check and share"><img src="/images/sandbox/webapp-payslips-only-summary.png" alt="Webapp summary screen showing pay read from the uploaded payslips" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Finish"><img src="/images/sandbox/webapp-payslips-only-done.png" alt="Webapp done screen after the applicant confirms" loading="lazy" style={{ width: "220px" }} /></Frame>
+</div>
 
 {/* SCREEN: webapp payslips-only ninCapture */}
-
-![Webapp screen to choose payslip PDFs to upload](/images/sandbox/webapp-payslips-only-upload.png)
-
-![Webapp summary screen showing pay read from the uploaded payslips](/images/sandbox/webapp-payslips-only-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-payslips-only-done.png)
 
 {/* VIDEO: webapp payslips-only */}
 
@@ -870,17 +866,15 @@ Returns `201 Created` with `{"income_submissions_count": N}` when data is retrie
 
 Open the `webapp_link`. The applicant gives consent, enters their NI number, chooses HMRC, authorises at the HMRC test page and reaches the summary.
 
-![Webapp consent screen](/images/sandbox/webapp-employed-hmrc-only-consent.png)
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <Frame caption="Give consent"><img src="/images/sandbox/webapp-employed-hmrc-only-consent.png" alt="Webapp consent screen" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Choose employed or self-employed"><img src="/images/sandbox/webapp-employed-hmrc-only-hmrc-entry.png" alt="Webapp screen asking whether the applicant is employed or self-employed" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Continue on the HMRC test page"><img src="/images/sandbox/hmrc-test-page.png" alt="The Teal sandbox HMRC test page: a banner saying it is a test simulation, and the heading HMRC consent simulation: accepted" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Check and share"><img src="/images/sandbox/webapp-employed-hmrc-only-summary.png" alt="Webapp summary screen showing HMRC verified income by tax year" loading="lazy" style={{ width: "220px" }} /></Frame>
+  <Frame caption="Finish"><img src="/images/sandbox/webapp-employed-hmrc-only-done.png" alt="Webapp done screen after the applicant confirms" loading="lazy" style={{ width: "220px" }} /></Frame>
+</div>
 
 {/* SCREEN: webapp employed-hmrc-only ninCapture */}
-
-![Webapp screen asking whether the applicant is employed or self-employed](/images/sandbox/webapp-employed-hmrc-only-hmrc-entry.png)
-
-![The Teal sandbox HMRC test page: a banner saying it is a test simulation, and the heading HMRC consent simulation: accepted](/images/sandbox/hmrc-test-page.png)
-
-![Webapp summary screen showing HMRC verified income by tax year](/images/sandbox/webapp-employed-hmrc-only-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-employed-hmrc-only-done.png)
 
 {/* VIDEO: webapp employed-hmrc-only */}
 
