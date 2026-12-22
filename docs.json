@@ -51,7 +51,6 @@
                   "journeys/guides/uc-fail-hmrc",
                   "journeys/guides/unlisted-employer-payroll",
                   "journeys/guides/employed-hmrc-only",
-                  "journeys/guides/direct-identity-mismatch",
                   "journeys/guides/direct-identity-no-income",
                   "journeys/guides/hmrc-failure",
                   "journeys/guides/hmrc-window-blocked",
@@ -206,5 +205,11 @@
       "website": "https://goteal.co",
       "linkedin": "https://www.linkedin.com/company/goteal"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/journeys/guides/direct-identity-mismatch",
+      "destination": "/journeys/gallery"
+    }
+  ]
 }
