@@ -22,6 +22,7 @@
           {
             "group": "Choose your setup",
             "pages": [
+              "user-connections",
               "authorisations",
               "recurring-checks"
             ]

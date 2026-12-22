@@ -1,0 +1,171 @@
+---
+title: "User Connections"
+description: "Applicants sign in to their payroll account, and Teal brings back their pay history."
+---
+
+With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal collects their pay and employment details from it, so nobody has to find, send or check documents.
+
+Use it when [Direct Connections](/introduction#1-direct-connections) can't find the applicant, or finds only part of their history. The applicant needs their payroll username and password.
+
+## How it works
+
+You send the applicant a link to the hosted webapp. They give their authorisation, and Teal checks Direct Connections first. If their pay isn't found, they connect their payroll:
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Find your employer.** Most people know their employer, not their payroll provider."><img src="/images/user-connections/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Choose the payroll.** Teal shows the providers that employer uses."><img src="/images/user-connections/choose-payroll.webp" alt="Which payroll does the employer use: a list with one payroll provider" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** They use the same details as for their payslips."><img src="/images/user-connections/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Enter a code.** Only if their payroll provider asks for one."><img src="/images/user-connections/enter-code.webp" alt="Code screen asking for three characters of the applicant's PIN" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+**5. Check and share.** The applicant sees what they're about to share and confirms.
+
+You get their pay, employer and employment details in the [same format](/introduction#standardized-output) as Direct Connections. How much detail there is depends on the payroll provider.
+
+## What you need to decide
+
+| Decision | What to know |
+|---|---|
+| **Who builds the screens?** | With the hosted webapp, Teal handles the search, sign-in and codes, and you never see a payroll password. If you build your own screens, you collect the sign-in details and send them to the API. |
+| **What if they can't sign in?** | Turn on **Payslips (Doc Scan)** too, so they can upload payslips instead. |
+| **How far back?** | Set **Months of income to check** to the history you need. |
+| **Will you check again later?** | Repeat checks only work when the payroll sign-in doesn't ask for a code. See [Recurring Payroll](/recurring-checks). |
+
+### Turn it on
+
+In the Console, open **Integration**, then **Configuration**. Tick **User Connections** and click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+
+<Frame caption="**Turn on User Connections.** Direct Connections is always on, so it needs no setting.">
+  <img src="/images/user-connections/console-setting.webp" alt="Income sources in the Console, with the User Connections checkbox highlighted" style={{ width: "600px" }} />
+</Frame>
+
+## Try it in the sandbox
+
+Meet **Sarah Chen-Morgan**: employed and paid monthly, but not found by Direct Connections. Turn on User Connections, then choose how to test.
+
+<Tabs>
+  <Tab title="Hosted webapp">
+
+1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly, so that Direct Connections doesn't find her:
+
+   | Field | Value |
+   |---|---|
+   | Forename | Sarah |
+   | Surname | Chen-Morgan |
+   | Date of birth | 23 May 1991 |
+   | NI number | AB654321C |
+   | Postcode | E1 6PG |
+
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
+4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**.
+5. Sign in as `scraper-full-window` with any password, then enter the code `123`. The username decides which pay comes back.
+6. Click **Confirm and share**. Sarah's pay now appears on her page in the Console.
+
+  </Tab>
+  <Tab title="API">
+
+1. Follow [User Setup](/sandbox#user-setup) to create the applicant and record their authorisation. Use these details exactly:
+
+   ```json
+   {
+     "forename": "Sarah",
+     "surname": "Chen-Morgan",
+     "date_of_birth": "1991-05-23T00:00:00.000Z",
+     "ni_number": "AB654321C",
+     "post_codes": ["E1 6PG"],
+     "payroll_period_months": 12,
+     "payroll_connections_enabled": true
+   }
+   ```
+
+2. Connect her payroll. The username decides which pay comes back, and any password works.
+
+   ```bash
+   curl --request POST \
+     --url https://api.sandbox.goteal.co/accounts \
+     --header 'Content-Type: application/json' \
+     --header 'X-API-KEY: <api-key>' \
+     --data '{
+     "user_id": "<user_id>",
+     "payroll_provider": "cgi",
+     "user_name": "scraper-full-window",
+     "password": "any-password"
+   }'
+   ```
+
+   The response is `201` with `"status": "MfaRequired"`, because this provider asks for a code.
+
+3. Send the code, using the `account_id` from the last response.
+
+   ```bash
+   curl --request PUT \
+     --url https://api.sandbox.goteal.co/accounts/<account_id>/mfa \
+     --header 'Content-Type: application/json' \
+     --header 'X-API-KEY: <api-key>' \
+     --data '{ "mfa": "123" }'
+   ```
+
+   The status is now `Authorised`, and Teal sends the `user-payroll-submitted` [webhook](/api-reference/webhooks).
+
+4. Read her pay. Each entry has the source `Payroll (via User Connection)`.
+
+   ```bash
+   curl --request GET \
+     --url https://api.sandbox.goteal.co/payroll/<user_id> \
+     --header 'X-API-KEY: <api-key>'
+   ```
+
+  </Tab>
+</Tabs>
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="When something goes wrong">
+
+To see the first three for yourself, sign in to CGI iPayView with the username shown.
+
+| What happens | In the hosted webapp | In the API | Test username |
+|---|---|---|---|
+| Wrong username or password | The applicant is asked to check their password | `401`. No account is created, so send `POST /accounts` again | `scraper-wrong-password` |
+| Wrong code | The applicant can enter the code again | `401`. The account stays `MfaRequired` | `scraper-wrong-code` |
+| Some months are missing | The applicant can fill the gap from another source you've turned on | The missing months aren't in the pay you read | `scraper-gap-recent` |
+| Employer isn't listed | They click **Can't find your employer? Add it** | Doesn't apply | |
+| Payroll provider is unavailable | It isn't offered | `400` | |
+| User Connections is off | Employer search isn't offered | `400` | |
+| No valid authorisation | The applicant gives it on the first screen | `403` | |
+
+  </Accordion>
+  <Accordion title="If you build your own screens">
+
+**List the options.** [`GET /providers`](/api-reference/providers/list) returns the employers and payroll providers to show.
+
+- `extra_login_params` lists anything a provider needs besides a username and password. Dayforce, for example, needs a company name.
+- If `is_oauth2` is true, the applicant signs in on the provider's own page. Send them to the `authorization_url` you get from [`POST /accounts`](/api-reference/accounts/create).
+
+**Ask for the code.** When the status is `MfaRequired`, `mfa_method.type` tells you what to ask for:
+
+| Type | Ask the applicant for |
+|---|---|
+| `Code` | A code from a text, an email or their authenticator app |
+| `PasswordWithPositions` | The characters at the listed positions, sent together, such as `123` |
+| `Date` | A date, in the format given |
+| `Text` | The answer to the question in `message` |
+
+Send the answer to [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mfa).
+
+  </Accordion>
+  <Accordion title="API settings">
+
+| Setting | What it does |
+|---|---|
+| `payroll_connections_enabled` | Turns User Connections on or off |
+| `payroll_period_months` | Sets how many months of income to check |
+
+Set them for everyone with [`PATCH /configuration`](/api-reference/configuration/update), or for one applicant when you [create the user](/api-reference/users/create).
+
+  </Accordion>
+</AccordionGroup>
+
+For more test applicants, see the [test personas](/journeys/personas). To see every screen, use the [journey gallery](/journeys/gallery).
