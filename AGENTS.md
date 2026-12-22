@@ -2,6 +2,10 @@
 
 Mintlify site. Config is `docs.json` (not the starter-kit `mint.json`). CLI is `mint` (`npm i -g mint`). The old `mintlify` binary is gone.
 
+## Follow the docs standard
+
+Read `DOCS-STANDARD.md` before you write, generate or review docs. It says who we write for, where each change goes, and what a page must pass before it merges.
+
 ## Verify every change
 
 CLI success is not enough. After any MDX, OpenAPI, or `docs.json` change, prove the preview actually renders.
