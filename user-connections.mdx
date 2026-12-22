@@ -62,7 +62,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
 3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
 4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**.
-5. Sign in as `scraper-full-window` with any password, then enter the code `123`. The username decides which pay comes back. Sara's pay now appears on her page in the Console.
+5. Sign in as `payroll-full-window` with any password, then enter the code `123`. The username decides which pay comes back. Sara's pay now appears on her page in the Console.
 6. Click **Confirm and share** to finish. If you see **Add your bank statements**, you can ignore it.
 
 </Tab>
@@ -92,7 +92,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
      --data '{
      "user_id": "<user_id>",
      "payroll_provider": "cgi",
-     "user_name": "scraper-full-window",
+     "user_name": "payroll-full-window",
      "password": "any-password"
    }'
    ```
@@ -131,13 +131,13 @@ To see one for yourself, sign in to CGI iPayView with the username shown.
 
 | What happens | In the hosted webapp | In the API | Test username |
 |---|---|---|---|
-| Wrong username or password | The applicant is asked to check their password | `401`. No account is created, so send `POST /accounts` again | `scraper-wrong-password` |
-| Wrong code | With most providers, the applicant can enter the code again | `401`. The account stays `MfaRequired` | `scraper-wrong-code` |
+| Wrong username or password | The applicant is asked to check their password | `401`. No account is created, so send `POST /accounts` again | `payroll-wrong-password` |
+| Wrong code | With most providers, the applicant can enter the code again | `401`. The account stays `MfaRequired` | `payroll-wrong-code` |
 | Code entered too late, after about 10 minutes | The applicant signs in again | `500`. Send `POST /accounts` again | |
-| Some months are missing | The applicant can fill the gap with payslips or another payroll account, or finish without them | The missing months aren't in the pay you read | `scraper-gap-recent` |
+| Some months are missing | The applicant can fill the gap with payslips or another payroll account, or finish without them | The missing months aren't in the pay you read | `payroll-gap-recent` |
 | Employer isn't listed | They click **Can't find your employer? Add it** | Doesn't apply | |
 | Teal has switched off a payroll provider | It isn't offered | `400` | |
-| A payroll provider is down | The applicant sees an error and can try again | `500`. Try again later | `scraper-outage` |
+| A payroll provider is down | The applicant sees an error and can try again | `500`. Try again later | `payroll-outage` |
 | User Connections is off | Employer search isn't offered | `400` | |
 | No valid authorisation | The applicant gives it on the first screen | `403` | |
 
@@ -175,4 +175,4 @@ Send `payroll_period_months` every time you create a user, because it's required
   </Accordion>
 </AccordionGroup>
 
-For more test applicants, see the [test personas](/journeys/personas). To see every screen, use the [journey gallery](/journeys/gallery).
+For more test applicants, see the [test personas](/journeys/personas). To use it with other products, see the [Standard setup](/setups/standard).

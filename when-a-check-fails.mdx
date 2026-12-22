@@ -46,11 +46,11 @@ Search for **Department for Environment, Food and Rural affairs**, choose **CGI 
 
 | What happened | The applicant sees | The API returns | Username |
 |---|---|---|---|
-| Wrong password | "That didn't work. Check your password; too many tries can lock your CGI iPayView account." | `401` | `scraper-wrong-password` |
-| Account locked | The same as a wrong password | `401` | `scraper-locked` |
-| Wrong code | "That code didn't work. Check it and enter it again." | `401` | `scraper-wrong-code` |
-| Provider is down | "An unexpected error occurred. Please try again." | `500` | `scraper-outage` |
-| Too many requests to the provider | The same as when it's down | `500` | `scraper-rate-limited` |
+| Wrong password | "That didn't work. Check your password; too many tries can lock your CGI iPayView account." | `401` | `payroll-wrong-password` |
+| Account locked | The same as a wrong password | `401` | `payroll-locked` |
+| Wrong code | "That code didn't work. Check it and enter it again." | `401` | `payroll-wrong-code` |
+| Provider is down | "An unexpected error occurred. Please try again." | `500` | `payroll-outage` |
+| Too many requests to the provider | The same as when it's down | `500` | `payroll-rate-limited` |
 
 After a wrong password, send `POST /accounts` again. After a wrong code, the account stays open, so send the new code to the same account.
 

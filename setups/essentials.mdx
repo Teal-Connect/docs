@@ -1,0 +1,80 @@
+---
+title: "Essentials setup"
+sidebarTitle: "Essentials"
+description: "The least effort for applicants: a direct match first, then HMRC."
+---
+
+Teal looks for the applicant's pay in payroll systems. If it isn't there, they can share their HMRC record instead. There's nothing to upload, and no payroll sign-in.
+
+Choose it when you want the shortest journey, or when many of your applicants are self-employed. If they can't sign in to HMRC either, there's nothing else to offer them. If that's a concern, use [Standard](/setups/standard).
+
+**It uses:** [Direct Connections](/direct-connections) and [Gov Connect](/gov-connect).
+
+## Set it up
+
+<Tabs>
+  <Tab title="Console">
+
+1. Open **Integration**, then **Configuration**. You need to be an admin.
+2. Click **See recommended settings** and choose **Essentials**. You'll see what will change.
+3. Click **Apply and review**. Nothing is live yet.
+4. Click **Preview the journey** to see each step your applicants will go through.
+5. Click **Publish changes**.
+
+</Tab>
+  <Tab title="API">
+
+Send this once with [`PATCH /configuration`](/api-reference/configuration/update). Anything you leave out stays as it is.
+
+   ```bash
+   curl --request PATCH \
+     --url https://api.sandbox.goteal.co/configuration \
+     --header 'Content-Type: application/json' \
+     --header 'X-API-KEY: <api-key>' \
+     --data '{
+       "payroll_connections_enabled": false,
+       "hmrc_enabled": true,
+       "payslip_upload_enabled": false,
+       "p45_scan_enabled": false,
+       "p60_scan_enabled": false,
+       "universal_credit_scan_enabled": false,
+       "bank_statement_enabled": false
+     }'
+   ```
+
+To try it with one applicant first, send the same settings in [`POST /users`](/api-reference/users/create) instead.
+
+</Tab>
+</Tabs>
+
+It applies to new applicants. The ones you already have keep the settings they were created with.
+
+## What your applicants see
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Authorise.** They see who is asking and what will be shared."><img src="/images/screens/share-your-income.webp" alt="Share your income with Northgate Loans: what is shared, who sees it and for how long" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Choose how they earn.** Only if there is no direct match. They then sign in to HMRC."><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Check and share.** They see what you will get before they send it."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2024/25 and 2025/26" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Done.** Or they go back to your site, if you have set a return address."><img src="/images/screens/done.webp" alt="Done: your income has been shared with Northgate Loans" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+With a direct match, they skip step 2.
+
+## What you get back
+
+| What happened | You get | Read it with the API |
+|---|---|---|
+| **Direct match** | Each payment, with employer and job details | [`GET /payroll/{user_id}`](/api-reference/payroll/get) |
+| **They shared their HMRC record** | Income totals for each tax year | [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
+| **Neither** | No income. Your team decides what to do next | Both come back empty |
+
+In the Console, open the applicant's page to see the same results.
+
+## Try it in the sandbox
+
+| Persona | What you'll see | Steps |
+|---|---|---|
+| **Hannah Price** | A direct match with two jobs. She only checks and shares | [Direct Connections](/direct-connections#try-it-in-the-sandbox) |
+| **Nadia Holt** | No direct match, so she shares her HMRC record | [Gov Connect](/gov-connect#try-it-in-the-sandbox) |
+
+If something doesn't work, see [When a check fails](/when-a-check-fails).

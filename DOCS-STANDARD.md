@@ -19,6 +19,7 @@ The menu follows how Teal works, not who's reading.
 | Get started | What Teal is, how a check works, and a first request |
 | Products | One page for each: Direct Connections, User Connections, Doc Scan, Gov Connect |
 | Ways to use Teal | Teal Console, hosted webapp, API |
+| Common setups | Which products to turn on together, what the applicant sees and what comes back. One page for each recommended setup in the Console |
 | In every check | What every product needs or returns: applicants, authorisations, results, webhooks |
 | Optional extras | What you can add to a check: recurring checks, affordability |
 | Test and go live | Sandbox, test personas, failures, go-live checklist |
@@ -86,8 +87,9 @@ Update the page that already covers it. Don't add a section just because somethi
 | Endpoint, field or error | API reference. Change a guide only if the reader must do something differently. |
 | Webhook event | Webhooks and the API reference |
 | Setting | The page for the product or extra it controls, and the API reference |
+| Recommended setup in the Console | Its page in Common setups |
 | Provider | The page for that product |
-| Test persona | The index on Test personas. Give it a plain label in `PersonaIndex`, and change the main examples only if a person agrees. |
+| Test persona | The index on Test personas. Give it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |
 | Edge case | "Go deeper" on that source's page, or When a check fails |
 | Something removed | Every page that mentions it, plus a redirect if a page goes |

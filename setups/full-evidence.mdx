@@ -1,0 +1,93 @@
+---
+title: "Full evidence setup"
+sidebarTitle: "Full evidence"
+description: "Everything in Standard, plus supporting documents."
+---
+
+Applicants share their income in the same ways as in [Standard](/setups/standard). Teal then asks for supporting documents, but only the ones that fit their situation.
+
+Choose it for bigger decisions, where your team wants to see more than pay. It's the most work for the applicant, so use Standard if you won't look at the extra documents.
+
+**It uses:** all four products. [Doc Scan](/doc-scan) also reads P45s, P60s, Universal Credit statements and bank statements.
+
+## Set it up
+
+<Tabs>
+  <Tab title="Console">
+
+1. Open **Integration**, then **Configuration**. You need to be an admin.
+2. Click **See recommended settings** and choose **Full evidence**. You'll see what will change.
+3. Click **Apply and review**. Nothing is live yet.
+4. Click **Preview the journey** to see each step your applicants will go through.
+5. Click **Publish changes**.
+
+</Tab>
+  <Tab title="API">
+
+Send this once with [`PATCH /configuration`](/api-reference/configuration/update). Anything you leave out stays as it is.
+
+   ```bash
+   curl --request PATCH \
+     --url https://api.sandbox.goteal.co/configuration \
+     --header 'Content-Type: application/json' \
+     --header 'X-API-KEY: <api-key>' \
+     --data '{
+       "payroll_connections_enabled": true,
+       "hmrc_enabled": true,
+       "payslip_upload_enabled": true,
+       "p45_scan_enabled": true,
+       "p60_scan_enabled": true,
+       "universal_credit_scan_enabled": true,
+       "bank_statement_enabled": true
+     }'
+   ```
+
+To try it with one applicant first, send the same settings in [`POST /users`](/api-reference/users/create) instead.
+
+</Tab>
+</Tabs>
+
+It applies to new applicants. The ones you already have keep the settings they were created with.
+
+## What your applicants see
+
+They go through the [Standard steps](/setups/standard#what-your-applicants-see) first. Then they may be asked for more:
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Fill in missing months.** Only if Teal has not found them all."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Add bank statements.** They can continue without them."><img src="/images/screens/add-bank-statements.webp" alt="Add your bank statements: a box to choose PDFs of up to 5 MB each, and a button to continue without bank statements" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+### When Teal asks for each document
+
+| Document | Teal asks for it when |
+|---|---|
+| **P45** | A job ended during the period you're checking |
+| **P60** | Last tax year isn't covered |
+| **Universal Credit statement** | The applicant isn't working, and no income was found |
+| **Bank statements** | Their income has been found |
+
+The applicant can skip these. If you need one from everyone it applies to, ask us to make it required.
+
+## What you get back
+
+| What they shared | You get | Read it with the API |
+|---|---|---|
+| **Pay** | Each payment, with employer and job details | [`GET /payroll/{user_id}`](/api-reference/payroll/get) |
+| **HMRC record** | Income totals for each tax year | [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
+| **P45** | Leaving date, pay and tax from a past job | [`GET /p45/{user_id}`](/api-reference/documents/doc-scan-p45) |
+| **P60** | Pay and tax for a full tax year | [`GET /p60/{user_id}`](/api-reference/documents/doc-scan-p60) |
+| **Universal Credit statement** | The monthly amount | [`GET /universal-credit/{user_id}`](/api-reference/documents/doc-scan-universal-credit) |
+| **Bank statements** | Balances and transactions | [`GET /bankstatements/{user_id}`](/api-reference/documents/bank-statements-get) |
+
+To use bank statements to work out what someone spends, see [Affordability](/affordability).
+
+## Try it in the sandbox
+
+| Persona | What you'll see | Steps |
+|---|---|---|
+| **Grace Okafor** | Two months are missing, so she uploads payslips. Teal then asks for more documents | [Doc Scan](/doc-scan#try-it-in-the-sandbox) |
+
+The sandbox has test payslips, but no test files for the other documents yet. Skip those steps when Teal asks.
+
+If something doesn't work, see [When a check fails](/when-a-check-fails).

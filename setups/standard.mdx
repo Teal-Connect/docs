@@ -1,0 +1,89 @@
+---
+title: "Standard setup"
+sidebarTitle: "Standard"
+description: "Every way to share income, with a backup when one doesn't work."
+---
+
+Teal looks for a direct match first. If there isn't one, the applicant can sign in to their payroll, share their HMRC record or upload payslips.
+
+Choose it if you're not sure where to start. It gives applicants the most ways to share their income, and they only see the extra steps when they need them.
+
+**It uses:** [Direct Connections](/direct-connections), [User Connections](/user-connections), [Gov Connect](/gov-connect) and payslips through [Doc Scan](/doc-scan).
+
+## Set it up
+
+<Tabs>
+  <Tab title="Console">
+
+1. Open **Integration**, then **Configuration**. You need to be an admin.
+2. Click **See recommended settings** and choose **Standard**. You'll see what will change.
+3. Click **Apply and review**. Nothing is live yet.
+4. Click **Preview the journey** to see each step your applicants will go through.
+5. Click **Publish changes**.
+
+</Tab>
+  <Tab title="API">
+
+Send this once with [`PATCH /configuration`](/api-reference/configuration/update). Anything you leave out stays as it is.
+
+   ```bash
+   curl --request PATCH \
+     --url https://api.sandbox.goteal.co/configuration \
+     --header 'Content-Type: application/json' \
+     --header 'X-API-KEY: <api-key>' \
+     --data '{
+       "payroll_connections_enabled": true,
+       "hmrc_enabled": true,
+       "payslip_upload_enabled": true,
+       "p45_scan_enabled": false,
+       "p60_scan_enabled": false,
+       "universal_credit_scan_enabled": false,
+       "bank_statement_enabled": false
+     }'
+   ```
+
+To try it with one applicant first, send the same settings in [`POST /users`](/api-reference/users/create) instead.
+
+</Tab>
+</Tabs>
+
+It applies to new applicants. The ones you already have keep the settings they were created with.
+
+## What your applicants see
+
+With a direct match, they authorise the check, look at what will be shared and finish. Without one, they connect their payroll:
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. No direct match.** Teal takes them to the next step."><img src="/images/screens/no-match.webp" alt="We could not find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Find their employer.** They can also choose HMRC or payslips here."><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** If it does not work, they can choose another way."><img src="/images/screens/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Check and share.** They see what you will get before they send it."><img src="/images/screens/check-and-share.webp" alt="Check what you will share: payroll from December 2025 to November 2026" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+### If the main path doesn't work
+
+| What happens | What the applicant can do |
+|---|---|
+| **Their employer isn't listed** | Add it and choose the payroll provider, or upload payslips |
+| **They can't sign in** | Try again, reset their password, or use HMRC or payslips |
+| **They're self-employed** | Open the **Self-employed** tab and connect HMRC |
+| **Some months are missing** | Upload payslips, connect another payroll account, or finish without them |
+
+## What you get back
+
+| How they shared | You get | Read it with the API |
+|---|---|---|
+| **Direct match, payroll sign-in or payslips** | Each payment, with employer and job details, in [one format](/data) | [`GET /payroll/{user_id}`](/api-reference/payroll/get) |
+| **HMRC** | Income totals for each tax year | [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
+
+Payslips also come with a trust score of High, Medium or Low. In the Console, open the applicant's page to see everything together.
+
+## Try it in the sandbox
+
+| Persona | What you'll see | Steps |
+|---|---|---|
+| **Hannah Price** | A direct match. She only checks and shares | [Direct Connections](/direct-connections#try-it-in-the-sandbox) |
+| **Sara Chen-Morgan** | No match, so she signs in to her payroll | [User Connections](/user-connections#try-it-in-the-sandbox) |
+| **Grace Okafor** | Two months are missing, so she uploads payslips | [Doc Scan](/doc-scan#try-it-in-the-sandbox) |
+
+If something doesn't work, see [When a check fails](/when-a-check-fails).

@@ -18,7 +18,7 @@ Each path uses a [test persona](/journeys/personas): a made-up applicant who alw
 | 3 | [Doc Scan (payslip upload)](#path-3-doc-scan-payslip-upload) | Hannah Price, or Priya Shah (`demo-missing-months`) | The persona's demo payslip PDFs | `201` with one payroll submission per payslip | none |
 | 4 | [Gov Connect (HMRC)](#path-4-gov-connect-hmrc) | `hmrc-employed-authorised`, or `hmrc-self-employed-authorised` | NI number QQ000001A with flow `non_mtd`, or QQ000002A with flow `mtd` | `201` with the account `Pending` and an `authorization_url`, then the income under `GET /gov-connect/{user_id}` | `user-gov-connect-data-submitted` |
 
-To see every screen an applicant can go through, use the [journey gallery](/journeys/gallery).
+To choose which products to turn on together, use the [setup guides](/setups/standard).
 
 ## Demo personas
 
@@ -82,10 +82,10 @@ The sandbox has many more personas for other outcomes. [Test personas](/journeys
 |---|---|---|---|
 | `direct-monthly-covered` (Sarah Chen), `direct-weekly-covered` (James Oconnor), `direct-fortnightly-covered` (Amina Diallo) | Direct Connections | Name, date of birth, NI number and postcode from the persona index | Matched; monthly, weekly or fortnightly pay from two employers across the window |
 | `direct-mismatched-identity` | Direct Connections | Sarah Chen's NI number AB654321C, with the name Sara Chen-Morgan, born 1991-05-23, postcode E2 7DG | No match, so the hosted journey goes on to the other sources |
-| `scraper-full-window` | User Connections, CGI iPayView | Sign-in `scraper-full-window`, any password, code `123` | Monthly pay across the window |
-| `scraper-full-window-nomfa` | User Connections, Brightpay Cloud | Sign-in `scraper-full-window-nomfa`, any password | Monthly pay across the window, no code step |
-| `scraper-gap-recent`, `scraper-weekly`, `scraper-fortnightly`, ... | User Connections, CGI iPayView | The persona id as the sign-in, any password, code `123` | Gaps and other pay frequencies |
-| `scraper-wrong-password`, `scraper-wrong-code`, `scraper-locked`, `scraper-outage`, ... | User Connections, failures | The persona id as the sign-in | The sign-in fails as named; the persona index lists the providers each one works on |
+| `payroll-full-window` | User Connections, CGI iPayView | Sign-in `payroll-full-window`, any password, code `123` | Monthly pay across the window |
+| `payroll-full-window-nomfa` | User Connections, Brightpay Cloud | Sign-in `payroll-full-window-nomfa`, any password | Monthly pay across the window, no code step |
+| `payroll-gap-recent`, `payroll-weekly`, `payroll-fortnightly`, ... | User Connections, CGI iPayView | The persona id as the sign-in, any password, code `123` | Gaps and other pay frequencies |
+| `payroll-wrong-password`, `payroll-wrong-code`, `payroll-locked`, `payroll-outage`, ... | User Connections, failures | The persona id as the sign-in | The sign-in fails as named; the persona index lists the providers each one works on |
 | `hmrc-employed-authorised`, `hmrc-self-employed-authorised`, `hmrc-employed-failed`, ... | Gov Connect | The NI number of the persona | Authorised, or the HMRC failure named |
 
 For User Connections, the sign-in name picks the persona and any password works. Use only these test sign-in names on the sandbox, never real credentials.
@@ -104,8 +104,8 @@ A sandbox lists exactly nine payroll providers, the ones Teal has test personas 
 
 | `payroll_provider` | Name | Test personas |
 |---|---|---|
-| `cgi` | CGI iPayView | Demo sign-ins (`demo-daniel-riverside`, `demo-priya-midland`), payroll-window personas (`scraper-*`) and the failure personas |
-| `brightpaycloud` | Brightpay Cloud | `scraper-full-window-nomfa`, `scraper-gap-recent-nomfa`, `scraper-wrong-then-right-password` and the failure personas |
+| `cgi` | CGI iPayView | Demo sign-ins (`demo-daniel-riverside`, `demo-priya-midland`), payroll-window personas (`payroll-*`) and the failure personas |
+| `brightpaycloud` | Brightpay Cloud | `payroll-full-window-nomfa`, `payroll-gap-recent-nomfa`, `payroll-wrong-then-right-password` and the failure personas |
 | `adpihcm` | ADP - IHCM | The failure personas |
 | `adpmyadp` | ADP - MyAdp | The failure personas |
 | `adpglobalview` | ADP - GlobalView | The failure personas |
@@ -416,7 +416,7 @@ Persona Daniel Moore (`demo-job-change`). Direct Connections find only the NHS j
 |---|---|---|---|---|---|
 | Daniel Moore | `cgi` | `demo-daniel-riverside` | any | `123` | Riverside Care Group, monthly, the last three months |
 | Priya Shah | `cgi` | `demo-priya-midland` | any | `123` | Midland Construction Ltd, the three months missing from her Direct Connections result |
-| any applicant | `brightpaycloud` | `scraper-full-window-nomfa` | any | none | Monthly pay across the window, no code step |
+| any applicant | `brightpaycloud` | `payroll-full-window-nomfa` | any | none | Monthly pay across the window, no code step |
 
 | Step | Call | Auth | Expected |
 |---|---|---|---|
@@ -483,7 +483,7 @@ curl --request PUT \
 
 The response is `200` with the account and `"status": "Authorised"`; the payroll is retrieved at that point.
 
-**Without a code step (Brightpay Cloud):** send `"payroll_provider": "brightpaycloud"` and `"user_name": "scraper-full-window-nomfa"`. The response is `201` with `"status": "Authorised"` straight away.
+**Without a code step (Brightpay Cloud):** send `"payroll_provider": "brightpaycloud"` and `"user_name": "payroll-full-window-nomfa"`. The response is `201` with `"status": "Authorised"` straight away.
 
 `payroll_provider` is one of the nine [providers](#providers). The username decides which pay comes back.
 
@@ -903,7 +903,7 @@ Open the `webapp_link` exactly as it is, or send the applicant to it. It lasts s
 
 See [Put it inside your page](/hosted-webapp#put-it-inside-your-page) for the steps and code. In the sandbox, use `https://app.sandbox.goteal.co` as the address, and set your sandbox `client_callback_url` to an address on the same site as your test page.
 
-You can test the webapp with the [demo personas](#demo-personas) or any other from the [test persona index](/journeys/personas). The [journey gallery](/journeys/gallery) shows every journey screen by screen.
+You can test the webapp with the [demo personas](#demo-personas) or any other from the [test persona index](/journeys/personas). The [setup guides](/setups/standard) show what the applicant sees.
 
 ## Cleanup
 

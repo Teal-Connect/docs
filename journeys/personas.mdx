@@ -3,8 +3,8 @@ title: "Test personas"
 description: "Fictional applicants for the sandbox, and what each one shows you."
 ---
 
-import { PERSONA_DATA } from '/snippets/journey-gallery/personas-data.jsx';
-import { PersonaIndex } from '/snippets/journey-gallery/components.jsx';
+import { PERSONA_DATA } from '/snippets/personas/data.jsx';
+import { PersonaIndex } from '/snippets/personas/index.jsx';
 
 Test personas are made-up people who live in the sandbox. Each one always gives the same result, so you know what to expect before you start.
 
@@ -42,7 +42,7 @@ When you test [User Connections](/user-connections), the username decides which 
 |---|---|---|
 | **Daniel Moore** | `demo-daniel-riverside` | His new job at Riverside Care Group |
 | **Priya Shah** | `demo-priya-midland` | Her three missing months |
-| **Sara Chen-Morgan** | `scraper-full-window` | Monthly pay, with no months missing |
+| **Sara Chen-Morgan** | `payroll-full-window` | Monthly pay, with no months missing |
 
 ### Payslips to upload
 
@@ -54,4 +54,4 @@ Use these when you need something specific, such as a wrong password or a job th
 
 <PersonaIndex data={PERSONA_DATA} exclude={["direct-mismatched-identity", "hmrc-employed-authorised", "hmrc-self-employed-authorised"]} />
 
-To see every screen an applicant can go through, use the [journey gallery](/journeys/gallery).
+To see which products to turn on together, use the [setup guides](/setups/standard).

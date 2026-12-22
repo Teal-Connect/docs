@@ -2316,7 +2316,7 @@ components:
           example: false
         is_scraper:
           type: boolean
-          description: Whether the provider uses scraping for data retrieval
+          description: Whether the applicant signs in with the username and password they use for this provider
           example: true
         max_login_attempts:
           type: integer
