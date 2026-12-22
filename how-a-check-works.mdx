@@ -14,7 +14,7 @@ Teal has four products, and each one gets income from a different place. You can
     Send their name, date of birth and postcode. Add their National Insurance (NI) number if you have it.
   </Step>
   <Step title="Get their authorisation">
-    Teal can't collect anything without it, whichever product you use. See [Authorisations](/authorisations).
+    Teal can't collect anything without it, whichever product you use. You can use Teal's standard wording or your own. See [Authorisations](/authorisations).
   </Step>
   <Step title="Look for a direct match">
     [Direct Connections](/direct-connections) searches payroll systems for their pay.
@@ -38,9 +38,9 @@ Teal has four products, and each one gets income from a different place. You can
 
 ## When income is missing
 
-In the hosted webapp, Teal guides the applicant to the next product. You choose which ones to offer.
+The hosted webapp is a set of ready-made screens that you send to the applicant as a link. It normally looks for a direct match first, then guides them through the other products you've turned on.
 
-- **Nothing found:** the applicant picks another way to share their income.
+- **Nothing found:** Teal offers the next product you've turned on.
 - **Some months missing:** Teal shows which months, and asks for another source. They can also finish without them.
 - **Nothing left to try:** the check ends, and your team decides what to do next.
 
@@ -48,15 +48,15 @@ In the hosted webapp, Teal guides the applicant to the next product. You choose 
   <img src="/images/how-a-check-works/missing-months.webp" alt="We're missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} />
 </Frame>
 
-If you use the API without the hosted webapp, you decide the order. Call each product when you need it.
+If you use the API without the hosted webapp, you decide the order. You can use just one product, or start with Gov Connect for someone who's self-employed.
 
 ## What you can combine
 
 | You choose | Options | How many |
 |---|---|---|
 | **Products** | Direct Connections, User Connections, Doc Scan, Gov Connect | One or more |
-| **Ways to use Teal** | [Teal Console](/teal-console), [hosted webapp](/hosted-webapp), [API](/build-with-the-api) | One or more. For example, send links from the Console and read results through the API |
-| **Optional extras** | [Recurring checks](/recurring-checks), [affordability](/affordability) | None, one or both |
+| **Ways to use Teal** | [Teal Console](/teal-console) (a dashboard, no code), [hosted webapp](/hosted-webapp) (ready-made screens), [API](/build-with-the-api) (your own system) | One or more. For example, send links from the Console and read results through the API |
+| **Optional extras** | [Recurring checks](/recurring-checks) (look for new pay weekly or monthly), [affordability](/affordability) (estimate what they spend) | None, one or both |
 
 Recurring checks work with Direct Connections, User Connections and Gov Connect. They can't repeat a document upload.
 
@@ -65,7 +65,7 @@ Recurring checks work with Direct Connections, User Connections and Gov Connect.
 - **Pay and employment:** Direct Connections, User Connections and payslips all return the [same format](/introduction#standardized-output), so you only build for it once.
 - **HMRC income:** Gov Connect returns totals by tax year, in its own format. It can't show which individual months were paid.
 
-Every result says which product it came from.
+Every pay record says which product it came from.
 
 ## Go deeper
 

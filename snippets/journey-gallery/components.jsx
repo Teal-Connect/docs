@@ -268,28 +268,32 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
     "direct-upstream-error": "The payroll system is down",
     "direct-weekly-covered": "Weekly pay, no gaps",
     "direct-zero-net": "Take-home pay of zero",
-    "sage-bei-only-employment": "Job found, but no payslips",
+    "sage-bei-only-employment": "Two jobs, one with no payslips",
     "employer-not-listed": "Employer isn't listed",
     "hmrc-employed-failed": "Employed: HMRC authorisation fails",
     "hmrc-employed-no-record": "Employed: HMRC has no record",
+    "hmrc-employed-pensioner": "Employed: a job, a workplace pension and State Pension",
     "hmrc-employed-two-employments": "Employed: two jobs",
     "hmrc-mixed-employed-self-employed": "Employed and self-employed",
     "hmrc-not-closing-gaps": "Employed: older tax years only",
     "hmrc-self-employed-denied": "Self-employed: cancels at HMRC",
     "hmrc-self-employed-no-record": "Self-employed: HMRC has no record",
+    "hmrc-self-employed-state-benefits": "Self-employed: State Pension and other benefits",
     "hmrc-upstream-error": "HMRC is unavailable",
     "oauth-consent": "Signs in on the provider's own page",
     "oauth-provider-error": "Sign-in fails on the provider's own page",
     "scraper-fortnightly": "Fortnightly pay, no gaps",
     "scraper-fourweekly": "Four-weekly pay, no gaps",
     "scraper-full-window": "Monthly pay, no gaps",
+    "scraper-full-window-nomfa": "Monthly pay, with no code to enter",
     "scraper-gap-middle": "A month missing in the middle",
     "scraper-gap-recent": "The two latest months missing",
+    "scraper-gap-recent-nomfa": "The two latest months missing, with no code to enter",
     "scraper-locked": "Account locked",
     "scraper-low-income": "Low pay",
     "scraper-outage": "The payroll provider is down",
     "scraper-partial-retrieval": "Only some pay could be collected",
-    "scraper-password-change-required": "Asked to change their password",
+    "scraper-password-change-required": "Password change due, but still connects",
     "scraper-rate-limited": "Too many attempts",
     "scraper-slow": "Slow payroll provider",
     "scraper-stale": "Last payslip is too old",
@@ -298,6 +302,7 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
     "scraper-wrong-code": "Wrong code",
     "scraper-wrong-password": "Wrong password",
     "scraper-wrong-then-right-code": "Wrong code first, then the right one",
+    "scraper-wrong-then-right-password": "Wrong password first, then the right one",
     "scraper-zero-net": "Take-home pay of zero",
   };
   const SHOWN = ["Employer", "Name", "Date of birth", "NI number", "Postcode", "Payroll provider", "Sign-in username", "MFA code", "HMRC flow"];
@@ -333,7 +338,8 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
       <code>{value}</code>
       <button type="button" aria-label={`Copy ${value}`}
         onClick={() => {
-          try { navigator.clipboard.writeText(value); setCopied(key); setTimeout(() => setCopied(""), 1200); } catch (e) { setCopied(""); }
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(value).then(() => { setCopied(key); setTimeout(() => setCopied(""), 1200); }, () => setCopied(""));
         }}
         style={{ fontSize: "12px", padding: "2px 8px", minHeight: "28px", borderRadius: "6px", border: `1px solid ${C.border}`, background: "transparent", cursor: "pointer", color: "inherit" }}>
         {copied === key ? "Copied" : "Copy"}
@@ -358,7 +364,7 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
                 <div style={{ display: "grid", gridTemplateColumns: "minmax(110px, max-content) 1fr", gap: "6px 12px", padding: "8px 0 0 4px", fontSize: "14px" }}>
                   {SHOWN.filter((k) => r.inputs[k]).map((k) => [
                     <div key={`k-${k}`} style={{ color: C.muted }}>{k === "MFA code" ? "Code" : k}</div>,
-                    <div key={`v-${k}`} style={{ minWidth: 0, overflowWrap: "anywhere" }}>{r.inputs[k].map((v) => copyValue(v, `${r.key}-${k}-${v}`))}</div>,
+                    <div key={`v-${k}`} style={{ minWidth: 0, overflowWrap: "anywhere" }}>{r.inputs[k].map((v) => copyValue(v, `${r.key}-${k}-${v}`))}{k === "HMRC flow" ? (r.inputs[k].length > 1 ? "non_mtd for employed, mtd for self-employed" : r.inputs[k][0] === "mtd" ? "Self-employed" : "Employed") : null}</div>,
                   ])}
                 </div>
               </details>

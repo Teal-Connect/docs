@@ -26,7 +26,7 @@ Pick a path. Each can be run through the API with your API key, or in the hosted
 | 3 | [Doc Scan (payslip upload)](#path-3-doc-scan-payslip-upload) | Hannah Price, or Priya Shah (`demo-missing-months`) | The persona's demo payslip PDFs | `201` with one payroll submission per payslip | none |
 | 4 | [Gov Connect (HMRC)](#path-4-gov-connect-hmrc) | `hmrc-employed-authorised`, or `hmrc-self-employed-authorised` | NI number QQ000001A with flow `non_mtd`, or QQ000002A with flow `mtd` | `201` with the account `Pending` and an `authorization_url`, then the income under `GET /gov-connect/{user_id}` | `user-gov-connect-data-submitted` |
 
-To see what an applicant sees for each Console setup, and to replay any journey screen by screen, use the [journey gallery](/journeys/gallery). Every test persona, what to enter for it and the journeys it supports is in the [test persona index](/journeys/personas).
+To see what an applicant sees for each Console setup, and to replay any journey screen by screen, use the [journey gallery](/journeys/gallery). For test personas and what to enter for each, see [Test personas](/journeys/personas).
 
 ## Demo personas
 
@@ -84,7 +84,7 @@ The slugs are `demo-two-jobs`, `demo-job-change` and `demo-missing-months`; any 
 
 ## Other test personas
 
-The sandbox has many more personas for other outcomes. The [test persona index](/journeys/personas) lists every one with what to enter; these are the ones the paths below use:
+The sandbox has many more personas for other outcomes. [Test personas](/journeys/personas) lists more of them, with what to enter; these are the ones the paths below use:
 
 | Persona | Source | What to enter | Outcome |
 |---|---|---|---|

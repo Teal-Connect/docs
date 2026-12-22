@@ -132,9 +132,9 @@ To see one for yourself, sign in to CGI iPayView with the username shown.
 | What happens | In the hosted webapp | In the API | Test username |
 |---|---|---|---|
 | Wrong username or password | The applicant is asked to check their password | `401`. No account is created, so send `POST /accounts` again | `scraper-wrong-password` |
-| Wrong code | The applicant can enter the code again | `401`. The account stays `MfaRequired` | `scraper-wrong-code` |
+| Wrong code | With most providers, the applicant can enter the code again | `401`. The account stays `MfaRequired` | `scraper-wrong-code` |
 | Code entered too late, after about 10 minutes | The applicant signs in again | `500`. Send `POST /accounts` again | |
-| Some months are missing | The applicant can fill the gap from another source you've turned on | The missing months aren't in the pay you read | `scraper-gap-recent` |
+| Some months are missing | The applicant can fill the gap with payslips or another payroll account, or finish without them | The missing months aren't in the pay you read | `scraper-gap-recent` |
 | Employer isn't listed | They click **Can't find your employer? Add it** | Doesn't apply | |
 | Teal has switched off a payroll provider | It isn't offered | `400` | |
 | A payroll provider is down | The applicant sees an error and can try again | `500`. Try again later | `scraper-outage` |

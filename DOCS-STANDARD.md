@@ -23,7 +23,7 @@ The menu follows how Teal works, not who's reading.
 | Optional extras | What you can add to a check: recurring checks, affordability |
 | Test and go live | Sandbox, test personas, failures, go-live checklist |
 
-The API reference uses the same groups, plus Settings.
+The API reference uses the same names for the groups it needs: Products, In every check and Optional extras. It adds Settings.
 
 Not sure where something goes? Ask: does it bring in income (Products), does every check need it (In every check), or can you do without it (Optional extras)?
 
@@ -86,7 +86,7 @@ Update the page that already covers it. Don't add a section just because somethi
 | Webhook event | Webhooks and the API reference |
 | Setting | The page for the product or extra it controls, and the API reference |
 | Provider | The page for that product |
-| Test persona | The index on Test personas. Change the main examples only if a person agrees. |
+| Test persona | The index on Test personas. Give it a plain label in `PersonaIndex`, and change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |
 | Edge case | "Go deeper" on that source's page, or When a check fails |
 | Something removed | Every page that mentions it, plus a redirect if a page goes |

@@ -114,6 +114,16 @@ class Snapshot(unittest.TestCase):
         for j in DATA["journeys"]:
             self.assertTrue((ROOT / f"journeys/guides/{j['id']}.mdx").is_file(), j["id"])
 
+    def test_every_persona_has_a_plain_label(self):
+        """The index skips a persona without a label, so a new one must be labelled or left out on purpose."""
+        left_out = {"Documents", "Bank statements", "Test controls"}  # nothing a reader can enter
+        src = (ROOT / "snippets/journey-gallery/components.jsx").read_text()
+        labels = set(re.findall(r'^    "([a-z0-9-]+)": "', src.split("const WHAT = {")[1].split("};")[0], re.M))
+        ids = {p["id"].split(".")[0] for p in PERSONAS["personas"]
+               if p["source"] not in left_out and not p["id"].startswith(("payslip-", "bank-"))}
+        featured = set(re.findall(r'"([a-z0-9-]+)"', (ROOT / "journeys/personas.mdx").read_text().split("exclude={[")[1].split("]}")[0]))
+        self.assertEqual(sorted(ids - labels - featured), [])
+
     def test_no_secrets_in_snapshot(self):
         text = json.dumps(DATA) + json.dumps(PERSONAS)
         self.assertNotRegex(text, r"eyJ[A-Za-z0-9_-]{10,}\.")  # JWT

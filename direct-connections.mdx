@@ -32,7 +32,7 @@ You can do all of this from your own backend. If you send a hosted webapp link i
 | **What if there's no match?** | Turn on [User Connections](/user-connections), [Doc Scan](/doc-scan) or [Gov Connect](/gov-connect), so the applicant has another way to share their income. |
 | **Will you ask for an NI number?** | You don't have to. In the Console, **Ask for the National Insurance number if there's no match** makes the hosted webapp ask for it only when it's needed. |
 | **How far back?** | You choose the months for each applicant. Some payroll systems share less history than you ask for. |
-| **Will you check again later?** | Direct Connections works with [recurring checks](/recurring-checks), as long as the applicant gives a recurring authorisation. |
+| **Will you check again later?** | Once there's been a match, [recurring checks](/recurring-checks) can bring in new pay. The applicant needs to give a recurring authorisation. |
 
 ## Try it in the sandbox
 
@@ -71,7 +71,7 @@ Meet **Hannah Price**: a full-time designer at Lumio Technologies, with a part-t
      --data '{ "user_id": "<user_id>" }'
    ```
 
-   The response is `201`, with every payment in `payroll_submissions`. Teal also sends the `user-payroll-submitted` [webhook](/api-reference/webhooks).
+   The response is `201`, with every payment in `payroll_submissions`. Teal also sends a `user-payroll-submitted` [webhook](/api-reference/webhooks) for each payroll system with pay, so two for Hannah.
 
    | Employer | Paid | Payments in 12 months | Gross pay each time |
    |---|---|---|---|
@@ -99,7 +99,7 @@ An empty result doesn't mean the applicant has no job. It means Teal didn't find
 | What happens | In the hosted webapp | In the API | Test persona |
 |---|---|---|---|
 | No match | The applicant is offered your other products | `201` with an empty `payroll_submissions`, and no webhook | Sara Chen-Morgan |
-| Some months are missing | The applicant can fill the gap from another product | The missing months aren't in the result | Grace Okafor |
+| Some months are missing | The applicant can fill the gap with User Connections or payslips, or finish without them | The missing months aren't in the result | Grace Okafor |
 | A payroll system is down | The same as no match | The same as no match. You can call it again later | Sam Turner |
 | No valid authorisation | The applicant gives it on the first screen | `403` | |
 | The NI number isn't valid | The applicant is asked to correct it | `400` | |
@@ -109,7 +109,9 @@ Find each persona's details in the [test personas](/journeys/personas).
   </Accordion>
   <Accordion title="Add an NI number later">
 
-If there's no match and you didn't send an NI number, ask the applicant for it and search again. Send `ni_number` with the `user_id`, and Teal saves it to the applicant.
+If there's no match and you didn't send an NI number, ask the applicant for it and search again.
+
+First, turn on **Ask for the National Insurance number if there's no match** in the Console. Without it, this call returns `400`. Then send `ni_number` with the `user_id`, and Teal saves it to the applicant.
 
 ```bash
 curl --request POST \
