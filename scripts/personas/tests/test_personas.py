@@ -65,18 +65,18 @@ class OldJourneyAddresses(unittest.TestCase):
 
 
 class TestPayslipLinks(unittest.TestCase):
-    """The file names are worked out in the browser, so check them against the dates the sandbox uses."""
+    """The file names are worked out in the browser, so check them against the months Teal asks for."""
     def links(self, today):
         code = (ROOT / "snippets/payslips/index.jsx").read_text()
         body = code[code.index("const now"):code.index("  return (")].replace("new Date();", f'new Date("{today}T12:00:00Z");', 1)
         script = f"const months = 3; {body} console.log(list.map((d) => d.toISOString().slice(0, 7)).join())"
         return subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
 
-    def test_newest_payslip_is_the_last_month_end(self):
+    def test_newest_payslip_is_last_month(self):
         self.assertEqual(self.links("2026-12-22"), "2026-09,2026-10,2026-11")
-        self.assertEqual(self.links("2026-12-31"), "2026-10,2026-11,2026-12")
+        self.assertEqual(self.links("2026-12-31"), "2026-09,2026-10,2026-11")
         self.assertEqual(self.links("2027-01-15"), "2026-10,2026-11,2026-12")
-        self.assertEqual(self.links("2027-02-28"), "2026-12,2027-01,2027-02")
+        self.assertEqual(self.links("2027-02-28"), "2026-11,2026-12,2027-01")
 
 
 if __name__ == "__main__":
