@@ -3,10 +3,88 @@ title: "Teal Console"
 description: "Run checks, send links and review results without writing code."
 ---
 
-{/* PLACEHOLDER: replace this page before the pull request merges. */}
+The Teal Console is a dashboard for your team. You can add an applicant, send them a link, and read their income when it arrives. It's also where you choose your products and settings.
 
-<Note>**Still to write.** This page is here so you can judge the menu.</Note>
+You can run every check from here without a developer. If you use the API, your team can still use the Console to see results.
 
-**It will cover:** How to create an applicant, send them a link, follow their progress and read the result.
+## How it works
 
-**Until then:** [How a check works](/how-a-check-works)
+1. **Add the applicant.** Open **Connections**, then **Verifications**, and click **Create new user**.
+2. **Send them the link.** Click **Copy link** and send it yourself, or open the applicant's page and choose **Share links**, then **Send by email**.
+3. **They share their income** in the [hosted webapp](/hosted-webapp).
+4. **Read the result** on the applicant's page.
+
+### What the status means
+
+| Status | What it means |
+|---|---|
+| **Pending** | No pay or HMRC data has arrived yet |
+| **Verified** | Teal has received pay or HMRC data |
+
+**Verified** doesn't mean the applicant has finished, or that every month is there. Open their page to see what's been found.
+
+### What's on an applicant's page
+
+- **Overview:** who they are, their income, jobs and where the data came from.
+- **Payroll** and **HMRC:** the detail behind it.
+- **Documents:** what they've uploaded.
+- **Export report:** a PDF of their payroll data, to save or share.
+
+## What you need to decide
+
+| Decision | What to know |
+|---|---|
+| **Which products?** | Admins choose them in **Integration**, then **Configuration**. Click **See recommended settings** for a starting point. |
+| **Who needs access?** | Invite people in **Organisation**, then **Teams**. New people join as members. |
+| **One at a time, or many?** | Use **Upload users** to add applicants from a CSV file, then email everyone their link. |
+
+### Who can do what
+
+| | Member | Admin |
+|---|---|---|
+| Add applicants, send links and read results | Yes | Yes |
+| Create webhooks | Yes | Yes |
+| Change products and settings | No | Yes |
+| Create API keys | No | Yes |
+| Invite people, and see billing | No | Yes |
+
+## Try it in the sandbox
+
+Sign in at [console.sandbox.goteal.co](https://console.sandbox.goteal.co), then follow the [Direct Connections example](/direct-connections#try-it-in-the-sandbox). It takes a few minutes, and everything in it is test data.
+
+The sandbox and production have separate addresses. Production is at [console.goteal.co](https://console.goteal.co).
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="Choose recommended settings">
+
+| Setting | Products it turns on |
+|---|---|
+| **Essentials** | Direct Connections and HMRC |
+| **Standard** | Essentials, plus User Connections and payslips |
+| **Full evidence** | Standard, plus P45, P60, Universal Credit and bank statements |
+
+You can change anything afterwards. Click **Preview the journey** to see what applicants will go through, then **Publish changes**. Your changes apply to new applicants.
+
+  </Accordion>
+  <Accordion title="Add many applicants">
+
+Click **Upload users** and choose a CSV or zip file of up to 5 MB. **Download sample CSV** shows the format. These columns are required:
+
+`forename`, `surname`, `date_of_birth`, `post_codes`, `payroll_period_months`
+
+To add more than one postcode, separate them with `|`. After the upload, you can email everyone their link. Anyone without an email address is skipped.
+
+  </Accordion>
+  <Accordion title="Create an API key">
+
+Open **Integration**, then **API keys**, and click **Create API key**. You see the key once, so save it somewhere safe. You can have three at a time, and each one expires after up to a year. See the [go-live checklist](/go-live-checklist).
+
+  </Accordion>
+  <Accordion title="Export data">
+
+On **Verifications**, admins can click **Export data** to download a spreadsheet.
+
+  </Accordion>
+</AccordionGroup>

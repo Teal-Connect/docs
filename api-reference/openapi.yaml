@@ -2766,9 +2766,11 @@ components:
           type: string
           description: Frequency of the recurring check for the client. Available frequencies in production are [WEEKLY, MONTHLY]. Sandbox allows HOURLY frequency in addition.
           example: WEEKLY
-        recurring_check_end_date:
-          "$ref": "#/components/schemas/Date"
-          description: End date of the recurring check schedule client-wide
+        recurring_check_duration_days:
+          type: integer
+          format: int32
+          description: How many days recurring checks run for after a user is created. Sets the user's `recurring_check_end_date` when you don't send one. The default is 365.
+          example: 365
         payroll_connections_enabled:
           type: boolean
           description: Determines if payroll connections feature is enabled for this client. When disabled, the payroll connections endpoint will return an error.

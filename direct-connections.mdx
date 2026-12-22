@@ -56,7 +56,7 @@ Meet **Hannah Price**: a full-time designer at Lumio Technologies, with a part-t
 3. Continue past the first screen. Teal finds Hannah's pay without asking for anything else.
 4. Click **Confirm and share** to finish. Her pay from both jobs is on her page in the Console.
 
-  </Tab>
+</Tab>
   <Tab title="API">
 
 1. Follow [User Setup](/sandbox#user-setup) to create Hannah and record her authorisation. The example there already uses her details.
@@ -111,7 +111,7 @@ Find each persona's details in the [test personas](/journeys/personas).
 
 If there's no match and you didn't send an NI number, ask the applicant for it and search again.
 
-First, turn on **Ask for the National Insurance number if there's no match** in the Console. Without it, this call returns `400`. Then send `ni_number` with the `user_id`, and Teal saves it to the applicant.
+This needs **Ask for the National Insurance number if there's no match** in the Console. It's on unless you've turned it off, and this call returns `400` without it. Send `ni_number` with the `user_id`, and Teal saves it to the applicant.
 
 ```bash
 curl --request POST \

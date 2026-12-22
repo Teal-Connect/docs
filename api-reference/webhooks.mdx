@@ -1,34 +1,50 @@
 ---
-title: 'Webhooks'
-description: 'Stay updated with real-time notifications via our Webhooks service.'
---- 
+title: "Webhooks"
+description: "Get a message when something happens in a check."
+---
 
-## Overview
-Webhooks instantly inform your application about significant events, such as payroll submissions or updates, without the need for polling.
+A webhook is a message that Teal sends to your system, so you don't have to keep asking for results. You choose what you want to hear about and where to send it.
 
-### Use Cases:
-- Alerting when users submit payroll data. This use case can be handled by subscribing for event of type `user-payroll-submitted`
-- Notifying upon successful account linkages. Not yet supported as event type.
-- Triggering actions after data updates. Not yet supported as event type.
+You need a developer to receive them. If your team only uses the Console, you don't need webhooks.
 
-Webhooks are system-wide meaning subscriptions are not limited to specific users or accounts. For example, if any user updates their payroll with the `user-payroll-submitted` subscription enabled, a webbook will be delivered with the respective user information enclosed.
+## What you can hear about
 
-### Quick Reference:
-- **Webhooks List**: Detailed descriptions of all events you can subscribe to.
-- **Setup Guide**: Instructions for subscribing and managing webhooks.
+| Event | Sent when |
+|---|---|
+| `user-payroll-submitted` | New pay arrives from Direct Connections or User Connections, including recurring checks |
+| `user-gov-connect-data-submitted` | New HMRC income arrives |
+| `user-bank-statement-submitted` | At least one bank statement has been read |
+| `user-journey-confirmed` | The applicant clicks **Confirm and share** in the hosted webapp. Sent once |
+| `user-verification-state-changed` | The applicant moves to a different stage of the hosted webapp |
 
-### Supported Event:
-- `user-payroll-submitted` - notifies when any user creates an entry with new payroll data.
-   Includes the payroll data entry as json if `include_payload` is set in the configuration.
-- `user-gov-connect-data-submitted` - notifies when new HMRC (Gov Connect) income data is stored for a user.
-   Includes the Gov Connect submissions as json if `include_payload` is set in the configuration.
-- `user-bank-statement-submitted` - notifies when any user uploads bank statements that are
-   successfully extracted. Includes bank statement submissions as json if `include_payload` is set
-   in the configuration.
+**To know when an applicant has finished,** use `user-journey-confirmed`. Pay can arrive before they finish, and more than once.
 
-## Setting Up Webhooks
+These don't send a webhook:
 
-Create a webhook by sending a POST request. Specify which events to monitor and where to send notifications.
+- **Uploaded payslips, P45s, P60s and Universal Credit statements.** The response to the upload has the result.
+- **A connection that finds nothing or doesn't work.** See [When a check fails](/when-a-check-fails). If the applicant still finishes in the hosted webapp, you get `user-journey-confirmed` with `no-income-found`.
+
+## What you need to decide
+
+| Decision | What to know |
+|---|---|
+| **Which events?** | One webhook can cover several. It covers all of your applicants. |
+| **Include the data?** | By default, the message only says what happened and to whom. You then read the result with the API. You can choose to include the data. |
+| **What if one doesn't arrive?** | Teal sends each message once and doesn't try again, so have a way to read results without it. |
+
+## Set one up
+
+<Tabs>
+  <Tab title="Console">
+
+1. Open **Integration**, then **Webhooks**, and create a webhook.
+2. Give it a name, choose the event and enter your address.
+3. Tick **Include payload** if you want the data in the message.
+
+To sign or encrypt messages, use the API instead.
+
+  </Tab>
+  <Tab title="API">
 
 ```bash
 curl --request POST \
@@ -36,48 +52,36 @@ curl --request POST \
   --header 'Content-Type: application/json' \
   --header 'X-API-KEY: <api-key>' \
   --data '{
+    "name": "new-income",
+    "url": "https://www.example.com/teal-webhook",
     "events": ["user-payroll-submitted", "user-gov-connect-data-submitted"],
-    "name": "payroll-and-hmrc-data",
-    "signing_secret": "very-secret",
-    "encryption_key": "St/73LZ1xHkwX5TanL7V+YAVczn4acozPf3cFySKQXI=",
-    "url": "https://webhook.site/00000000-0000-4000-8000-000000000000"
+    "signing_secret": "<your-secret>",
+    "config": { "include_payload": false }
   }'
 ```
-- **events**: Choose events like `user-payroll-submitted`, `user-gov-connect-data-submitted` or `user-bank-statement-submitted` for targeted notifications. Any other name is refused with `400`.
-- **name**: Label your webhook for easier management.
-- **url**: Your endpoint to receive webhook payloads. It must use `https` and its host must resolve to a public address.
-- **signing_secret**: (Optional) A secret for secure webhook verification.
-- **encryption_key**: (Optional) A Base64-encoded 32-byte key used to encrypt webhook payloads.
 
-### Verifying Webhooks
-If the optional `signing_secret` was provided in the webhook subscription, it can be used to validate incoming webhook
-signatures, ensuring data integrity and authenticity.
+| Field | What it is |
+|---|---|
+| `name` | A name for you to recognise. Each one must be different |
+| `url` | Where to send messages. It must use `https` and be reachable from the internet |
+| `events` | One or more events from the table above |
+| `signing_secret` | Optional, but we recommend it. Lets you check that a message came from Teal |
+| `encryption_key` | Optional. Encrypts the message |
+| `config.include_payload` | Optional. Send `true` to include the data |
 
-When encryption is enabled, the message is first encrypted and then signed.
-Therefore, the signature should be verified against the encrypted message,
-not the decrypted content.
+  </Tab>
+</Tabs>
 
-To verify if a received webhook event is authentic:
-- Encode the webook payload with the `signing_secret` using `HMAC-SHA512`. You can then check that the result of this encoding matches the contents in the
-`X-Teal-Signature` header. If it matches then the webhook received is genuine. Example verification:
+Your system has 30 seconds to answer. Teal doesn't follow redirects.
 
-If your `signing_secret` was `mysecret` and you received the following webhook payload:
+To test without building anything, use an address from [webhook.site](https://webhook.site/), then run a check with a [test persona](/journeys/personas). Only do this in the sandbox.
 
-```json
-{
-    "event": "user-payroll-submitted",
-    "user_id": "4708334c-70b3-437d-8e46-91ff5c9a8d7d",
-    "timestamp": "2024-04-04T12:00:00.00Z"
-}
-```
+## Check that a webhook came from Teal
 
-The signature to check against would be:
+If you set a `signing_secret`, each message has a signature in the `X-Teal-Signature` header. Work out the signature yourself, and only trust the message if they match.
 
-```
-"X-Teal-Signature" : "a30540779107a19069257432b775b74b16b32214616638fae2e6027a41a3f2dfb08f44daf3862c335d08fb83501fc769f73d49a1cb137f96f31c6a7db412c197"
-```
+The signature is an HMAC-SHA512 of the message body, written as hex. Use the body exactly as it arrived, before you parse or decrypt it.
 
-Example of verifying signature:
 <CodeGroup>
 
 ```javascript JS
@@ -196,8 +200,231 @@ if (receivedTealSignature == signature) {
 
 </CodeGroup>
 
-### Generating Encryption Keys
-If you want to use encrypted webhooks, you'll need to provide a 32-byte encryption key encoded in Base64 when creating your webhook. Here's how to generate a secure random key in different languages:
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="Example: new pay">
+
+Without the data, you get the fields above `payload`. This example has `include_payload` on. The payments are in the same format as in [Results](/data).
+
+```json
+{
+  "event": "user-payroll-submitted",
+  "user_id": "e9b7676b-f107-429c-8d17-cf3fd1362fd3",
+  "timestamp": "2024-04-17T13:56:03.277Z",
+  "entry_id": "cc48a12c-0e98-47aa-b281-f203403470d0",
+  "account_id": "f68961c9-a083-4bfd-a3c6-0ae169b48f35",
+  "payload": {
+    "entry_id": "cc48a12c-0e98-47aa-b281-f203403470d0",
+    "account_id": "f68961c9-a083-4bfd-a3c6-0ae169b48f35",
+    "payroll_submissions": [
+      {
+        "id": "0187c66e-e7e5-811c-b006-2232f00f426a",
+        "account_id": "f68961c9-a083-4bfd-a3c6-0ae169b48f35",
+        "entry_id": "cc48a12c-0e98-47aa-b281-f203403470d0",
+        "created_at": "2024-04-17T13:56:03.118Z",
+        "document_external_id": null,
+        "document_filename": null,
+        "source": "Payroll (via Direct Connection)",
+        "identity_information": {
+          "name": "Jane Doe",
+          "date_of_birth": "1990-04-01",
+          "address": {
+            "street": "123 Main St",
+            "county": "Anyshire",
+            "city": "Anycity",
+            "post_code": "AB12 3CD",
+            "country": "Countryland"
+          },
+          "email": "jane.doe@example.com",
+          "phone": "+1234567890",
+          "NI_number": "AB123456C"
+        },
+        "employment_information": {
+          "employer_name": "Acme Corp",
+          "role": "Software Developer",
+          "type": "Full_Time",
+          "status": "Active",
+          "start_date": "2018-06-01",
+          "leave_date": null,
+          "employer_tax_reference": "246/JD135",
+          "is_director": false
+        },
+        "income_information": {
+          "pay_date": "2024-02-15",
+          "pay_interval_start": "2024-02-01T00:00:00.000Z",
+          "pay_interval_end": "2024-02-15T00:00:00.000Z",
+          "pay_frequency": "Weekly",
+          "earnings": {
+            "gross_pay": "2000.00",
+            "net_pay": "1500.00",
+            "base_salary": "1900.00",
+            "bonus": "100.00",
+            "fixed_pay_total": "1900.00",
+            "variable_pay_total": "100.00",
+            "earning_elements": [
+              {
+                "type": "Bonus",
+                "amount": "100.00",
+                "is_fixed": false,
+                "is_after_tax": false,
+                "is_after_ni": false,
+                "is_bik": false
+              }
+            ],
+            "year_to_date": {
+              "gross_pay": "24000.00",
+              "net_pay": "18000.00",
+              "total_tax_paid": "3600.00",
+              "total_ni_paid": "1800.00",
+              "total_taxable_earnings": "24000.00",
+              "tax_year": 2024
+            },
+            "rolling_12m_income": {
+              "gross_pay": "104000.00",
+              "net_pay": "78000.00"
+            }
+          },
+          "deductions": {
+            "income_tax": "300.00",
+            "employee_ni": "150.00",
+            "employee_pension": "50.00",
+            "total_deductions": "500.00",
+            "loan_deductions": "0.00",
+            "deductions_elements": [
+              {
+                "type": "Pension",
+                "amount": "50.00"
+              }
+            ]
+          },
+          "tax_code": "1257L"
+        }
+      }
+    ]
+  }
+}
+```
+
+  </Accordion>
+  <Accordion title="Example: the applicant has finished">
+
+```json
+{
+  "event": "user-journey-confirmed",
+  "user_id": "e9b7676b-f107-429c-8d17-cf3fd1362fd3",
+  "outcome": "verified",
+  "timestamp": "2026-12-02T10:41:07.120Z"
+}
+```
+
+`outcome` is `verified`, or `no-income-found` if they finished without any income. There's no message if they leave early or a connection fails.
+
+  </Accordion>
+  <Accordion title="Example: the applicant has moved on">
+
+```json
+{
+  "event": "user-verification-state-changed",
+  "user_id": "e9b7676b-f107-429c-8d17-cf3fd1362fd3",
+  "previous_screen": "consent",
+  "screen": "connect",
+  "sequence": 2,
+  "timestamp": "2026-12-02T10:36:52.004Z"
+}
+```
+
+`sequence` goes up by one each time, so you can put messages in order and spot a missing one. `previous_screen` is empty the first time.
+
+| Screen | What the applicant sees |
+|---|---|
+| `consent` | The authorisation |
+| `nin_capture` | A request for their NI number |
+| `nin_verification_failed` | A message that Teal couldn't find their payroll records |
+| `connect` | Ways to share their income |
+| `payroll_gaps_options` | Months that are missing |
+| `summary` | What they're about to share |
+
+  </Accordion>
+  <Accordion title="Example: bank statements">
+
+```json
+{
+  "event": "user-bank-statement-submitted",
+  "user_id": "e9b7676b-f107-429c-8d17-cf3fd1362fd3",
+  "timestamp": "2024-04-17T13:56:03.277Z",
+  "document_external_ids": ["ext-stmt-2024-01"],
+  "payload": {
+    "bank_statement_submissions": [
+      {
+        "id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+        "created_at": "2024-04-17T13:56:03.118Z",
+        "document_id": "a9249254-ab10-4a2d-b709-eda95f5ecd59",
+        "document_external_id": "ext-stmt-2024-01",
+        "document_filename": "hsbc-january-2024.pdf",
+        "currency": "GBP",
+        "bank_account_id": "f2d985e8-e77d-334f-bd3e-bee1a4057e8b",
+        "account_information": {
+          "account_holder_name": "JANE DOE",
+          "account_number": "12345678",
+          "sort_code": "12-34-56",
+          "bank_name": "HSBC",
+          "iban": null
+        },
+        "period": {
+          "start_date": "2024-01-01",
+          "end_date": "2024-01-31"
+        },
+        "balance_information": {
+          "opening_balance": "1000.00",
+          "closing_balance": "1250.00"
+        },
+        "transactions": [
+          {
+            "date": "2024-01-15",
+            "description": "Salary Payment",
+            "amount": "2500.00",
+            "type": "credit"
+          },
+          {
+            "date": "2024-01-20",
+            "description": "Rent",
+            "amount": "1250.00",
+            "type": "debit"
+          }
+        ],
+        "bank_statement_probability": 0.95
+      }
+    ]
+  }
+}
+```
+
+  </Accordion>
+  <Accordion title="Test your signature check">
+
+With the `signing_secret` `mysecret` and this message:
+
+```json
+{
+    "event": "user-payroll-submitted",
+    "user_id": "4708334c-70b3-437d-8e46-91ff5c9a8d7d",
+    "timestamp": "2024-04-04T12:00:00.00Z"
+}
+```
+
+The signature is:
+
+```
+a30540779107a19069257432b775b74b16b32214616638fae2e6027a41a3f2dfb08f44daf3862c335d08fb83501fc769f73d49a1cb137f96f31c6a7db412c197
+```
+
+  </Accordion>
+  <Accordion title="Encrypt messages">
+
+Messages always travel over HTTPS. Add encryption if something between Teal and your system could read or log them, such as a shared gateway. If you only want to keep income out of the message, leave `include_payload` off instead.
+
+Create a random 32-byte key, encode it as Base64 and send it as `encryption_key`:
 
 <CodeGroup>
 
@@ -262,13 +489,7 @@ println("Encryption Key: $encryptionKeyBase64")
 
 </CodeGroup>
 
-### Decrypting Webhook Payloads
-When you provide an `encryption_key`, the webhook payload will be encrypted using AES/GCM/NoPadding. To decrypt:
-
-1. The encrypted payload is sent in the request body
-2. The initialization vector is provided in the `X-Teal-Encryption-IV` header (Base64 encoded)
-
-Here's how to decrypt the payload in different languages:
+Teal encrypts with AES/GCM/NoPadding. The encrypted message is the request body, and the `X-Teal-Encryption-IV` header has the initialisation vector, in Base64. If you also use a signature, check it before you decrypt.
 
 <CodeGroup>
 
@@ -432,190 +653,11 @@ fun main() {
 ```
 
 </CodeGroup>
-## Webhook Management
 
-### Viewing subscriptions
-List your current webhooks with a simple GET request to our webhook endpoint `GET /webhooks`.
+  </Accordion>
+  <Accordion title="Change or delete a webhook">
 
-### Deleting subscriptions
-Unsubscribe using the webhook ID in the request `DELETE /webhooks/{webhook_id}`
+You can't change a webhook. Create a new one, then delete the old one with [`DELETE /webhooks/{webhook_id}`](/api-reference/webhooks/delete). To see what you have, use [`GET /webhooks`](/api-reference/webhooks/list).
 
-## Best Practices
-
-- **Secure Endpoints**: Ensure your webhook URL is HTTPS-secured to safeguard transmitted data.
-- **Manage Secrets**: Keep your `signing_secret` and `encryption_key` confidential.
-- **Use Encryption**: Consider using the encryption feature when your team doesn't control HTTPS termination and you want payloads to be decrypted only by applications possessing the encryption key. As an example, this could help prevent sensitive or GDPR-regulated information from being logged in systems not designed to handle such data (there might be more cases for your specific situation).
-- **Alternative to Encryption**: As an alternative to encryption, consider disabling the payload in webhooks by not setting `include_payload` in your webhook configuration.
-- **Regular Review**: Periodically check your webhook subscriptions and adjust as needed to match your application's requirements.
-
-Leverage our webhooks to make your application more dynamic and responsive to changes without the overhead of continuous polling.
-
-
-## Webhook Example
-
-Example of webhook request body configured to include the payload by setting
-```"include_payload": "true"``` in POST ``` /webhooks``` request body.
-
-If the payroll data comes from uploading a payslip the `account_id`
-whould be `null` but `document_external_id` and `document_filename` would be populated
-
-
-is related to uploading a payslip.
-```json
-{
-  "event": "user-payroll-submitted",
-  "user_id": "e9b7676b-f107-429c-8d17-cf3fd1362fd3",
-  "timestamp": "2024-04-17T13:56:03.277Z",
-  "entry_id": "cc48a12c-0e98-47aa-b281-f203403470d0",
-  "account_id": "f68961c9-a083-4bfd-a3c6-0ae169b48f35",
-  "payload": {
-    "entry_id": "cc48a12c-0e98-47aa-b281-f203403470d0",
-    "account_id": "f68961c9-a083-4bfd-a3c6-0ae169b48f35",
-    "payroll_submissions": [
-      {
-        "id": "0187c66e-e7e5-811c-b006-2232f00f426a",
-        "account_id": "f68961c9-a083-4bfd-a3c6-0ae169b48f35",
-        "entry_id": "cc48a12c-0e98-47aa-b281-f203403470d0",
-        "created_at": "2024-04-17T13:56:03.118Z",
-        "document_external_id": null,
-        "document_filename": null,
-        "source": "Payroll (via Direct Connection)",
-        "identity_information": {
-          "name": "Jane Doe",
-          "date_of_birth": "1990-04-01",
-          "address": {
-            "street": "123 Main St",
-            "county": "Anyshire",
-            "city": "Anycity",
-            "post_code": "AB12 3CD",
-            "country": "Countryland"
-          },
-          "email": "jane.doe@example.com",
-          "phone": "+1234567890",
-          "NI_number": "AB123456C"
-        },
-        "employment_information": {
-          "employer_name": "Acme Corp",
-          "role": "Software Developer",
-          "type": "Full_Time",
-          "status": "Active",
-          "start_date": "2018-06-01",
-          "leave_date": null,
-          "employer_tax_reference": "246/JD135",
-          "is_director": false
-        },
-        "income_information": {
-          "pay_date": "2024-02-15",
-          "pay_interval_start": "2024-02-01T00:00:00.000Z",
-          "pay_interval_end": "2024-02-15T00:00:00.000Z",
-          "pay_frequency": "Weekly",
-          "earnings": {
-            "gross_pay": "2000.00",
-            "net_pay": "1500.00",
-            "base_salary": "1900.00",
-            "bonus": "100.00",
-            "fixed_pay_total": "1900.00",
-            "variable_pay_total": "100.00",
-            "earning_elements": [
-              {
-                "type": "Bonus",
-                "amount": "100.00",
-                "is_fixed": false,
-                "is_after_tax": false,
-                "is_after_ni": false,
-                "is_bik": false
-              }
-            ],
-            "year_to_date": {
-              "gross_pay": "24000.00",
-              "net_pay": "18000.00",
-              "total_tax_paid": "3600.00",
-              "total_ni_paid": "1800.00",
-              "total_taxable_earnings": "24000.00",
-              "tax_year": 2024
-            },
-            "rolling_12m_income": {
-              "gross_pay": "104000.00",
-              "net_pay": "78000.00"
-            }
-          },
-          "deductions": {
-            "income_tax": "300.00",
-            "employee_ni": "150.00",
-            "employee_pension": "50.00",
-            "total_deductions": "500.00",
-            "loan_deductions": "0.00",
-            "deductions_elements": [
-              {
-                "type": "Pension",
-                "amount": "50.00"
-              }
-            ]
-          },
-          "tax_code": "1257L"
-        }
-      }
-    ]
-  }
-}
-```
-
-### Bank Statement Webhook Example
-
-Example of a `user-bank-statement-submitted` webhook request body configured with `include_payload` enabled.
-
-The `document_external_ids` array contains the external IDs provided during upload, if any.
-When `include_payload` is enabled, the `payload` object contains the full bank statement
-submission data including extracted account information, balances, and transactions.
-
-```json
-{
-  "event": "user-bank-statement-submitted",
-  "user_id": "e9b7676b-f107-429c-8d17-cf3fd1362fd3",
-  "timestamp": "2024-04-17T13:56:03.277Z",
-  "document_external_ids": ["ext-stmt-2024-01"],
-  "payload": {
-    "bank_statement_submissions": [
-      {
-        "id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
-        "created_at": "2024-04-17T13:56:03.118Z",
-        "document_id": "a9249254-ab10-4a2d-b709-eda95f5ecd59",
-        "document_external_id": "ext-stmt-2024-01",
-        "document_filename": "hsbc-january-2024.pdf",
-        "currency": "GBP",
-        "bank_account_id": "f2d985e8-e77d-334f-bd3e-bee1a4057e8b",
-        "account_information": {
-          "account_holder_name": "JANE DOE",
-          "account_number": "12345678",
-          "sort_code": "12-34-56",
-          "bank_name": "HSBC",
-          "iban": null
-        },
-        "period": {
-          "start_date": "2024-01-01",
-          "end_date": "2024-01-31"
-        },
-        "balance_information": {
-          "opening_balance": "1000.00",
-          "closing_balance": "1250.00"
-        },
-        "transactions": [
-          {
-            "date": "2024-01-15",
-            "description": "Salary Payment",
-            "amount": "2500.00",
-            "type": "credit"
-          },
-          {
-            "date": "2024-01-20",
-            "description": "Rent",
-            "amount": "1250.00",
-            "type": "debit"
-          }
-        ],
-        "bank_statement_probability": 0.95
-      }
-    ]
-  }
-}
-```
+  </Accordion>
+</AccordionGroup>

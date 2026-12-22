@@ -3,10 +3,142 @@ title: "Gov Connect"
 description: "Applicants share their HMRC record, including self-employed income."
 ---
 
-{/* PLACEHOLDER: replace this page before the pull request merges. */}
+With Gov Connect, the applicant signs in to HMRC and agrees to share their tax record. You see their income for each tax year, straight from HMRC.
 
-<Note>**Still to write.** This page is here so you can judge the menu.</Note>
+Use it for people who are self-employed, or whose income isn't only from a job, such as pensions, property or dividends. HMRC gives yearly totals. If you need to see each payday, use a payroll product as well.
 
-**It will cover:** When to use HMRC data, what the applicant does, how tax-year results differ from payroll, and how to try it.
+## How it works
 
-**Until then:** [Gov Connect in the sandbox](/sandbox#path-4-gov-connect-hmrc)
+1. **The applicant chooses HMRC.** They say whether they're employed or self-employed.
+2. **They enter their NI number**, if you haven't already sent it.
+3. **They sign in to HMRC** and agree to share. This happens on HMRC's own site, so neither you nor Teal sees their password.
+4. **Teal collects their record**, and they come back to check and share it.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose how you earn.** HMRC keeps these records separately, so this decides which one opens."><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Enter an NI number.** Skipped if you sent it when you added the applicant."><img src="/images/screens/hmrc-ni-number.webp" alt="Enter your National Insurance number, with a test number filled in" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Check and share.** After signing in to HMRC, they see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2024/25 and 2025/26" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+### How it compares with payroll
+
+| | Gov Connect | Payroll products |
+|---|---|---|
+| **Income covered** | Jobs, self-employment, pensions, property, dividends and more | Jobs |
+| **Detail** | Totals for each tax year | Every payment |
+| **Period** | Every tax year HMRC returns, whatever number of months you asked for | The months you ask for |
+| **Good for** | Self-employed and mixed income | Recent pay from a job |
+
+## What you need to decide
+
+| Decision | What to know |
+|---|---|
+| **Is it for everyone?** | You can turn it on for all applicants or, with the API, only for some. |
+| **What if they can't sign in to HMRC?** | Turn on another product too, so they have a choice. |
+| **Will you check again later?** | [Recurring checks](/recurring-checks) work with Gov Connect. The applicant needs to give a recurring authorisation. |
+
+### Turn it on
+
+In the Console, open **Integration**, then **Configuration**. Tick **HMRC** and click **Publish changes**. It's off until you do this.
+
+## Try it in the sandbox
+
+Meet **Nadia Holt**: employed, with one job. Turn on **HMRC** first.
+
+<Note>The NI number alone decides the result, so use it exactly. For a self-employed applicant, use `QQ000002A` instead.</Note>
+
+<Tabs>
+  <Tab title="Hosted webapp">
+
+1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**:
+
+   | Field | Value |
+   |---|---|
+   | Forename | Nadia |
+   | Surname | Holt |
+   | Date of birth | 1 January 1990 |
+   | NI number | QQ000001A |
+   | Postcode | ZZ99 9ZZ |
+   | Payroll months | 12 |
+
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+3. Continue until you can choose HMRC, then pick the employed option.
+4. A test page stands in for HMRC. Click **Continue** there. You don't need an HMRC account, so don't enter real details.
+5. Go back to the first window and click **Confirm and share**.
+
+</Tab>
+  <Tab title="API">
+
+1. Follow [User Setup](/sandbox#user-setup) to create Nadia and record her authorisation. Use the details in the other tab.
+2. Start the HMRC sign-in.
+
+   ```bash
+   curl --request POST \
+     --url https://api.sandbox.goteal.co/accounts \
+     --header 'Content-Type: application/json' \
+     --header 'X-API-KEY: <api-key>' \
+     --data '{
+       "user_id": "<user_id>",
+       "payroll_provider": "hmrc_untied",
+       "extra_login_params": { "flow": "non_mtd" }
+     }'
+   ```
+
+   For someone self-employed, send `"flow": "mtd"`.
+
+3. Open the `authorization_url` from the response in a browser, and click **Continue** on the test page.
+4. Wait for the `user-gov-connect-data-submitted` [webhook](/api-reference/webhooks), then read the result.
+
+   ```bash
+   curl --request GET \
+     --url https://api.sandbox.goteal.co/gov-connect/<user_id> \
+     --header 'X-API-KEY: <api-key>'
+   ```
+
+  </Tab>
+</Tabs>
+
+You get one result for each tax year. The figures are always the same, and the tax years follow today's date:
+
+| Applicant | Last full tax year | This tax year so far |
+|---|---|---|
+| Employed (`QQ000001A`) | £34,800 taxable pay, £4,870 tax | £17,400 taxable pay, £2,435 tax |
+| Self-employed (`QQ000002A`) | £41,200 turnover, £9,800 expenses | £20,600 turnover, £4,900 expenses |
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="When something goes wrong">
+
+| What happens | In the hosted webapp | In the API | Test NI number |
+|---|---|---|---|
+| The applicant doesn't agree to share | They can try again or choose another way | The account becomes `Failed` | `QQ000003A` employed, `QQ000004A` self-employed |
+| They close the HMRC window | They can open it again | The account stays `Pending` | |
+| HMRC has no record | There's no HMRC income to share | The account is `Authorised`, with no results and no webhook | `QQ000005A` employed, `QQ000006A` self-employed |
+| HMRC isn't available | They can choose another way | `502` | `QQ000007A` |
+| Their details don't match HMRC's | They're asked to check their details | `422` | |
+
+  </Accordion>
+  <Accordion title="Missing months">
+
+HMRC doesn't show individual paydays. In the hosted webapp, an employed tax year from HMRC still counts as covering its months, so the applicant isn't asked for them again. Self-employed income doesn't.
+
+  </Accordion>
+  <Accordion title="When figures change">
+
+HMRC figures can change during the year. If they do, you get a new result and the earlier one stays in the list. Use the one with the latest `created_at` for each account and tax year. Don't add them together.
+
+To ask for the latest figures, use [`POST /gov-connect/entries/connections`](/api-reference/gov-connect/connections-create) with the applicant's `token`.
+
+  </Accordion>
+  <Accordion title="API settings and redirects">
+
+| Setting | What it does |
+|---|---|
+| `hmrc_enabled` | Turns Gov Connect on or off, for all new applicants or for one |
+| `extra_login_params.flow` | `non_mtd` for employed, `mtd` for self-employed |
+
+After signing in, an employed applicant sees a page that tells them to go back. A self-employed applicant returns to your `client_callback_url`, with `user_id`, `account_id` and `provider` added, plus `error` if it didn't work.
+
+  </Accordion>
+</AccordionGroup>

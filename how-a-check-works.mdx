@@ -14,7 +14,7 @@ Teal has four products, and each one gets income from a different place. You can
     Send their name, date of birth and postcode. Add their National Insurance (NI) number if you have it.
   </Step>
   <Step title="Get their authorisation">
-    Teal can't collect anything without it, whichever product you use. You can use Teal's standard wording or your own. See [Authorisations](/authorisations).
+    Teal can't collect anything without it, whichever product you use. The hosted webapp asks for it on the first screen. See [Authorisations](/authorisations).
   </Step>
   <Step title="Look for a direct match">
     [Direct Connections](/direct-connections) searches payroll systems for their pay.
@@ -44,9 +44,9 @@ The hosted webapp is a set of ready-made screens that you send to the applicant 
 - **Some months missing:** Teal shows which months, and asks for another source. They can also finish without them.
 - **Nothing left to try:** the check ends, and your team decides what to do next.
 
-<Frame caption="**Fill in the missing months.** The applicant only sees the products you've turned on.">
-  <img src="/images/how-a-check-works/missing-months.webp" alt="We're missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} />
-</Frame>
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**Fill in the missing months.** The applicant only sees the products you have turned on."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+</div>
 
 If you use the API without the hosted webapp, you decide the order. You can use just one product, or start with Gov Connect for someone who's self-employed.
 
@@ -62,8 +62,8 @@ Recurring checks work with Direct Connections, User Connections and Gov Connect.
 
 ## What you get back
 
-- **Pay and employment:** Direct Connections, User Connections and payslips all return the [same format](/introduction#standardized-output), so you only build for it once.
-- **HMRC income:** Gov Connect returns totals by tax year, in its own format. It can't show which individual months were paid.
+- **Pay and employment:** Direct Connections, User Connections and payslips all return the [same format](/data), so you only build for it once.
+- **HMRC income:** Gov Connect returns totals by tax year, in its own format. It doesn't show each payment.
 
 Every pay record says which product it came from.
 

@@ -12,15 +12,15 @@ Use it when [Direct Connections](/direct-connections) can't find the applicant, 
 You send the applicant a link to the hosted webapp. They give their authorisation, and Teal checks Direct Connections first. If their pay isn't found, they connect their payroll:
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**1. Find your employer.** Most people know their employer, not their payroll provider."><img src="/images/user-connections/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Choose the payroll.** Teal shows the providers that employer uses."><img src="/images/user-connections/choose-payroll.webp" alt="Which payroll does the employer use: a list with one payroll provider" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** They use the same details as for their payslips."><img src="/images/user-connections/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**4. Enter a code.** Only if their payroll provider asks for one."><img src="/images/user-connections/enter-code.webp" alt="Code screen asking for three characters of the applicant's PIN" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**1. Find your employer.** Most people know their employer, not their payroll provider."><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Choose the payroll.** Teal shows the providers that employer uses."><img src="/images/screens/choose-payroll.webp" alt="Which payroll does the employer use: a list with one payroll provider" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** They use the same details as for their payslips."><img src="/images/screens/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Enter a code.** Only if their payroll provider asks for one."><img src="/images/screens/enter-code.webp" alt="Code screen asking for three characters of the applicant's PIN" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 **5. Check and share.** The applicant checks their details and clicks **Confirm and share** to finish.
 
-Teal collects the pay as soon as the sign-in and any code are accepted, so you can see it before the applicant finishes step 5. You get their pay, employer and employment details in the [same format](/introduction#standardized-output) as Direct Connections. How much detail there is depends on the payroll provider.
+Teal collects the pay as soon as the sign-in and any code are accepted, so you can see it before the applicant finishes step 5. You get their pay, employer and employment details in the [same format](/data) as Direct Connections. How much detail there is depends on the payroll provider.
 
 ## What you need to decide
 
@@ -65,7 +65,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 5. Sign in as `scraper-full-window` with any password, then enter the code `123`. The username decides which pay comes back. Sara's pay now appears on her page in the Console.
 6. Click **Confirm and share** to finish. If you see **Add your bank statements**, you can ignore it.
 
-  </Tab>
+</Tab>
   <Tab title="API">
 
 1. Follow [User Setup](/sandbox#user-setup) to create the applicant and record their authorisation. Use these details exactly:

@@ -1,12 +1,76 @@
 ---
 title: "Affordability"
-description: "Estimate what an applicant spends each month, next to what they earn."
+description: "See what an applicant spends each month, next to what they earn."
 ---
 
-{/* PLACEHOLDER: replace this page before the pull request merges. */}
+Income tells you what an applicant earns. Affordability helps you see what's left after their usual spending. Teal can ask the applicant for bank statements, once their income has been found.
 
-<Note>**Still to write.** This page is here so you can judge the menu.</Note>
+This is an optional extra. Teal gives you the figures, and you make the decision. Bank statements never replace the income check.
 
-**It will cover:** The ways to estimate spending, what each one needs from the applicant, and how to turn it on.
+## How it works
 
-**Until then:** [ONS expenditure](/api-reference/expenditure/ons)
+1. **You turn on bank statements.** It applies to new applicants.
+2. **Teal finds the applicant's income** in the usual way. See [How a check works](/how-a-check-works).
+3. **The applicant adds their statements.** They upload PDFs from their bank, or continue without them.
+4. **Teal reads them.** You get the account details, balances and transactions.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**Add bank statements.** The applicant can continue without them, so a check never gets stuck here."><img src="/images/screens/add-bank-statements.webp" alt="Add your bank statements: a box to choose PDFs of up to 5 MB each, and a button to continue without bank statements" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## What you need to decide
+
+| Decision | What to know |
+|---|---|
+| **Do you need spending data?** | It adds a step for the applicant. Skip it if income is enough for your decision. |
+| **What if they skip it?** | You still get their income. Decide whether your team will follow up. |
+
+### Turn it on
+
+In the Console, open **Integration**, then **Configuration**. Tick **Bank statements**, and choose **Bank statements** under **Affordability**. Then click **Publish changes**.
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="Read the results">
+
+When at least one statement has been read, Teal sends a `user-bank-statement-submitted` [webhook](/api-reference/webhooks). Then read them with [`GET /bankstatements/{user_id}`](/api-reference/documents/bank-statements-get):
+
+```bash
+curl --request GET \
+  --url https://api.sandbox.goteal.co/bankstatements/<user_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+  </Accordion>
+  <Accordion title="What the applicant can upload">
+
+- PDFs downloaded from their bank, up to 5 MB each and 12 at a time.
+- One statement or more for each bank account.
+- No password-protected files.
+
+To upload from your own screens, use [`PUT /documents/bank-statements`](/api-reference/documents/bank-statements-upload) with the applicant's token, not your API key.
+
+  </Accordion>
+  <Accordion title="ONS estimates (sandbox)">
+
+Instead of asking the applicant, you can estimate typical household spending from Office for National Statistics (ONS) figures. It uses the applicant's pay, date of birth and postcode, so they don't have to do anything.
+
+In the Console, this option is only available in the sandbox. Talk to us before you plan to use it with real applicants.
+
+See [ONS expenditure](/api-reference/expenditure/ons) for the call and what comes back.
+
+  </Accordion>
+  <Accordion title="API settings">
+
+Change these with [`PATCH /configuration`](/api-reference/configuration/update).
+
+| Setting | What it does |
+|---|---|
+| `bank_statement_enabled` | Lets applicants add bank statements. Turn this on first |
+| `affordability_mode` | `off` for no affordability step, or `bank` to ask for bank statements |
+
+If you set `affordability_mode` to `bank` while `bank_statement_enabled` is off, you get a `400`.
+
+  </Accordion>
+</AccordionGroup>

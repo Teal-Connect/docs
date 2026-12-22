@@ -1,36 +1,28 @@
 ---
 title: "Sandbox"
-description: "Test Teal on the sandbox: the demo personas, four happy paths and the result to expect from each"
+description: "Test each product from start to finish, and see what to expect."
 ---
 
-{/*
-  Teal-Connect/docs#163 (for #160). Written for the sandbox with the mock set on (product#122): merge on the day
-  sandbox-2's mock set goes live. Facts checked against payroll-api master 93a392bad (mock-provider README,
-  direct-personas.json, ScraperPersonas, UntiedPersonas, DemoPayslips) and compose-payroll-api master 1842fc5
-  (README "Sandbox provider list", payroll-api/sandbox-mock-set/payroll-api.conf, haproxy-backend-sandbox.cfg) plus
-  compose-payroll-api#288 (public demo payslip route).
-  Screens come from the unpublished staging-lucho baseline candidate of docs#161 and are refreshed from the journey
-  gallery (docs#168) once it is published. Placeholder format: SCREEN: <surface> <journey> <screen id>  /  VIDEO: <surface> <journey>
-*/}
+The sandbox is a safe copy of Teal, where every applicant and payment is made up. Nothing in it reaches a real payroll provider or HMRC, so you can try anything.
 
-## Journeys at a glance
+This is the detailed guide for developers, with every call and response. For a quicker look at one product, use the **Try it in the sandbox** section on its page.
 
-On the sandbox, Direct Connections, payroll sign-ins, HMRC and payslip reading are answered by Teal's test personas, not by real providers: named applicants whose data you know in advance, with pay dates counted back from today, so a 12-month check always finds 12 months.
+## Choose a path
 
-Pick a path. Each can be run through the API with your API key, or in the hosted webapp by opening the user's `webapp_link`.
+Each path uses a [test persona](/journeys/personas): a made-up applicant who always gives the same result. Their pay is dated from today, so it never goes out of date. You can run each path through the API, or as the applicant in the hosted webapp.
 
-| # | Journey | Persona | You enter | What comes back | Webhook |
+| # | Path | Persona | You enter | What comes back | Webhook |
 |---|---|---|---|---|---|
 | 1 | [Direct Connections](#path-1-direct-connections) | Hannah Price (`demo-two-jobs`) | Her name, date of birth, NI number and postcode | `201` with two jobs: monthly pay from Lumio Technologies and weekly pay from Tesco, 12 months each. No sign-in | `user-payroll-submitted` |
 | 2 | [User Connections](#path-2-user-connections) | Daniel Moore (`demo-job-change`) | CGI iPayView sign-in `demo-daniel-riverside`, any password, code `123` | `201` with the account `MfaRequired`, then `Authorised`: his new job at Riverside Care Group | `user-payroll-submitted` |
 | 3 | [Doc Scan (payslip upload)](#path-3-doc-scan-payslip-upload) | Hannah Price, or Priya Shah (`demo-missing-months`) | The persona's demo payslip PDFs | `201` with one payroll submission per payslip | none |
 | 4 | [Gov Connect (HMRC)](#path-4-gov-connect-hmrc) | `hmrc-employed-authorised`, or `hmrc-self-employed-authorised` | NI number QQ000001A with flow `non_mtd`, or QQ000002A with flow `mtd` | `201` with the account `Pending` and an `authorization_url`, then the income under `GET /gov-connect/{user_id}` | `user-gov-connect-data-submitted` |
 
-To see what an applicant sees for each Console setup, and to replay any journey screen by screen, use the [journey gallery](/journeys/gallery). For test personas and what to enter for each, see [Test personas](/journeys/personas).
+To see every screen an applicant can go through, use the [journey gallery](/journeys/gallery).
 
 ## Demo personas
 
-Three applicants tell the sandbox story. Their pay is fictional and dated from today.
+These three applicants cover most of what you need to test.
 
 | Persona | Applicant | NI number | Born | Postcode | Story |
 |---|---|---|---|---|---|
@@ -80,7 +72,7 @@ curl --request GET \
   --output lumio-technologies-ltd-2026-11.pdf
 ```
 
-The slugs are `demo-two-jobs`, `demo-job-change` and `demo-missing-months`; any other slug or file answers `404`. Upload the PDFs as in [path 3](#path-3-doc-scan-payslip-upload).
+The slugs above are `demo-two-jobs`, `demo-job-change` and `demo-missing-months`. Other Direct Connections personas have payslips too: use the persona's name from the [test personas](/journeys/personas), and add `?months=2` to choose how many months (1 to 24). Upload the PDFs as in [path 3](#path-3-doc-scan-payslip-upload).
 
 ## Other test personas
 
@@ -100,13 +92,11 @@ For User Connections, the sign-in name picks the persona and any password works.
 
 ## Sandbox test pages
 
-Two journeys send the applicant to a page that stands in for a real website: the HMRC consent page of the Gov Connect path, and the payroll provider sign-in page of the OAuth provider (Newpayroll). On sandboxes both pages are public and branded "Teal sandbox — test page".
+Two paths send the applicant to a page that stands in for a real website: the HMRC page in the Gov Connect path, and the sign-in page of a test payroll provider called Newpayroll. Both say that they're a Teal sandbox test page.
 
 - They are Teal test simulations. They are not HMRC, not Government Gateway and not a real payroll provider, and none of those runs them.
 - Do not enter real credentials or personal data on them.
-- You do not need an account anywhere to use them: follow the page's instructions. On the payroll sign-in page, the sign-in name `oauth-consent` consents, `oauth-cancel` cancels and `oauth-provider-error` fails.
-
-![The Teal sandbox HMRC test page: a banner saying it is a test simulation, and the heading HMRC consent simulation: accepted](/images/sandbox/hmrc-test-page.png)
+- You do not need an account anywhere to use them: follow the page's instructions. On the payroll sign-in page, the sign-in name `oauth-consent` agrees to share, `oauth-cancel` cancels and `oauth-provider-error` fails.
 
 ## Providers
 
@@ -132,7 +122,7 @@ For pay across the window, use CGI iPayView or Brightpay Cloud; the ADP, Employm
 
 Before you begin testing, ensure you have the following:
 
-- An API key for authentication: please ask your Teal connection to supply you with an API key
+- An API key for authentication: an admin creates one in the sandbox Console, under **Integration**, then **API keys**
 - A callback URL for receiving webhook notifications: generate your URL in [webhook.site](https://webhook.site/)
 
 ### Webhooks Setup `/webhooks`
@@ -174,8 +164,6 @@ Replace the `url` with your own webhook.site address: the sandbox refuses a URL 
 }
 ```
 
-![Console Create webhook dialog for the user-payroll-submitted event, with an error message because the URL could not be resolved](/images/sandbox/console-webhook-create-refusal.png)
-
 ### Configure Client Settings `/configuration`
 
 Configure client-wide settings. The happy paths need the sources they use switched on: `payroll_connections_enabled` for path 2, `payslip_upload_enabled` for path 3 and `hmrc_enabled` for path 4. Direct Connections (path 1) are always on. `PATCH` changes only the fields you send.
@@ -211,11 +199,7 @@ curl --request PATCH \
   in sandbox you can test the `HOURLY` frequency (not available in production).
 </Note>
 
-The same settings are in the console:
-
-![Console Configuration page with months of income and supporting document settings, and a change not yet published](/images/sandbox/console-configuration-products.png)
-
-![Console Preview the journey dialog listing the steps applicants go through](/images/sandbox/console-journey-preview.png)
+You can change the same settings in the Console: open **Integration**, then **Configuration**.
 
 ## User Setup
 
@@ -285,7 +269,7 @@ The `token` is the bearer token of the calls marked Bearer below; every other ca
 
 #### Authorisation Terms Request `/authorisations`
 
-Before connecting a payroll account, users must accept your terms and conditions. This request records the user's consent. In the hosted webapp the applicant does this on the consent screen.
+Teal can't collect any income until the applicant has authorised it. This call records that they have. In the hosted webapp, they do it on the first screen, so you don't need this call. See [Authorisations](/authorisations).
 
 ```bash
 curl --request POST \
@@ -415,15 +399,13 @@ What to expect:
 
 #### Webapp
 
-Open the `webapp_link` of the user. The applicant sees the consent screen, the summary of the payroll found and the done screen.
+Open the `webapp_link` of the user. The applicant authorises the check, sees what was found and confirms.
 
-![Webapp consent screen: share your income with the client](/images/sandbox/webapp-direct-match-consent.png)
-
-![Webapp summary screen listing the payroll found for each employer](/images/sandbox/webapp-direct-match-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-direct-match-done.png)
-
-{/* VIDEO: webapp direct-match */}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**Authorise.** The first screen in every check."><img src="/images/screens/share-your-income.webp" alt="Share your income with Northgate Loans" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Check and share.** They see what was found."><img src="/images/screens/check-and-share.webp" alt="Check what you will share" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Done.** Shown when you have no return address."><img src="/images/screens/done.webp" alt="Done: your income has been shared" style={{ width: "220px" }} /></Frame></div>
+</div>
 
 ### Path 2: User Connections
 
@@ -544,31 +526,16 @@ Returns `201 Created` when at least one submission was retrieved, or `200 OK` wi
 
 #### Webapp
 
-Open the `webapp_link`. The applicant gives consent, enters their NI number, chooses the employer, signs in (and enters the code `123` for CGI) and reaches the summary.
+Open the `webapp_link`. The applicant authorises the check, chooses their employer, signs in (and enters the code `123` for CGI), then confirms.
 
-The screens below are the `uc-connect` journey of the [journey gallery](/journeys/gallery), walked with an applicant the Direct Connections do not find (`direct-mismatched-identity`), the employer Department for Environment, Food and Rural affairs (CGI iPayView) and the sign-in `scraper-full-window`.
+In the sandbox, search for **Department for Environment, Food and Rural affairs**, whoever the persona works for, and choose **CGI iPayView**.
 
-![Webapp consent screen](/images/sandbox/webapp-uc-connect-consent.png)
-
-{/* SCREEN: webapp uc-connect ninCapture */}
-
-![Webapp screen to find the applicant's employer](/images/sandbox/webapp-uc-connect-connect.png)
-
-![Webapp screen to pick the payroll provider the employer uses](/images/sandbox/webapp-uc-connect-employer-payroll.png)
-
-![Webapp payroll sign-in form with username and password fields](/images/sandbox/webapp-uc-connect-signin.png)
-
-![Webapp summary screen listing the pay found through the connected payroll](/images/sandbox/webapp-uc-connect-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-uc-connect-done.png)
-
-{/* VIDEO: webapp uc-connect */}
-
-In the console, an applicant that connects payroll only is created like this, and a share link opens the connection for them:
-
-![Console Create new user dialog with name, date of birth and postcode](/images/sandbox/console-applicant-create.png)
-
-{/* SCREEN: console applicant-share-link applicant-share-link--connection-link */}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Find the employer.**"><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Choose the payroll.**"><img src="/images/screens/choose-payroll.webp" alt="Which payroll does the employer use" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Sign in** with the test user name."><img src="/images/screens/sign-in.webp" alt="Payroll sign-in form" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Enter the code** 123."><img src="/images/screens/enter-code.webp" alt="Code screen asking for three characters" style={{ width: "220px" }} /></Frame></div>
+</div>
 
 ### Path 3: Doc Scan (payslip upload)
 
@@ -680,27 +647,17 @@ What to expect: status `201`, one payroll submission per payslip (three for Priy
 
 #### Webapp
 
-Open the `webapp_link`. The applicant gives consent, enters their NI number, uploads the payslips and reaches the summary.
+Open the `webapp_link`. The applicant authorises the check, uploads the payslips and confirms. They're only asked to upload when there's no match or some months are missing, so use Priya here, not Hannah.
 
-![Webapp consent screen](/images/sandbox/webapp-payslips-only-consent.png)
-
-{/* SCREEN: webapp payslips-only ninCapture */}
-
-![Webapp screen to choose payslip PDFs to upload](/images/sandbox/webapp-payslips-only-upload.png)
-
-![Webapp summary screen showing pay read from the uploaded payslips](/images/sandbox/webapp-payslips-only-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-payslips-only-done.png)
-
-{/* VIDEO: webapp payslips-only */}
-
-In the console, an applicant that uploads documents only is created like this:
-
-{/* SCREEN: console applicant-create applicant-create--doc-scan-only */}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.**"><img src="/images/screens/missing-months.webp" alt="We are missing a few months, with an option to upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Add the demo payslips.**"><img src="/images/screens/add-payslips.webp" alt="Add your payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Check and share.**"><img src="/images/screens/check-and-share-payslips.webp" alt="Check what you will share: payslips" style={{ width: "220px" }} /></Frame></div>
+</div>
 
 ### Path 4: Gov Connect (HMRC)
 
-Persona `hmrc-employed-authorised`, or the self-employed variant `hmrc-self-employed-authorised`. Journey `employed-hmrc-only`. The applicant authorises HMRC data sharing at a test page and Teal retrieves their income. The NI number picks the persona.
+Persona `hmrc-employed-authorised`, or `hmrc-self-employed-authorised` for someone self-employed. The applicant authorises HMRC data sharing at a test page and Teal retrieves their income. The NI number picks the persona.
 
 | Persona | Applicant | NI number | Flow |
 |---|---|---|---|
@@ -709,7 +666,7 @@ Persona `hmrc-employed-authorised`, or the self-employed variant `hmrc-self-empl
 | `hmrc-self-employed-state-benefits` | Hmrc Persona11, born 1957-09-12, postcode ZZ99 9ZZ | QQ000011A | `mtd` |
 | `hmrc-employed-pensioner` | Hmrc Persona12, born 1955-03-15, postcode ZZ99 9ZZ | QQ000012A | `non_mtd` |
 
-The HMRC consent page of the sandbox is a "Teal sandbox — test page", not HMRC. HMRC must be enabled (`hmrc_enabled`), and the applicant's details come from the user, so create the user with the persona's NI number.
+In the sandbox, a Teal test page stands in for HMRC. HMRC must be enabled (`hmrc_enabled`), and the applicant's details come from the user, so create the user with the persona's NI number.
 
 | Step | Call | Auth | Expected |
 |---|---|---|---|
@@ -717,7 +674,7 @@ The HMRC consent page of the sandbox is a "Teal sandbox — test page", not HMRC
 | 2 | `POST /user-tokens` | API key | `201` |
 | 3 | `POST /authorisations` | API key | `201` |
 | 4 | `POST /accounts` with `payroll_provider` `hmrc_untied` | API key | `201`, `status` `Pending`, `authorization_url` |
-| 5 | open `authorization_url` in a browser | | the "Teal sandbox — test page" |
+| 5 | open `authorization_url` in a browser | | the Teal test page for HMRC |
 | 6 | webhook | | `user-gov-connect-data-submitted` |
 | 7 | `GET /gov-connect/{user_id}` | API key | `200`, `gov_connect_submissions` |
 
@@ -774,7 +731,7 @@ curl --request POST \
 }
 ```
 
-Send the user to the `authorization_url`. On a sandbox it opens the "Teal sandbox — test page" for HMRC, not HMRC: follow its confirm button to authorise.
+Send the user to the `authorization_url`. In the sandbox it opens a Teal test page, not HMRC. Click **Continue** to authorise.
 
 **Employed (`non_mtd`, `hmrc-employed-authorised`)**
 
@@ -794,7 +751,7 @@ Other NI numbers give other HMRC outcomes (for example QQ000003A, `hmrc-employed
 
 #### Retrieve HMRC Income `/gov-connect/{user_id}`
 
-Once the account is authorised, income data is fetched automatically. Retrieve the stored Gov Connect income submissions for a user (MTD shape).
+Once the account is authorised, income data is fetched automatically. There's one submission for each tax year, so expect two for this persona.
 
 ```bash
 curl --request GET \
@@ -802,15 +759,15 @@ curl --request GET \
   --header 'X-API-KEY: <api-key>'
 ```
 
-**Response Example** (shortened):
+**Response Example** (shortened to one of the two):
 
 ```json
 {
   "pagination": {
     "limit": 100,
     "offset": 0,
-    "count": 1,
-    "total_count": 1
+    "count": 2,
+    "total_count": 2
   },
   "gov_connect_submissions": [
     {
@@ -867,25 +824,13 @@ Returns `201 Created` with `{"income_submissions_count": N}` when data is retrie
 
 #### Webapp
 
-Open the `webapp_link`. The applicant gives consent, enters their NI number, chooses HMRC, authorises at the HMRC test page and reaches the summary.
+Open the `webapp_link`. The applicant authorises the check, chooses HMRC, clicks **Continue** on the test page and confirms. They're asked for an NI number only if you didn't send one.
 
-![Webapp consent screen](/images/sandbox/webapp-employed-hmrc-only-consent.png)
-
-{/* SCREEN: webapp employed-hmrc-only ninCapture */}
-
-![Webapp screen asking whether the applicant is employed or self-employed](/images/sandbox/webapp-employed-hmrc-only-hmrc-entry.png)
-
-![The Teal sandbox HMRC test page: a banner saying it is a test simulation, and the heading HMRC consent simulation: accepted](/images/sandbox/hmrc-test-page.png)
-
-![Webapp summary screen showing HMRC verified income by tax year](/images/sandbox/webapp-employed-hmrc-only-summary.png)
-
-![Webapp done screen after the applicant confirms](/images/sandbox/webapp-employed-hmrc-only-done.png)
-
-{/* VIDEO: webapp employed-hmrc-only */}
-
-In the console, an applicant that connects HMRC only is created like this:
-
-{/* SCREEN: console applicant-create applicant-create--gov-connect-only */}
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose how you earn.**"><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Enter the NI number,** if you did not send it."><img src="/images/screens/hmrc-ni-number.webp" alt="Enter your National Insurance number" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Check and share.**"><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC tax years" style={{ width: "220px" }} /></Frame></div>
+</div>
 
 ## General Data Retrieval
 
@@ -943,8 +888,6 @@ Hannah Price has about 64 submissions for 12 months (12 monthly, about 52 weekly
 
 ## WebApp Usage
 
-Teal's webapp can be tested by accessing `https://app.sandbox.goteal.co/` in the browser.
-
 ### Launching the webapp for a user
 
 When you create a user token via `POST /user-tokens`, the response includes a `webapp_link` field:
@@ -957,38 +900,11 @@ When you create a user token via `POST /user-tokens`, the response includes a `w
 }
 ```
 
-Open (or redirect the user to) the `webapp_link` URL. This establishes an authenticated session via a secure HttpOnly cookie and redirects the user into the webapp. No token appears in the final URL.
+Open the `webapp_link` exactly as it is, or send the applicant to it. It lasts seven days and works in one browser. Use a private window for each test, so that one applicant's session doesn't get in the way of another's.
 
 ### Embedding in an iframe
 
-When embedding the webapp in a cross-origin iframe, `SameSite=Lax` cookies are not available (all modern browsers block cross-site cookie access in iframes). The webapp handles this automatically via the **postMessage protocol**:
-
-1. The webapp loads and detects it is embedded (`window !== window.parent`).
-2. It posts `{ type: "teal:session_required" }` to the parent window (origin-restricted to the `callback_url`).
-3. The parent responds with `{ type: "teal:session_token", token: "<jwt>" }` using the `token` from the `/user-tokens` response.
-4. The webapp uses the token as an in-memory `Authorization: Bearer` credential for all API calls within that iframe session.
-
-Your parent page must include a message listener:
-
-```javascript
-window.addEventListener('message', (event) => {
-  if (event.origin !== 'https://app.yourdomain.goteal.co') return;
-  if (event.data?.type === 'teal:session_required') {
-    event.source.postMessage(
-      { type: 'teal:session_token', token: YOUR_JWT_TOKEN },
-      event.origin
-    );
-  }
-});
-```
-
-Set the iframe `src` to `https://app.<env>.goteal.co/?callback_url=<your-parent-origin>`. The `callback_url` parameter tells the webapp which origin to trust for the postMessage exchange.
-
-<Note>
-  The token is held in memory only — it is never persisted to cookies, localStorage, or sessionStorage within the iframe. The session lasts for the lifetime of the iframe. If the iframe is destroyed and re-created, the parent must respond to a new `teal:session_required` message.
-</Note>
-
-For clients that configure a `client_callback_url`, the webapp also communicates journey outcomes back to the parent page via `postMessage` (type: `teal:journey_outcome`).
+See [Put it inside your page](/hosted-webapp#put-it-inside-your-page) for the steps and code. In the sandbox, use `https://app.sandbox.goteal.co` as the address, and set your sandbox `client_callback_url` to the same domain as your test page.
 
 You can test the webapp with the [demo personas](#demo-personas) or any other from the [test persona index](/journeys/personas). The [journey gallery](/journeys/gallery) shows every journey screen by screen.
 

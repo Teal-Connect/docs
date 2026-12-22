@@ -3,10 +3,109 @@ title: "When a check fails"
 description: "What the applicant sees, what you get back, and what to do next."
 ---
 
-{/* PLACEHOLDER: replace this page before the pull request merges. */}
+Not every check finds income. Sometimes there's no match, a sign-in doesn't work, or a provider is down. This page shows what happens in each case, and what to do next.
 
-<Note>**Still to write.** This page is here so you can judge the menu.</Note>
+Two things to remember. No income found doesn't mean the applicant has no income. And a failed connection doesn't send a [webhook](/api-reference/webhooks), so read the response to your call.
 
-**It will cover:** Every way a check can end without income, by product, with the test persona that shows it.
+## What to do first
 
-**Until then:** [Test personas](/journeys/personas)
+| What happened | What to do |
+|---|---|
+| **No match** | Offer another product |
+| **Some months are missing** | Offer another product, or decide with what you have |
+| **The sign-in didn't work** | Let the applicant try again, or upload payslips |
+| **They said no or stopped** | Ask if they'd like to finish. Send a new link if the old one has expired |
+| **A provider is down** | Try again later, or offer another product |
+
+In the hosted webapp, Teal does most of this for you. It shows the applicant what went wrong and offers the products you've turned on.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**No match.** The applicant goes straight to another way to share."><img src="/images/screens/no-match.webp" alt="We could not find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Months missing.** They can add more, or finish without them."><img src="/images/screens/missing-months.webp" alt="We are missing a few months, with options to upload payslips or connect another payroll account" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Link expired.** They need a new link from you."><img src="/images/screens/link-expired.webp" alt="This link has expired: ask for a new link" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## Failures by product
+
+Each one has a test persona, so you can see it for yourself in the sandbox.
+
+<AccordionGroup>
+  <Accordion title="Direct Connections">
+
+| What happened | The applicant sees | The API returns | Try it with |
+|---|---|---|---|
+| No match | "We couldn't find your payroll records." | `201`, with no pay | Sara Chen-Morgan |
+| Some months missing | "We're missing a few months." | `201`, with the months it found | Grace Okafor |
+| A payroll system is down | The same as no match | `201`, with no pay | Sam Turner |
+
+If you use the API, call it again later. A payroll system that was down may have the applicant's pay.
+
+  </Accordion>
+  <Accordion title="User Connections">
+
+Search for **Department for Environment, Food and Rural affairs**, choose **CGI iPayView** and sign in with the username shown. Any password works, and the code is `123`.
+
+| What happened | The applicant sees | The API returns | Username |
+|---|---|---|---|
+| Wrong password | "That didn't work. Check your password." They also see how many tries are left | `401` | `scraper-wrong-password` |
+| Account locked | "Your CGI iPayView account may be locked. Reset your password, or upload payslips instead." | `401` | `scraper-locked` |
+| Wrong code | "That code didn't work. Check it and enter it again." | `401` | `scraper-wrong-code` |
+| Provider is down | "An unexpected error occurred. Please try again." | `500` | `scraper-outage` |
+| Too many requests to the provider | The same as when it's down | `500` | `scraper-rate-limited` |
+
+After a wrong password, send `POST /accounts` again. After a wrong code, the account stays open, so send the new code to the same account.
+
+  </Accordion>
+  <Accordion title="Doc Scan">
+
+| What happened | The applicant sees | The API returns |
+|---|---|---|
+| It isn't a payslip | "This file isn't a payslip. Remove it and add your payslip as a PDF." | `200`, with the file in `payslip_errors` |
+| Teal can't read it | "We couldn't read that file. Download the payslip again as a PDF and try once more." | `200`, with the file in `payslip_errors` |
+| It has a password | The upload fails | `400` for the whole request |
+| It isn't a PDF, or it's too big | They're told before it uploads | `400` |
+
+If at least one file in the request was read, you get `201` instead of `200`. Check `payslip_errors` either way.
+
+  </Accordion>
+  <Accordion title="Gov Connect">
+
+Create an applicant born on 1 January 1990, with the postcode ZZ99 9ZZ and the NI number shown.
+
+| What happened | The applicant sees | The API returns | NI number |
+|---|---|---|---|
+| They didn't agree to share | "HMRC didn't share your records." | The account becomes `Failed` | `QQ000003A` employed, `QQ000004A` self-employed |
+| They closed the window | "You closed the HMRC window." | The account stays `Pending` | |
+| HMRC has no record | There's no HMRC income to share | The account is `Authorised`, with no results | `QQ000005A` employed, `QQ000006A` self-employed |
+| Their details don't match | "HMRC couldn't match your details." | `422` | |
+| HMRC isn't available | "HMRC employment sign-in isn't available right now." | `502` | `QQ000007A` |
+
+  </Accordion>
+</AccordionGroup>
+
+## Other reasons
+
+<AccordionGroup>
+  <Accordion title="The authorisation isn't valid">
+
+You get `403` when the applicant hasn't authorised the check, or their authorisation has expired or been revoked. A one-time authorisation lasts one day. Ask them again, or send a new link. See [Authorisations](/authorisations).
+
+  </Accordion>
+  <Accordion title="The product is turned off">
+
+You get `400` if you call a product that's off for that applicant. Applicants keep the settings they were created with, so turning a product on doesn't change the ones you already have.
+
+  </Accordion>
+  <Accordion title="The link doesn't work">
+
+A link lasts seven days and works in one browser. After that, or on another device, the applicant sees "This link has expired." Create a new one from the Console, or with [`POST /user-tokens`](/api-reference/users/tokens). What they've already shared is kept.
+
+  </Accordion>
+  <Accordion title="Your webhook didn't arrive">
+
+Teal sends each webhook once and doesn't try again. If you're expecting income and haven't heard, read the result with [`GET /payroll/{user_id}`](/api-reference/payroll/get) or [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get).
+
+  </Accordion>
+</AccordionGroup>
+
+For the error format and every status code, see [Errors](/build-with-the-api#go-deeper). Find each persona's details in the [test personas](/journeys/personas).

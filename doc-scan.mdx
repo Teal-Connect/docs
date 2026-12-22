@@ -3,10 +3,123 @@ title: "Doc Scan"
 description: "Applicants upload documents, and Teal reads the income from them."
 ---
 
-{/* PLACEHOLDER: replace this page before the pull request merges. */}
+With Doc Scan, the applicant uploads a document and Teal reads the details from it, so your team doesn't have to type them in. Payslips come back in the same format as payroll data.
 
-<Note>**Still to write.** This page is here so you can judge the menu.</Note>
+Use it when the applicant can't sign in to their payroll, or when some months are missing. It works for any employer, but the applicant needs their documents to hand.
 
-**It will cover:** When to ask for documents, which ones Teal reads (payslips, bank statements, P45, P60 and Universal Credit statements), what comes back, and how to try it.
+## How it works
 
-**Until then:** [Payslip upload in the sandbox](/sandbox#path-3-doc-scan-payslip-upload)
+1. **The applicant chooses to upload.** The hosted webapp offers it when there's no match or some months are missing.
+2. **They add their PDFs.** They can add several at once.
+3. **Teal reads each one.** If a file isn't a payslip or can't be read, they're told straight away and can add another.
+4. **They check and share.** If months are still missing, Teal lists them first.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.** Teal shows which months it still needs."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: October 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Add payslips.** Only PDFs work, without a password."><img src="/images/screens/add-payslips.webp" alt="Add your payslips: a box to choose PDFs of up to 1 MB each" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Check and share.** They see the months covered, not the amounts."><img src="/images/screens/check-and-share-payslips.webp" alt="Check what you will share: payslips from September to November 2026, and a Confirm and share button" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+### Which documents Teal reads
+
+| Document | What you get | When Teal asks for it |
+|---|---|---|
+| **Payslips** | Pay, employer and employment details | Months are missing |
+| **P45** | Leaving date, pay and tax from a past job | A job ended during the period you're checking |
+| **P60** | Pay and tax for a full tax year | Last tax year isn't covered |
+| **Universal Credit statement** | The monthly amount | The applicant isn't working, and no income was found |
+| **Bank statements** | Balances and transactions | You use [Affordability](/affordability), or it's the only way to share income |
+
+Each result has a **trust score** of High, Medium or Low. High means Teal found nothing to worry about. Use Medium and Low to decide which documents your team should look at.
+
+## What you need to decide
+
+| Decision | What to know |
+|---|---|
+| **Which documents will you accept?** | Payslips are on from the start. The rest are off until you turn them on. |
+| **What will you do with a Medium or Low score?** | Teal doesn't reject the document. Your team decides, and can open the original. |
+| **Will you check again later?** | Uploaded documents can't be repeated. Use another product for [recurring checks](/recurring-checks). |
+
+### Turn it on
+
+In the Console, open **Integration**, then **Configuration**. Tick **Payslips (Doc Scan)**, plus any other documents you need, and click **Publish changes**.
+
+## Try it in the sandbox
+
+Meet **Grace Okafor**: Direct Connections finds her pay, but her last two months are missing. Her payslips fill the gap.
+
+<Tabs>
+  <Tab title="Hosted webapp">
+
+1. Get her two payslips. Open [this list](https://api.sandbox.goteal.co/qa/mocks/demo-payslips/direct-gap-recent?months=2), then add each `url` to `https://api.sandbox.goteal.co` to download the PDF.
+2. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | Forename | Grace |
+   | Surname | Okafor |
+   | Date of birth | 5 October 1993 |
+   | NI number | QQ100007A |
+   | Postcode | SE15 4QL |
+   | Payroll months | 12 |
+
+3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+4. Continue past the first screen. When you see **We're missing a few months**, click **Upload your payslips** and add both files.
+5. Click **Confirm and share** to finish. Her page in the Console now shows all 12 months.
+
+</Tab>
+  <Tab title="API">
+
+1. Follow [User Setup](/sandbox#user-setup) to create Grace, get a user token and record her authorisation. Use the details in the other tab.
+2. Upload and submit her payslips. [Path 3 in the sandbox guide](/sandbox#path-3-doc-scan-payslip-upload) has each call to copy.
+
+You get a `201` with one entry in `payroll_submissions` for each payslip. Teal doesn't send a webhook for payslips, because you already have the result.
+
+  </Tab>
+</Tabs>
+
+<Note>Only use the test payslips in the sandbox. Your own PDFs won't be read properly there.</Note>
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="When something goes wrong">
+
+| What happens | In the hosted webapp | In the API |
+|---|---|---|
+| It isn't a payslip | The applicant is asked to remove it and add a payslip | The file is listed in `payslip_errors` |
+| Teal can't read the file | They're asked to download it again as a PDF | The file is listed in `payslip_errors` |
+| It isn't a PDF, or it's too big | They're told before it uploads | `400` |
+| It has a password | The upload fails | `400` for the whole request |
+| It's from the wrong month | It's accepted, and the month stays missing | It's accepted |
+
+You get `201` if at least one file was read, and `200` if none were. Always check the errors list.
+
+  </Accordion>
+  <Accordion title="File limits">
+
+Files must be PDFs without a password. You can send up to 12 in one API request.
+
+| Document | Hosted webapp | API |
+|---|---|---|
+| Payslips | 12 files, 1 MB each | 2 MB each |
+| Bank statements | 12 files, 5 MB each | 5 MB each |
+| P45, P60, Universal Credit | 5 files, 10 MB each | 10 MB each |
+
+  </Accordion>
+  <Accordion title="API calls and settings">
+
+Uploading takes three steps: ask for an upload address, send the file to it, then submit it. These calls need the applicant's `token` from [`POST /user-tokens`](/api-reference/users/tokens), not your API key.
+
+| Document | Setting | Submit | Read the result |
+|---|---|---|---|
+| Payslips | `payslip_upload_enabled` | [`POST /payroll/entries/payslips`](/api-reference/payroll/payslips-create) | [`GET /payroll/{user_id}`](/api-reference/payroll/get) |
+| P45 | `p45_scan_enabled` | [`POST /doc-scan`](/api-reference/documents/doc-scan-upload) | [`GET /p45/{user_id}`](/api-reference/documents/doc-scan-p45) |
+| P60 | `p60_scan_enabled` | [`POST /doc-scan`](/api-reference/documents/doc-scan-upload) | [`GET /p60/{user_id}`](/api-reference/documents/doc-scan-p60) |
+| Universal Credit | `universal_credit_scan_enabled` | [`POST /doc-scan`](/api-reference/documents/doc-scan-upload) | [`GET /universal-credit/{user_id}`](/api-reference/documents/doc-scan-universal-credit) |
+| Bank statements | `bank_statement_enabled` | [`PUT /documents/bank-statements`](/api-reference/documents/bank-statements-upload) | [`GET /bankstatements/{user_id}`](/api-reference/documents/bank-statements-get) |
+
+Only bank statements send a [webhook](/api-reference/webhooks). To get an original file, use [`GET /documents/{document_id}`](/api-reference/documents/get).
+
+  </Accordion>
+</AccordionGroup>

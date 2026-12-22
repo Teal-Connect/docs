@@ -3,10 +3,91 @@ title: "Build with the API"
 description: "Use your own screens, or run checks from your backend."
 ---
 
-{/* PLACEHOLDER: replace this page before the pull request merges. */}
+The API lets your own system run checks and read results. You can use it with the hosted webapp, or build every screen yourself.
 
-<Note>**Still to write.** This page is here so you can judge the menu.</Note>
+Most teams do both. They create applicants and read results through the API, and let the [hosted webapp](/hosted-webapp) handle everything the applicant sees.
 
-**It will cover:** What you build yourself, what Teal handles, and the calls to make for each product.
+## How it works
 
-**Until then:** [Quickstart](/api-reference/quickstart)
+1. **Get an API key.** An admin creates it in the Console. Keep it on your server.
+2. **Add the applicant** and keep the `user_id`.
+3. **Get their authorisation.** Send them a hosted webapp link, or show the wording yourself and record that they agreed.
+4. **Collect their income** with one or more products.
+5. **Read the result.** A [webhook](/api-reference/webhooks) tells you when new income arrives.
+
+## What you need to decide
+
+### Who builds the screens?
+
+| | With the hosted webapp | With your own screens |
+|---|---|---|
+| **Authorisation** | Teal shows it and records it | You show the wording and record the answer |
+| **Employer search** | Included | You build it |
+| **Sign-in and codes** | Teal handles them | You collect passwords and codes, and send them to the API |
+| **Uploads** | Included | You build them |
+| **What to offer next** | Teal decides | You decide |
+| **Your design** | Your name and logo | Full control |
+
+If you only need Direct Connections, you don't need many screens. You just need the applicant's authorisation.
+
+<Warning>With your own screens, applicants type their payroll password into your site. Never store it or write it to a log.</Warning>
+
+## Try it in the sandbox
+
+The [Quickstart](/api-reference/quickstart) takes you from an API key to a first result in four calls.
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="The calls for each product">
+
+Start every check with [`POST /users`](/api-reference/users/create) and [`POST /authorisations`](/api-reference/authorisations/create). Then:
+
+| Product | Calls | Sign the request with |
+|---|---|---|
+| **Direct Connections** | [`POST /accounts/direct-connections`](/api-reference/accounts/direct-connections-create) | API key |
+| **User Connections** | [`GET /providers`](/api-reference/providers/list), [`POST /accounts`](/api-reference/accounts/create), then [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mfa) if there's a code | API key |
+| **Gov Connect** | [`POST /accounts`](/api-reference/accounts/create), then send the applicant to the `authorization_url` | API key |
+| **Doc Scan** | [`POST /payroll/entries/payslips/presign`](/api-reference/payroll/payslips-presign), upload the file, then [`POST /payroll/entries/payslips`](/api-reference/payroll/payslips-create) | Applicant's token |
+
+  </Accordion>
+  <Accordion title="API key or applicant's token?">
+
+- **API key:** send it as `X-API-KEY`. It can reach all of your applicants, so use it only on your server.
+- **Applicant's token:** send it as `Authorization: Bearer <token>`. It only works for one applicant. Get it from [`POST /user-tokens`](/api-reference/users/tokens).
+
+Send one or the other. A request with both is refused.
+
+  </Accordion>
+  <Accordion title="Know when a check is complete">
+
+With your own screens, you decide when a check is complete, because only you know which products you'll offer. The response to each call tells you what was found.
+
+If you use the hosted webapp, see [Know when they've finished](/hosted-webapp#go-deeper).
+
+  </Accordion>
+  <Accordion title="Errors">
+
+Every error has the same shape. `errors` lists everything that was wrong, so you can fix it in one go.
+
+```json
+{
+  "errors": ["User [95a0e70b-fe02-4f47-aef9-2efff279df71] does not have valid authorisation"],
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+}
+```
+
+Some errors also have a `code`. If you contact support, include the `trace_id`.
+
+| Status | What it means | What to do |
+|---|---|---|
+| `400` | Something in the request is wrong, or the product is turned off | Read `errors` and fix the request |
+| `401` | The API key is missing or wrong, or a payroll sign-in was refused | Check the key, or ask the applicant to try again |
+| `403` | The applicant hasn't given a valid authorisation | Ask for it again |
+| `404` | It doesn't exist | Check the ID |
+| `409` | It already exists | Use the existing one, or change your reference |
+| `422` | The details are valid but couldn't be matched | Ask the applicant to check them |
+| `500`, `502`, `503` | Teal or a provider has a problem | Try again later, or offer another product |
+
+  </Accordion>
+</AccordionGroup>

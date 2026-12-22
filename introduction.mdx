@@ -3,133 +3,51 @@ title: "What is Teal"
 description: "One API to verify an applicant's income and employment."
 ---
 
-Teal is the unified data layer for income and employment verification. Our API allows lenders, proptechs, and background screening platforms to instantly verify an applicant's financial identity and affordability.
+Teal shows you what someone earns and where they work, straight from the source. You ask an applicant for permission, and Teal brings back their pay from payroll systems, their documents or HMRC.
 
-Pay from Direct Connections, User Connections and uploaded payslips all comes back in the same format, so you only build for it once. Gov Connect adds the applicant's HMRC record, in a format of its own.
+Lenders, letting agents and background-checking companies use it instead of asking for payslips and checking them by hand.
 
-# The Teal Ecosystem
+## What you get
 
-Integrating with Teal typically involves a hybrid approach, leveraging our backend endpoints alongside our drop-in frontend and management tools.
+- **Pay:** each payment, before and after deductions, with dates.
+- **Employment:** who they work for, their role, and when they started or left.
+- **HMRC income:** yearly totals, including self-employment, pensions, property and dividends.
 
-## 1. Core API
+Pay always comes back in the [same format](/data), wherever it came from.
 
-The backbone of your integration. You will use our REST API from your secure backend to create user sessions, trigger frictionless Direct Connections, and retrieve the final, normalised JSON payloads. _Note: For teams that want absolute control, you can bypass our UI entirely and build a custom native frontend that passes credentials directly to these endpoints._
-[Explore the API Reference ->](/api-reference/quickstart)
+## Where it comes from
 
-## 2. Hosted webapp
+Teal has four products. Each one gets income from a different place, and most checks use more than one.
 
-The fastest path to live for interactive flows. Instead of building your own UI for payroll logins and document uploads, embed the hosted webapp in your frontend. The Webapp securely handles the employer search directory, authorisation screens, User Connections, and Doc Scan routing, seamlessly syncing the results back to your API.
+<CardGroup cols={2}>
+  <Card title="Direct Connections" href="/direct-connections">
+    Teal finds the applicant's pay in payroll systems. They don't have to sign in or upload anything.
+  </Card>
+  <Card title="User Connections" href="/user-connections">
+    The applicant signs in to their own payroll account.
+  </Card>
+  <Card title="Doc Scan" href="/doc-scan">
+    The applicant uploads documents, such as payslips.
+  </Card>
+  <Card title="Gov Connect" href="/gov-connect">
+    The applicant shares their HMRC record.
+  </Card>
+</CardGroup>
 
-## 3. The Teal Console
+## How you use it
 
-Your team's command center. While your code talks to our API, your Risk, Operations, and Developer teams can log into the Teal Console. Use it to visually track applicant timelines, inspect raw parsed data, manage API keys, and configure your webhook endpoints without writing database queries.
+| | What it is | Best if |
+|---|---|---|
+| [**Teal Console**](/teal-console) | A dashboard for your team | You want to start without a developer |
+| [**Hosted webapp**](/hosted-webapp) | Ready-made screens for your applicants | You don't want to build your own |
+| [**API**](/build-with-the-api) | Everything Teal does, from your own system | You want checks to be part of your product |
 
-# How Teal Works
+You can use them together. For example, send links from the Console and read results through the API.
 
-Teal has four products, and each one gets income from a different place: [Direct Connections](/direct-connections), [User Connections](/user-connections), [Doc Scan](/doc-scan) and [Gov Connect](/gov-connect). You choose which to use, and in the hosted webapp Teal guides the applicant from one to the next.
+## Where to start
 
-See [How a check works](/how-a-check-works) for the steps, what each product is for, and what you can combine.
+- **New to Teal?** Read [How a check works](/how-a-check-works). It takes a few minutes.
+- **Want to see it?** Try [Direct Connections](/direct-connections#try-it-in-the-sandbox) with a test applicant.
+- **Ready to build?** Follow the [Quickstart](/api-reference/quickstart).
 
-# Real-Time Updates via Webhooks
-
-To keep your application in sync without continuous polling, Teal provides secure Webhooks. As soon as an applicant's data is processed—whether from an API connection or a parsed document—we instantly fire a user-payroll-submitted event to your backend.
-Our webhooks support HMAC-SHA512 signature verification and AES/GCM payload encryption, ensuring that sensitive financial data is transmitted with enterprise-grade security.
-[Learn more about Webhooks ->](/api-reference/webhooks)
-
-# Standardized Output
-
-Direct Connections, User Connections and payslips all return pay in this format. Gov Connect returns income by tax year, in [its own format](/api-reference/gov-connect/get).
-
-``````JSON
-{
-  "payroll_submissions": [
-    {
-      "id": "8f3b2a1c-9d4e-48b2-b1c3-7f6e5d4c3b2a",
-      "account_id": "c9a8b7c6-d5e4-4f3a-9b2c-1d0e9f8a7b6c",
-      "entry_id": "e5d4c3b2-a1b2-4c3d-8e7f-6a5b4c3d2e1f",
-      "created_at": "2023-11-28T08:15:32.000Z",
-      "identity_information": {
-        "name": "David Sterling",
-        "date_of_birth": "1988-08-22T00:00:00.000Z",
-        "address": {
-          "street": "42 Highfield Road",
-          "county": "Greater Manchester",
-          "city": "Manchester",
-          "post_code": "M19 3LW",
-          "country": "United Kingdom"
-        },
-        "email": "david.sterling@techflow.co.uk",
-        "phone": 447700900451,
-        "NI_number": "JL654321D"
-      },
-      "employment_information": {
-        "employer_name": "TechFlow Solutions Ltd",
-        "role": "Senior Product Manager",
-        "type": "Full_Time",
-        "status": "Active",
-        "start_date": "2020-03-15T00:00:00.000Z",
-        "leave_date": null,
-        "employer_tax_reference": "321/TF987",
-        "is_director": false
-      },
-      "income_information": {
-        "pay_date": "2023-11-28T00:00:00.000Z",
-        "pay_interval_start": "2023-11-01T00:00:00.000Z",
-        "pay_interval_end": "2023-11-30T00:00:00.000Z",
-        "pay_frequency": "Monthly",
-        "earnings": {
-          "gross_pay": "5500.00",
-          "net_pay": "3850.00",
-          "base_salary": "5000.00",
-          "bonus": "500.00",
-          "fixed_pay_total": "5000.00",
-          "variable_pay_total": "500.00",
-          "earning_elements": [
-            {
-              "type": "Bonus",
-              "amount": "500.00",
-              "is_fixed": false,
-              "is_after_tax": false,
-              "is_after_ni": false,
-              "is_bik": false
-            }
-          ],
-          "year_to_date": {
-            "gross_pay": "44000.00",
-            "net_pay": "30800.00",
-            "total_tax_paid": "7600.00",
-            "total_ni_paid": "2800.00",
-            "total_taxable_earnings": "44000.00",
-            "tax_year": 2023
-          },
-          "rolling_12m_income": {
-            "gross_pay": "66000.00",
-            "net_pay": "46200.00"
-          }
-        },
-        "deductions": {
-          "income_tax": "950.00",
-          "employee_ni": "350.00",
-          "employee_pension": "350.00",
-          "total_deductions": "1650.00",
-          "loan_deductions": "0.00",
-          "deductions_elements": [
-            {
-              "type": "Pension",
-              "amount": "350.00"
-            }
-          ]
-        },
-        "tax_code": "1257L"
-      }
-    }
-  ]
-}
-``````
-
-# Next Steps
-
-Ready to start building? Here is how to get your first test data flowing.
-- Get your API Keys: Contact our team at hello@goteal.co to schedule a quick intro call, and we will provision your Sandbox keys.
-
-- [Explore the Sandbox](/sandbox): Learn how to use our test credentials to simulate successful User Connections, direct connections, and document uploads.
+You need a sandbox account to try it. Email [hello@goteal.co](mailto:hello@goteal.co) if you don't have one.

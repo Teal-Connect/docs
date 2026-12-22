@@ -3,10 +3,65 @@ title: "Go-live checklist"
 description: "What to have in place before you check real applicants."
 ---
 
-{/* PLACEHOLDER: replace this page before the pull request merges. */}
+When your checks work in the sandbox, go through this list. Most of it takes minutes, and you can do it from the Console.
 
-<Note>**Still to write.** This page is here so you can judge the menu.</Note>
+The sandbox and production are completely separate. Nothing moves across for you, so set up your products, keys and webhooks again in production.
 
-**It will cover:** Production keys, settings, authorisation terms, webhooks and a last end-to-end test.
+| | Sandbox | Production |
+|---|---|---|
+| **Console** | [console.sandbox.goteal.co](https://console.sandbox.goteal.co) | [console.goteal.co](https://console.goteal.co) |
+| **API** | `https://api.sandbox.goteal.co` | `https://api.goteal.co` |
+| **Hosted webapp** | `https://app.sandbox.goteal.co` | `https://app.goteal.co` |
 
-**Until then:** [Quickstart](/api-reference/quickstart)
+## For everyone
+
+1. **Sign in to the production Console.** If you don't have access yet, email [hello@goteal.co](mailto:hello@goteal.co).
+2. **Choose your products.** Open **Integration**, then **Configuration**. Turn on at least one product for when Direct Connections finds no match.
+3. **Set the months of income to check.** Ask only for what your decision needs.
+4. **Add your name and logo.** Open **Organisation**, then **Company**. This is what applicants see.
+5. **Read the authorisation wording.** Make sure your team is happy with what applicants agree to. See [Authorisations](/authorisations).
+6. **Preview the journey.** Click **Preview the journey** in **Configuration** to see what applicants will go through.
+7. **Invite your team.** Open **Organisation**, then **Teams**.
+8. **Decide what happens when no income is found.** Your team needs a next step. See [When a check fails](/when-a-check-fails).
+
+## If you use the API
+
+1. **Create a production API key.** An admin does this in **Integration**, then **API keys**. You see it once, so save it somewhere safe.
+2. **Keep the key on your server.** Never put it in a website or an app.
+3. **Note when the key expires.** It lasts up to a year. Create the next one before then, because the old one stops working on that date.
+4. **Create your webhooks again.** Add a `signing_secret`, and [check the signature](/api-reference/webhooks#check-that-a-webhook-came-from-teal) on each one.
+5. **Don't rely only on webhooks.** Teal sends each one once. Have a way to read the result if one doesn't arrive.
+6. **Set your return address**, if applicants come back to your site. It must use `https`.
+7. **Handle the failures.** Test a wrong password, no match and a file that can't be read, using the [test personas](/journeys/personas).
+
+## Run one last check
+
+Add yourself or a colleague in production, with their agreement, and go through it as an applicant. Check that:
+
+- your name and logo are right
+- you end up in the right place when you finish
+- the result appears in the Console, and in your system if you use the API
+
+Then [delete the applicant](/applicants#go-deeper).
+
+<Warning>Never use real people's details in the sandbox, or test personas in production.</Warning>
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="Change an API key without downtime">
+
+You can have up to three keys at once. Create the new one, move your system to it, then delete the old one.
+
+  </Accordion>
+  <Accordion title="Only allow your own servers">
+
+Teal can limit your API access to the IP addresses you choose. Email [hello@goteal.co](mailto:hello@goteal.co) to set this up.
+
+  </Accordion>
+  <Accordion title="Recurring checks">
+
+The `HOURLY` frequency only works in the sandbox. In production, use `WEEKLY` or `MONTHLY`.
+
+  </Accordion>
+</AccordionGroup>
