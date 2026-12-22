@@ -11,169 +11,204 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Documentation",
+        "tab": "Guides",
         "groups": [
           {
-            "group": "Get Started",
+            "group": "Overview",
             "pages": [
-              "introduction",
-              "sandbox",
-              "data",
+              "introduction"
+            ]
+          },
+          {
+            "group": "Choose your setup",
+            "pages": [
               "authorisations",
               "recurring-checks"
             ]
           },
           {
-            "group": "Journeys",
+            "group": "Try it",
             "pages": [
-              "journeys/gallery",
-              "journeys/personas",
-              {
-                "group": "Journey guides",
-                "pages": [
-                  "journeys/guides/direct-match",
-                  "journeys/guides/bank-statements-only",
-                  "journeys/guides/uc-connect",
-                  "journeys/guides/payslips-only",
-                  "journeys/guides/not-listed-payslips",
-                  "journeys/guides/uc-fail-payslips",
-                  "journeys/guides/direct-match-nin",
-                  "journeys/guides/no-income-found",
-                  "journeys/guides/self-employed-hmrc",
-                  "journeys/guides/rejected-signin-retry",
-                  "journeys/guides/summary-add-source",
-                  "journeys/guides/uc-gaps",
-                  "journeys/guides/invalid-link",
-                  "journeys/guides/no-match-no-method",
-                  "journeys/guides/not-working-universal-credit",
-                  "journeys/guides/password-reset",
-                  "journeys/guides/payroll-signin-unavailable",
-                  "journeys/guides/uc-fail-hmrc",
-                  "journeys/guides/unlisted-employer-payroll",
-                  "journeys/guides/employed-hmrc-only",
-                  "journeys/guides/direct-identity-mismatch",
-                  "journeys/guides/direct-identity-no-income",
-                  "journeys/guides/hmrc-failure",
-                  "journeys/guides/hmrc-window-blocked",
-                  "journeys/guides/journey-error-retry"
-                ]
-              }
+              "sandbox"
+            ]
+          },
+          {
+            "group": "Build",
+            "pages": [
+              "api-reference/quickstart",
+              "api-reference/webhooks",
+              "data"
             ]
           }
         ]
       },
       {
-        "tab": "API Reference",
+        "tab": "Reference",
         "groups": [
           {
-            "group": "API Documentation",
+            "group": "API endpoints",
             "pages": [
-              "api-reference/quickstart",
-              "api-reference/webhooks"
+              {
+                "group": "Users",
+                "pages": [
+                  "api-reference/users/create",
+                  "api-reference/users/get",
+                  "api-reference/users/update",
+                  "api-reference/users/list",
+                  "api-reference/users/list-recurring",
+                  "api-reference/users/trust",
+                  "api-reference/users/delete"
+                ]
+              },
+              {
+                "group": "User Token",
+                "pages": [
+                  "api-reference/users/tokens"
+                ]
+              },
+              {
+                "group": "Accounts",
+                "pages": [
+                  "api-reference/accounts/create",
+                  "api-reference/accounts/mfa",
+                  "api-reference/accounts/direct-connections-create",
+                  "api-reference/accounts/list",
+                  "api-reference/accounts/list-recurring",
+                  "api-reference/accounts/get",
+                  "api-reference/accounts/delete"
+                ]
+              },
+              {
+                "group": "Payroll",
+                "pages": [
+                  "api-reference/payroll/connections-create",
+                  "api-reference/payroll/payslips-presign",
+                  "api-reference/payroll/payslips-create",
+                  "api-reference/payroll/get",
+                  "api-reference/payroll/entries-list",
+                  "api-reference/payroll/entries-delete"
+                ]
+              },
+              {
+                "group": "Expenditure",
+                "pages": [
+                  "api-reference/expenditure/ons"
+                ]
+              },
+              {
+                "group": "Gov Connect",
+                "pages": [
+                  "api-reference/gov-connect/connections-create",
+                  "api-reference/gov-connect/get"
+                ]
+              },
+              {
+                "group": "Doc Scan",
+                "pages": [
+                  "api-reference/documents/list",
+                  "api-reference/documents/get",
+                  "api-reference/documents/delete",
+                  "api-reference/documents/bank-statements-presign",
+                  "api-reference/documents/bank-statements-upload",
+                  "api-reference/documents/bank-statements-get",
+                  "api-reference/documents/doc-scan-presign",
+                  "api-reference/documents/doc-scan-upload",
+                  "api-reference/documents/doc-scan-p45",
+                  "api-reference/documents/doc-scan-p60",
+                  "api-reference/documents/doc-scan-universal-credit"
+                ]
+              },
+              {
+                "group": "Authorisations",
+                "pages": [
+                  "api-reference/authorisations/terms-create",
+                  "api-reference/authorisations/terms-list",
+                  "api-reference/authorisations/terms-get",
+                  "api-reference/authorisations/terms-latest",
+                  "api-reference/authorisations/create",
+                  "api-reference/authorisations/list",
+                  "api-reference/authorisations/revoke"
+                ]
+              },
+              {
+                "group": "Providers",
+                "pages": [
+                  "api-reference/providers/list"
+                ]
+              },
+              {
+                "group": "Configuration",
+                "pages": [
+                  "api-reference/configuration/get",
+                  "api-reference/configuration/update"
+                ]
+              },
+              {
+                "group": "Webhooks",
+                "pages": [
+                  "api-reference/webhooks/create",
+                  "api-reference/webhooks/get",
+                  "api-reference/webhooks/list",
+                  "api-reference/webhooks/delete"
+                ]
+              }
             ]
           },
           {
-            "group": "Users",
+            "group": "Journeys and test personas",
             "pages": [
-              "api-reference/users/create",
-              "api-reference/users/get",
-              "api-reference/users/update",
-              "api-reference/users/list",
-              "api-reference/users/list-recurring",
-              "api-reference/users/trust",
-              "api-reference/users/delete"
-            ]
-          },
-          {
-            "group": "User Token",
-            "pages": [
-              "api-reference/users/tokens"
-            ]
-          },
-          {
-            "group": "Accounts",
-            "pages": [
-              "api-reference/accounts/create",
-              "api-reference/accounts/mfa",
-              "api-reference/accounts/direct-connections-create",
-              "api-reference/accounts/list",
-              "api-reference/accounts/list-recurring",
-              "api-reference/accounts/get",
-              "api-reference/accounts/delete"
-            ]
-          },
-          {
-            "group": "Payroll",
-            "pages": [
-              "api-reference/payroll/connections-create",
-              "api-reference/payroll/payslips-presign",
-              "api-reference/payroll/payslips-create",
-              "api-reference/payroll/get",
-              "api-reference/payroll/entries-list",
-              "api-reference/payroll/entries-delete"
-            ]
-          },
-          {
-            "group": "Expenditure",
-            "pages": [
-              "api-reference/expenditure/ons"
-            ]
-          },
-          {
-            "group": "Gov Connect",
-            "pages": [
-              "api-reference/gov-connect/connections-create",
-              "api-reference/gov-connect/get"
-            ]
-          },
-          {
-            "group": "Doc Scan",
-            "pages": [
-              "api-reference/documents/list",
-              "api-reference/documents/get",
-              "api-reference/documents/delete",
-              "api-reference/documents/bank-statements-presign",
-              "api-reference/documents/bank-statements-upload",
-              "api-reference/documents/bank-statements-get",
-              "api-reference/documents/doc-scan-presign",
-              "api-reference/documents/doc-scan-upload",
-              "api-reference/documents/doc-scan-p45",
-              "api-reference/documents/doc-scan-p60",
-              "api-reference/documents/doc-scan-universal-credit"
-            ]
-          },
-          {
-            "group": "Authorisations",
-            "pages": [
-              "api-reference/authorisations/terms-create",
-              "api-reference/authorisations/terms-list",
-              "api-reference/authorisations/terms-get",
-              "api-reference/authorisations/terms-latest",
-              "api-reference/authorisations/create",
-              "api-reference/authorisations/list",
-              "api-reference/authorisations/revoke"
-            ]
-          },
-          {
-            "group": "Providers",
-            "pages": [
-              "api-reference/providers/list"
-            ]
-          },
-          {
-            "group": "Configuration",
-            "pages": [
-              "api-reference/configuration/get",
-              "api-reference/configuration/update"
-            ]
-          },
-          {
-            "group": "Webhooks",
-            "pages": [
-              "api-reference/webhooks/create",
-              "api-reference/webhooks/get",
-              "api-reference/webhooks/list",
-              "api-reference/webhooks/delete"
+              "journeys/gallery",
+              "journeys/personas",
+              {
+                "group": "Direct Connections",
+                "pages": [
+                  "journeys/guides/direct-match",
+                  "journeys/guides/direct-match-nin"
+                ]
+              },
+              {
+                "group": "User Connections",
+                "pages": [
+                  "journeys/guides/uc-connect",
+                  "journeys/guides/unlisted-employer-payroll",
+                  "journeys/guides/password-reset",
+                  "journeys/guides/summary-add-source"
+                ]
+              },
+              {
+                "group": "Doc Scan",
+                "pages": [
+                  "journeys/guides/payslips-only",
+                  "journeys/guides/not-listed-payslips",
+                  "journeys/guides/bank-statements-only",
+                  "journeys/guides/not-working-universal-credit"
+                ]
+              },
+              {
+                "group": "Gov Connect",
+                "pages": [
+                  "journeys/guides/employed-hmrc-only",
+                  "journeys/guides/self-employed-hmrc"
+                ]
+              },
+              {
+                "group": "When something goes wrong",
+                "pages": [
+                  "journeys/guides/direct-identity-mismatch",
+                  "journeys/guides/direct-identity-no-income",
+                  "journeys/guides/rejected-signin-retry",
+                  "journeys/guides/payroll-signin-unavailable",
+                  "journeys/guides/uc-fail-payslips",
+                  "journeys/guides/uc-fail-hmrc",
+                  "journeys/guides/hmrc-failure",
+                  "journeys/guides/hmrc-window-blocked",
+                  "journeys/guides/uc-gaps",
+                  "journeys/guides/no-income-found",
+                  "journeys/guides/no-match-no-method",
+                  "journeys/guides/invalid-link",
+                  "journeys/guides/journey-error-retry"
+                ]
+              }
             ]
           }
         ]
