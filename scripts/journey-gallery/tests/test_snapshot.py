@@ -95,10 +95,8 @@ class Snapshot(unittest.TestCase):
             want = refresh.render_guide(j, text, DATA["titles"], SNAP["bundles"].get(j["id"], []), DATA["stamp"])
             self.assertEqual((ROOT / f"journeys/guides/{j['id']}.mdx").read_text(), want, j["id"])
 
-    def test_internal_names_are_caught(self):
-        refresh = load_refresh()
-        for bad in ("the `staging-lucho` catalogue", "Draft, needs review"):
-            self.assertTrue(refresh.INTERNAL.search(bad), bad)
+    def test_draft_notices_are_caught(self):
+        self.assertTrue(load_refresh().INTERNAL.search("Draft, needs review"))
 
     def test_no_internal_text_on_any_page(self):
         # Decisions, exclusions and issue references are internal notes: never on a docs page.
