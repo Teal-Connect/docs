@@ -18,7 +18,7 @@ Each path uses a [test persona](/journeys/personas): a made-up applicant who alw
 | 3 | [Doc Scan (payslip upload)](#path-3-doc-scan-payslip-upload) | Hannah Price, or Priya Shah (`demo-missing-months`) | The persona's demo payslip PDFs | `201` with one payroll submission per payslip | none |
 | 4 | [Gov Connect (HMRC)](#path-4-gov-connect-hmrc) | `hmrc-employed-authorised`, or `hmrc-self-employed-authorised` | NI number QQ000001A with flow `non_mtd`, or QQ000002A with flow `mtd` | `201` with the account `Pending` and an `authorization_url`, then the income under `GET /gov-connect/{user_id}` | `user-gov-connect-data-submitted` |
 
-To choose which products to turn on together, use the [setup guides](/setups/standard).
+To test from the Console instead, without writing code, [choose a journey](/journeys/overview).
 
 ## Demo personas
 
@@ -646,7 +646,7 @@ What to expect: status `201`, one payroll submission per payslip (three for Priy
 
 #### Webapp
 
-Open the `webapp_link`. The applicant authorises the check, uploads the payslips and confirms. They're only asked to upload when there's no match or some months are missing, so use Priya here, not Hannah.
+Open the `webapp_link`. The applicant authorises the check, uploads the payslips and confirms. They're only asked to upload when there's no match, or when no job covers one of the months. That doesn't happen with Hannah or Priya, so follow [Completing missing months](/journeys/completing-missing-months) with Grace Okafor instead.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.**"><img src="/images/screens/missing-months.webp" alt="We are missing a few months, with an option to upload payslips" style={{ width: "220px" }} /></Frame></div>
@@ -903,7 +903,7 @@ Open the `webapp_link` exactly as it is, or send the applicant to it. It lasts s
 
 See [Put it inside your page](/hosted-webapp#put-it-inside-your-page) for the steps and code. In the sandbox, use `https://app.sandbox.goteal.co` as the address, and set your sandbox `client_callback_url` to an address on the same site as your test page.
 
-You can test the webapp with the [demo personas](#demo-personas) or any other from the [test persona index](/journeys/personas). The [setup guides](/setups/standard) show what the applicant sees.
+You can test the webapp with the [demo personas](#demo-personas) or any other from the [test persona index](/journeys/personas). The [journeys](/journeys/overview) show what the applicant sees.
 
 ## Cleanup
 

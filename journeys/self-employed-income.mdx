@@ -1,0 +1,68 @@
+---
+title: "Self-employed income"
+description: "The applicant shares their HMRC record, by tax year."
+---
+
+Someone who's self-employed has no payslips to share. Instead, they sign in to HMRC and agree to share their tax record, and you get their income for each tax year.
+
+HMRC gives yearly totals, not individual payments.
+
+**It uses:** [Gov Connect](/gov-connect).
+
+## What the applicant does
+
+They choose **Self-employed** where others search for their employer. The sign-in happens on HMRC's own site, so neither you nor Teal sees their password.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose Self-employed.** Then connect with HMRC."><img src="/images/screens/find-employer-self-employed.webp" alt="Find your employer, with the Self-employed tab open and an option to connect with HMRC" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** They see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2025/26 and 2026/27" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## Try it from the Console
+
+Meet **Nadia Holt**, who works for herself in this example. The NI number decides the result, so use it exactly.
+
+1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | External ID | Anything, but different each time you test |
+   | Forename | Nadia |
+   | Surname | Holt |
+   | NI number | QQ000002A |
+   | Date of birth | 1 January 1990 |
+   | Postcode | ZZ99 9ZZ |
+   | Payroll months | 12 |
+   | User Connections | Enabled |
+   | Doc Scan | Enabled |
+   | Bank statements | Disabled |
+   | Gov Connect | Enabled |
+
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+3. Continue past the first screen and click **Connect your payroll**. Open the **Self-employed** tab and click **Connect with HMRC**.
+4. A test page stands in for HMRC. Click **Continue** there. You don't need an HMRC account, so don't enter real details.
+5. Click **Confirm and share** to finish.
+
+## What you get
+
+Open **HMRC** on Nadia's page in the Console. The figures are there, not on **Overview**.
+
+<Frame caption="**Nadia's result.** One line for each tax year. The latest one is still in progress.">
+  <img src="/images/console/result-self-employed.webp" alt="Self-employment income of £20,600 so far in 2026-27 and £41,200 in 2025-26" style={{ width: "520px" }} />
+</Frame>
+
+These figures are turnover, before expenses.
+
+## Use it with your applicants
+
+In the Console, open **Integration**, then **Configuration**. Tick **HMRC**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+
+<Accordion title="Do the same with the API">
+
+Follow the [Gov Connect steps](/gov-connect#try-it-in-the-sandbox). Use Nadia's details from this page, and send `"flow": "mtd"`, which is the self-employed route.
+
+Send the product settings when you [create the user](/api-reference/users/create), or once for everyone with [`PATCH /configuration`](/api-reference/configuration/update). The setting is `hmrc_enabled`.
+
+</Accordion>
+
+**Employed, but want to use HMRC?** See [the less common journeys](/journeys/overview#less-common-journeys).

@@ -8,17 +8,18 @@ import { PersonaIndex } from '/snippets/personas/index.jsx';
 
 Test personas are made-up people who live in the sandbox. Each one always gives the same result, so you know what to expect before you start.
 
-These five cover most of what you'll want to see. Their pay is dated from today, so it never goes out of date.
+These six cover most of what you'll want to see. Their pay is dated from today, so it never goes out of date.
 
-## Start with these five
+## Start with these six
 
 | Persona | Their story | Good for testing |
 |---|---|---|
-| **Hannah Price** | Two jobs: monthly pay from Lumio Technologies, weekly pay from Tesco | A direct match, with nothing for the applicant to do |
+| **Hannah Price** | Two jobs: monthly pay from Lumio Technologies, weekly pay from Tesco | [Automatic match](/journeys/automatic-match) |
 | **Daniel Moore** | Left his NHS job, now works at Riverside Care Group | Direct Connections finds the old job, and User Connections finds the new one |
-| **Priya Shah** | Two jobs, but three months of pay are missing from one | Filling missing months, by payroll sign-in or by uploading payslips |
-| **Sara Chen-Morgan** | Employed, but not found by Direct Connections | Going straight to User Connections |
-| **Nadia Holt** | Employed, one job, with an HMRC record | Gov Connect |
+| **Priya Shah** | Two jobs, but three months of pay are missing from one | Adding the missing pay through the API, by payroll sign-in or payslips. Her other job covers those months, so the hosted webapp doesn't ask for them |
+| **Sara Chen-Morgan** | Employed, but not found by Direct Connections | [Payroll sign-in](/journeys/payroll-sign-in), [Payslips as a backup](/journeys/payslips-as-a-backup) and [Payslips only](/journeys/payslips-only) |
+| **Grace Okafor** | One job, but her last two months are missing | [Completing missing months](/journeys/completing-missing-months) |
+| **Nadia Holt** | Self-employed or employed, depending on the NI number | [Self-employed income](/journeys/self-employed-income), or HMRC for someone employed |
 
 ### What to enter
 
@@ -30,9 +31,11 @@ Create the applicant with these details exactly. A small difference can change t
 | **Daniel Moore** | 27 May 1983 | `QQ200002A` | SE5 9RS |
 | **Priya Shah** | 9 February 1994 | `QQ200003A` | E17 4JH |
 | **Sara Chen-Morgan** | 23 May 1991 | `AB654321C` | E2 7DG |
-| **Nadia Holt** | 1 January 1990 | `QQ000001A` | ZZ99 9ZZ |
+| **Grace Okafor** | 5 October 1993 | `QQ100007A` | SE15 4QL |
+| **Nadia Holt**, self-employed | 1 January 1990 | `QQ000002A` | ZZ99 9ZZ |
+| **Nadia Holt**, employed | 1 January 1990 | `QQ000001A` | ZZ99 9ZZ |
 
-For Nadia, the NI number decides the result, so any name works. To test a self-employed applicant, use `QQ000002A` instead.
+For Nadia, the NI number decides the result, so any name works.
 
 ### Signing in to payroll
 
@@ -46,12 +49,12 @@ When you test [User Connections](/user-connections), the username decides which 
 
 ### Payslips to upload
 
-Hannah, Daniel and Priya have payslips you can [download](/sandbox#demo-payslips), so you can test Doc Scan with them.
+The journeys link to the payslips you need for Sara and Grace. Hannah, Daniel and Priya have payslips you can [download](/sandbox#demo-payslips) too.
 
 ## Find another persona
 
 Use these when you need something specific, such as a wrong password or a job that has ended. Search, or open a product to see its personas.
 
-<PersonaIndex data={PERSONA_DATA} exclude={["direct-mismatched-identity", "hmrc-employed-authorised", "hmrc-self-employed-authorised"]} />
+<PersonaIndex data={PERSONA_DATA} exclude={["direct-mismatched-identity", "direct-gap-recent", "hmrc-employed-authorised", "hmrc-self-employed-authorised"]} />
 
-To see which products to turn on together, use the [setup guides](/setups/standard).
+To follow one from start to finish, [choose a journey](/journeys/overview).

@@ -41,32 +41,13 @@ In the Console, open **Integration**, then **Configuration**. Tick **User Connec
 
 ## Try it in the sandbox
 
-Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Connections. Turn on User Connections, then choose how to test.
+Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Connections.
 
 <Note>Testing more than once? Give each new applicant a different **External ID** (`ext_id` in the API). Without one, Teal refuses a second applicant with the same name, date of birth and postcode.</Note>
 
-<Tabs>
-  <Tab title="Hosted webapp">
+**In the Console, without code:** follow [Payroll sign-in](/journeys/payroll-sign-in#try-it-from-the-console). It uses Sara, and shows her result.
 
-1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly, so that Direct Connections doesn't find her:
-
-   | Field | Value |
-   |---|---|
-   | Forename | Sara |
-   | Surname | Chen-Morgan |
-   | Date of birth | 23 May 1991 |
-   | NI number | AB654321C |
-   | Postcode | E2 7DG |
-   | Payroll months | 12 |
-
-2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
-3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
-4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**.
-5. Sign in as `payroll-full-window` with any password, then enter the code `123`. The username decides which pay comes back. Sara's pay now appears on her page in the Console.
-6. Click **Confirm and share** to finish. If you see **Add your bank statements**, you can ignore it.
-
-</Tab>
-  <Tab title="API">
+<Accordion title="Try it with the API">
 
 1. Follow [User Setup](/sandbox#user-setup) to create the applicant and record their authorisation. Use these details exactly:
 
@@ -119,8 +100,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
      --header 'X-API-KEY: <api-key>'
    ```
 
-  </Tab>
-</Tabs>
+</Accordion>
 
 ## Go deeper
 
@@ -175,4 +155,4 @@ Send `payroll_period_months` every time you create a user, because it's required
   </Accordion>
 </AccordionGroup>
 
-For more test applicants, see the [test personas](/journeys/personas). To use it with other products, see the [Standard setup](/setups/standard).
+For more test applicants, see the [test personas](/journeys/personas). To use it with other products, [choose a journey](/journeys/overview).

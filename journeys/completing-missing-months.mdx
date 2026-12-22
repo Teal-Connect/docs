@@ -1,0 +1,68 @@
+---
+title: "Completing missing months"
+description: "Teal finds part of the pay history, and the applicant adds the rest."
+---
+
+import { TestPayslips } from '/snippets/payslips/index.jsx';
+
+Sometimes Teal finds the applicant, but not every month you asked for. It shows them which months are missing and lets them add another source. They can also finish without them.
+
+Use it when you need the full period. If recent pay is enough, ask for fewer months instead.
+
+**It uses:** any product to start with, then [Doc Scan](/doc-scan), [User Connections](/user-connections) or [Gov Connect](/gov-connect).
+
+## What the applicant does
+
+The missing months are listed on one screen, with the ways to add them:
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose how to add them.** They only see what you have turned on."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: October and November 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Add payslips.** They only need the ones for the missing months."><img src="/images/screens/add-payslips.webp" alt="Add your payslips: a box to choose PDFs of up to 1 MB each" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## Try it from the Console
+
+Meet **Grace Okafor**. Teal finds her pay, but not her last two months.
+
+1. Download Grace's two payslips:
+
+   <TestPayslips persona="direct-gap-recent" employer="lumio-technologies-ltd" months={2} />
+
+2. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | External ID | Anything, but different each time you test |
+   | Forename | Grace |
+   | Surname | Okafor |
+   | NI number | QQ100007A |
+   | Date of birth | 5 October 1993 |
+   | Postcode | SE15 4QL |
+   | Payroll months | 12 |
+   | User Connections | Enabled |
+   | Doc Scan | Enabled |
+   | Bank statements | Disabled |
+   | Gov Connect | Disabled |
+
+3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+4. Continue past the first screen. When you see **We're missing a few months**, click **Upload your payslips**.
+5. Add both payslips and click **Continue**.
+6. Click **Confirm and share** to finish.
+
+## What you get
+
+Grace's page in the Console now shows all 12 months. Under **Sources** you can see which part came from Direct Connections and which from Doc Scan.
+
+If she finishes without the missing months, you still get the ones Teal found. Your team decides if that's enough.
+
+## Use it with your applicants
+
+In the Console, open **Integration**, then **Configuration**. Tick **Payslips (Doc Scan)**, and set **Months of income to check** to the period you need. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+
+<Accordion title="Do the same with the API">
+
+Compare the months you get from [`GET /payroll/{user_id}`](/api-reference/payroll/get) with the period you need, then ask the applicant for the rest. The [Doc Scan steps](/doc-scan#try-it-in-the-sandbox) show how to upload payslips.
+
+</Accordion>
+
+**Two jobs?** A month counts as covered when Teal has pay from any job for it.

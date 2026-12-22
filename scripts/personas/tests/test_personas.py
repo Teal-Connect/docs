@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -50,6 +51,32 @@ class OldJourneyAddresses(unittest.TestCase):
         for source, destination in redirects.items():
             self.assertFalse((ROOT / f"{source.lstrip('/')}.mdx").exists(), source)
             self.assertTrue((ROOT / f"{destination.lstrip('/')}.mdx").is_file(), destination)
+
+    def test_every_page_in_the_menu_exists_and_every_journey_is_in_it(self):
+        def pages(node):
+            if isinstance(node, str):
+                return [node]
+            return [p for v in (node.values() if isinstance(node, dict) else node) for p in (pages(v) if not isinstance(v, str) or "/" in v else [])]
+        menu = [p for t in DOCS["navigation"]["tabs"] for g in t["groups"] for p in pages(g["pages"])]
+        for page in {p.stem for p in (ROOT / "journeys").glob("*.mdx")}:
+            self.assertIn(f"journeys/{page}", menu)
+        for page in menu:
+            self.assertTrue((ROOT / f"{page}.mdx").is_file(), page)
+
+
+class TestPayslipLinks(unittest.TestCase):
+    """The file names are worked out in the browser, so check them against the dates the sandbox uses."""
+    def links(self, today):
+        code = (ROOT / "snippets/payslips/index.jsx").read_text()
+        body = code[code.index("const now"):code.index("  return (")].replace("new Date();", f'new Date("{today}T12:00:00Z");', 1)
+        script = f"const months = 3; {body} console.log(list.map((d) => d.toISOString().slice(0, 7)).join())"
+        return subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout.strip()
+
+    def test_newest_payslip_is_the_last_month_end(self):
+        self.assertEqual(self.links("2026-12-22"), "2026-09,2026-10,2026-11")
+        self.assertEqual(self.links("2026-12-31"), "2026-10,2026-11,2026-12")
+        self.assertEqual(self.links("2027-01-15"), "2026-10,2026-11,2026-12")
+        self.assertEqual(self.links("2027-02-28"), "2026-12,2027-01,2027-02")
 
 
 if __name__ == "__main__":

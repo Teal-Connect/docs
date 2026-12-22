@@ -16,7 +16,7 @@ Use it for people who are self-employed, or whose income isn't only from a job, 
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose how you earn.** HMRC keeps these records separately, so this decides which one opens."><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** After signing in to HMRC, they see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2024/25 and 2025/26" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** After signing in to HMRC, they see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2025/26 and 2026/27" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ### How it compares with payroll
@@ -42,34 +42,15 @@ In the Console, open **Integration**, then **Configuration**. Tick **HMRC** and 
 
 ## Try it in the sandbox
 
-Meet **Nadia Holt**: employed, with one job. Turn on **HMRC** first.
+Meet **Nadia Holt**. Depending on the NI number you use, she's either employed or self-employed.
 
-<Note>The NI number alone decides the result, so use it exactly. For a self-employed applicant, use `QQ000002A` instead.</Note>
+<Note>The NI number alone decides the result, so use it exactly: `QQ000001A` for employed, `QQ000002A` for self-employed.</Note>
 
-<Tabs>
-  <Tab title="Hosted webapp">
+**In the Console, without code:** follow [Self-employed income](/journeys/self-employed-income#try-it-from-the-console). For someone employed, see [the less common journeys](/journeys/overview#less-common-journeys).
 
-1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**:
+<Accordion title="Try it with the API">
 
-   | Field | Value |
-   |---|---|
-   | Forename | Nadia |
-   | Surname | Holt |
-   | Date of birth | 1 January 1990 |
-   | NI number | QQ000001A |
-   | Postcode | ZZ99 9ZZ |
-   | Payroll months | 12 |
-   | External ID | Anything, but different each time you test |
-
-2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
-3. Continue until you can choose HMRC, then pick the employed option.
-4. A test page stands in for HMRC. Click **Continue** there. You don't need an HMRC account, so don't enter real details.
-5. Go back to the first window and click **Confirm and share**.
-
-</Tab>
-  <Tab title="API">
-
-1. Follow [User Setup](/sandbox#user-setup) to create Nadia and record her authorisation. Use the details in the other tab.
+1. Follow [User Setup](/sandbox#user-setup) to create Nadia and record her authorisation. She was born on 1 January 1990, and her postcode is ZZ99 9ZZ. Send `"hmrc_enabled": true`.
 2. Start the HMRC sign-in.
 
    ```bash
@@ -95,8 +76,7 @@ Meet **Nadia Holt**: employed, with one job. Turn on **HMRC** first.
      --header 'X-API-KEY: <api-key>'
    ```
 
-  </Tab>
-</Tabs>
+</Accordion>
 
 You get one result for each tax year. The figures are always the same, and the tax years follow today's date:
 

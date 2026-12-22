@@ -15,7 +15,7 @@ Use it when the applicant can't sign in to their payroll, or when some months ar
 4. **They check and share.** If months are still missing, Teal lists them first.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.** Teal shows which months it still needs."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: October 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.** Teal shows which months it still needs."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: October and November 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**2. Add payslips.** Only PDFs work, without a password."><img src="/images/screens/add-payslips.webp" alt="Add your payslips: a box to choose PDFs of up to 1 MB each" style={{ width: "220px" }} /></Frame></div>
 </div>
 
@@ -47,36 +47,16 @@ In the Console, open **Integration**, then **Configuration**. Tick **Payslips (D
 
 Meet **Grace Okafor**: Direct Connections finds her pay, but her last two months are missing. Her payslips fill the gap.
 
-<Tabs>
-  <Tab title="Hosted webapp">
+**In the Console, without code:** follow [Completing missing months](/journeys/completing-missing-months#try-it-from-the-console) with Grace, or [Payslips only](/journeys/payslips-only#try-it-from-the-console) for someone with no match.
 
-1. Get her two payslips. Open [this list](https://api.sandbox.goteal.co/qa/mocks/demo-payslips/direct-gap-recent?months=2). Copy the text after `url`, without the quotes, and paste it after `https://api.sandbox.goteal.co` in your browser. The payslip downloads. Do the same for the second one.
-2. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+<Accordion title="Try it with the API">
 
-   | Field | Value |
-   |---|---|
-   | Forename | Grace |
-   | Surname | Okafor |
-   | Date of birth | 5 October 1993 |
-   | NI number | QQ100007A |
-   | Postcode | SE15 4QL |
-   | Payroll months | 12 |
-   | External ID | Anything, but different each time you test |
-
-3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
-4. Continue past the first screen. When you see **We're missing a few months**, click **Upload your payslips** and add both files.
-5. Click **Confirm and share** to finish. Her page in the Console now shows all 12 months.
-
-</Tab>
-  <Tab title="API">
-
-1. Follow [User Setup](/sandbox#user-setup) to create Grace, get a user token and record her authorisation. Use the details in the other tab.
+1. Follow [User Setup](/sandbox#user-setup) to create Grace, get a user token and record her authorisation. Her details are in the [test personas](/journeys/personas) and in [her journey](/journeys/completing-missing-months#try-it-from-the-console).
 2. Upload and submit her payslips. [Path 3 in the sandbox guide](/sandbox#path-3-doc-scan-payslip-upload) has each call to copy.
 
 You get a `201` with one entry in `payroll_submissions` for each payslip. Teal doesn't send a webhook for payslips, because you already have the result.
 
-  </Tab>
-</Tabs>
+</Accordion>
 
 <Note>Only use the test payslips in the sandbox. Your own PDFs won't be read properly there.</Note>
 

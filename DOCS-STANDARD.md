@@ -17,9 +17,9 @@ The menu follows how Teal works, not who's reading.
 | Group | What belongs there |
 |---|---|
 | Get started | What Teal is, how a check works, and a first request |
+| Journeys | The main routes an applicant can take, each one started from the Console. Less common routes go in the list on Choose a journey |
 | Products | One page for each: Direct Connections, User Connections, Doc Scan, Gov Connect |
 | Ways to use Teal | Teal Console, hosted webapp, API |
-| Common setups | Which products to turn on together, what the applicant sees and what comes back. One page for each recommended setup in the Console |
 | In every check | What every product needs or returns: applicants, authorisations, results, webhooks |
 | Optional extras | What you can add to a check: recurring checks, affordability |
 | Test and go live | Sandbox, test personas, failures, go-live checklist |
@@ -35,6 +35,10 @@ Not sure where something goes? Ask: does it bring in income (Products), does eve
 3. **Try it and go deeper.** Persona, API calls and edge cases, in tabs or collapsed.
 
 Endpoint pages in the API reference don't need the three layers.
+
+**Journeys** follow one format, so people can compare them: what the applicant does, how to try it from the Console, what you get, and how to use it with your applicants. API calls are collapsed. Name each one after the route, in neutral words: "Payslips as a backup", not "They can't sign in".
+
+Steps in the Console go in the journey. Steps with the API go on the product page. Each links to the other.
 
 Use `user-connections.mdx` as the model for a product page.
 
@@ -63,7 +67,7 @@ Write in UK English. Use short sentences and say "you". Say what the reader can 
 - Use one only where someone has to do or decide something. Never show a loading screen.
 - **Phone screens:** about 220 px wide, side by side in step order. Two fit on a row, so use one, two or four.
 - **Reuse them:** keep phone screens in `images/screens/`, one file for each screen, so a change only has to be made once.
-- **Console screens:** crop to the relevant panel and highlight the control to use.
+- **Console screens:** crop to the relevant panel. Highlight the control to use if there's more than one. Keep them in `images/console/`.
 - Capture at double resolution, so text stays sharp.
 - Show Northgate Loans as the lender, with test personas only.
 - **Caption:** step number and action in bold, then one line on why it matters.
@@ -87,7 +91,8 @@ Update the page that already covers it. Don't add a section just because somethi
 | Endpoint, field or error | API reference. Change a guide only if the reader must do something differently. |
 | Webhook event | Webhooks and the API reference |
 | Setting | The page for the product or extra it controls, and the API reference |
-| Recommended setup in the Console | Its page in Common setups |
+| Recommended settings in the Console | The table on Teal Console |
+| Applicant journey | Its page in Journeys if it's one of the six. If not, the list of less common ones on Choose a journey |
 | Provider | The page for that product |
 | Test persona | The index on Test personas. Give it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |

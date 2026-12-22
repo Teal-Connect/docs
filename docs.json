@@ -22,6 +22,18 @@
             ]
           },
           {
+            "group": "Journeys",
+            "pages": [
+              "journeys/overview",
+              "journeys/automatic-match",
+              "journeys/payroll-sign-in",
+              "journeys/payslips-as-a-backup",
+              "journeys/completing-missing-months",
+              "journeys/self-employed-income",
+              "journeys/payslips-only"
+            ]
+          },
+          {
             "group": "Products",
             "pages": [
               "direct-connections",
@@ -36,14 +48,6 @@
               "teal-console",
               "hosted-webapp",
               "build-with-the-api"
-            ]
-          },
-          {
-            "group": "Common setups",
-            "pages": [
-              "setups/essentials",
-              "setups/standard",
-              "setups/full-evidence"
             ]
           },
           {
@@ -234,11 +238,11 @@
   "redirects": [
     {
       "source": "/journeys/gallery",
-      "destination": "/setups/standard"
+      "destination": "/journeys/overview"
     },
     {
       "source": "/journeys/guides/bank-statements-only",
-      "destination": "/doc-scan"
+      "destination": "/journeys/overview"
     },
     {
       "source": "/journeys/guides/direct-identity-mismatch",
@@ -250,15 +254,15 @@
     },
     {
       "source": "/journeys/guides/direct-match",
-      "destination": "/direct-connections"
+      "destination": "/journeys/automatic-match"
     },
     {
       "source": "/journeys/guides/direct-match-nin",
-      "destination": "/direct-connections"
+      "destination": "/journeys/overview"
     },
     {
       "source": "/journeys/guides/employed-hmrc-only",
-      "destination": "/setups/essentials"
+      "destination": "/journeys/overview"
     },
     {
       "source": "/journeys/guides/hmrc-failure",
@@ -286,55 +290,55 @@
     },
     {
       "source": "/journeys/guides/not-listed-payslips",
-      "destination": "/setups/standard"
+      "destination": "/journeys/payslips-as-a-backup"
     },
     {
       "source": "/journeys/guides/not-working-universal-credit",
-      "destination": "/setups/full-evidence"
+      "destination": "/journeys/overview"
     },
     {
       "source": "/journeys/guides/password-reset",
-      "destination": "/user-connections"
+      "destination": "/journeys/overview"
     },
     {
       "source": "/journeys/guides/payroll-signin-unavailable",
-      "destination": "/setups/standard"
+      "destination": "/journeys/payslips-as-a-backup"
     },
     {
       "source": "/journeys/guides/payslips-only",
-      "destination": "/doc-scan"
+      "destination": "/journeys/payslips-only"
     },
     {
       "source": "/journeys/guides/rejected-signin-retry",
-      "destination": "/when-a-check-fails"
+      "destination": "/journeys/payroll-sign-in"
     },
     {
       "source": "/journeys/guides/self-employed-hmrc",
-      "destination": "/gov-connect"
+      "destination": "/journeys/self-employed-income"
     },
     {
       "source": "/journeys/guides/summary-add-source",
-      "destination": "/setups/standard"
+      "destination": "/journeys/overview"
     },
     {
       "source": "/journeys/guides/uc-connect",
-      "destination": "/user-connections"
+      "destination": "/journeys/payroll-sign-in"
     },
     {
       "source": "/journeys/guides/uc-fail-hmrc",
-      "destination": "/setups/standard"
+      "destination": "/journeys/payslips-as-a-backup"
     },
     {
       "source": "/journeys/guides/uc-fail-payslips",
-      "destination": "/setups/standard"
+      "destination": "/journeys/payslips-as-a-backup"
     },
     {
       "source": "/journeys/guides/uc-gaps",
-      "destination": "/setups/standard"
+      "destination": "/journeys/completing-missing-months"
     },
     {
       "source": "/journeys/guides/unlisted-employer-payroll",
-      "destination": "/setups/standard"
+      "destination": "/journeys/overview"
     }
   ]
 }

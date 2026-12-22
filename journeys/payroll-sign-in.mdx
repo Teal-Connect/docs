@@ -1,0 +1,69 @@
+---
+title: "Payroll sign-in"
+description: "The applicant signs in to the account where they see their payslips."
+---
+
+When there's no automatic match, the applicant finds their employer and signs in to their payroll account. Teal brings back their pay history, so nobody has to send documents.
+
+It suits applicants who can see their payslips online and know their sign-in details.
+
+**It uses:** [User Connections](/user-connections).
+
+## What the applicant does
+
+Teal looks for an automatic match first. If there isn't one, they connect their payroll:
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. No match.** Teal takes them to the next step."><img src="/images/screens/no-match.webp" alt="We could not find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Find their employer.** They do not need to know the payroll provider."><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** They use the same details as for their payslips."><img src="/images/screens/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Check and share.** They see what you will get before they send it."><img src="/images/screens/check-and-share.webp" alt="Check what you will share: payroll from December 2025 to November 2026" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## Try it from the Console
+
+Meet **Sara Chen-Morgan**. She's employed and paid monthly, but there's no automatic match for her.
+
+1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | External ID | Anything, but different each time you test |
+   | Forename | Sara |
+   | Surname | Chen-Morgan |
+   | NI number | AB654321C |
+   | Date of birth | 23 May 1991 |
+   | Postcode | E2 7DG |
+   | Payroll months | 12 |
+   | User Connections | Enabled |
+   | Doc Scan | Enabled |
+   | Bank statements | Disabled |
+   | Gov Connect | Disabled |
+
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
+4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**.
+5. Sign in as `payroll-full-window` with any password, then enter the code `123`. The username decides which pay comes back.
+6. Click **Confirm and share** to finish.
+
+## What you get
+
+Sara's page in the Console looks the same as it does after an [automatic match](/journeys/automatic-match#what-you-get): her income, her job and every payment. The label under the job says **User Connections**.
+
+Her pay arrives as soon as she has signed in, even if she doesn't finish the last step.
+
+## Use it with your applicants
+
+In the Console, open **Integration**, then **Configuration**. Tick **User Connections**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+
+Tick **Payslips (Doc Scan)** too, so there's [a backup](/journeys/payslips-as-a-backup) if the sign-in doesn't work.
+
+<Accordion title="Do the same with the API">
+
+Follow the [User Connections steps](/user-connections#try-it-in-the-sandbox). They use Sara too, and cover the sign-in and the code.
+
+Send the product settings when you [create the user](/api-reference/users/create), or once for everyone with [`PATCH /configuration`](/api-reference/configuration/update). The setting is `payroll_connections_enabled`.
+
+</Accordion>
+
+**The sign-in doesn't work?** See [Payslips as a backup](/journeys/payslips-as-a-backup).
