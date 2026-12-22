@@ -42,6 +42,8 @@ Send this once with [`PATCH /configuration`](/api-reference/configuration/update
      }'
    ```
 
+If you use bank statements for [affordability](/affordability), add `"affordability_mode": "off"`. Otherwise you get a `400`.
+
 To try it with one applicant first, send the same settings in [`POST /users`](/api-reference/users/create) instead.
 
 </Tab>
@@ -58,7 +60,7 @@ It applies to new applicants. The ones you already have keep the settings they w
   <div style={{ width: "240px" }}><Frame caption="**4. Done.** Or they go back to your site, if you have set a return address."><img src="/images/screens/done.webp" alt="Done: your income has been shared with Northgate Loans" style={{ width: "220px" }} /></Frame></div>
 </div>
 
-With a direct match, they skip step 2.
+With a direct match and no missing months, they skip step 2. If you didn't send their NI number, Teal may ask for it and search again.
 
 ## What you get back
 

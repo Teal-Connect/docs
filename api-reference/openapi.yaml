@@ -2775,6 +2775,18 @@ components:
           type: boolean
           description: Determines if payroll connections feature is enabled for this client. When disabled, the payroll connections endpoint will return an error.
           example: true
+        hmrc_enabled:
+          type: boolean
+          description: Lets applicants share their HMRC record (Gov Connect). Applies to new users.
+          example: true
+        bank_statement_enabled:
+          type: boolean
+          description: Lets applicants upload bank statements. Applies to new users.
+          example: false
+        affordability_mode:
+          type: string
+          description: Set to `bank` to use bank statements for affordability, or `off`. `bank` needs `bank_statement_enabled` to be on, otherwise the request returns `400`.
+          example: "off"
         p45_scan_enabled:
           type: boolean
           description: Determines if P45 document scanning is enabled client-wide. Gates new doc-scan uploads; existing extracts are still returned by the P45 list endpoint.

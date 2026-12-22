@@ -42,6 +42,8 @@ Send this once with [`PATCH /configuration`](/api-reference/configuration/update
      }'
    ```
 
+If you use bank statements for [affordability](/affordability), add `"affordability_mode": "off"`. Otherwise you get a `400`.
+
 To try it with one applicant first, send the same settings in [`POST /users`](/api-reference/users/create) instead.
 
 </Tab>
@@ -55,7 +57,7 @@ With a direct match, they authorise the check, look at what will be shared and f
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. No direct match.** Teal takes them to the next step."><img src="/images/screens/no-match.webp" alt="We could not find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Find their employer.** They can also choose HMRC or payslips here."><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Find their employer.** If it is not listed, they can add it or upload payslips."><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** If it does not work, they can choose another way."><img src="/images/screens/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**4. Check and share.** They see what you will get before they send it."><img src="/images/screens/check-and-share.webp" alt="Check what you will share: payroll from December 2025 to November 2026" style={{ width: "220px" }} /></Frame></div>
 </div>
@@ -67,7 +69,7 @@ With a direct match, they authorise the check, look at what will be shared and f
 | **Their employer isn't listed** | Add it and choose the payroll provider, or upload payslips |
 | **They can't sign in** | Try again, reset their password, or use HMRC or payslips |
 | **They're self-employed** | Open the **Self-employed** tab and connect HMRC |
-| **Some months are missing** | Upload payslips, connect another payroll account, or finish without them |
+| **Some months are missing** | Upload payslips, connect another payroll account, share their HMRC record, or finish without them |
 
 ## What you get back
 
