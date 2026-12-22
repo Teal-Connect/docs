@@ -68,7 +68,7 @@ Change these with [`PATCH /configuration`](/api-reference/configuration/update).
 | Setting | What it does |
 |---|---|
 | `bank_statement_enabled` | Lets applicants add bank statements. Turn this on first |
-| `affordability_mode` | `off` for no affordability step, or `bank` to ask for bank statements |
+| `affordability_mode` | `bank` to use bank statements for affordability, or `off`. With `off`, applicants can still add statements if `bank_statement_enabled` is on |
 
 If you set `affordability_mode` to `bank` while `bank_statement_enabled` is off, you get a `400`.
 

@@ -19,7 +19,7 @@ The sandbox and production are completely separate. Nothing moves across for you
 2. **Choose your products.** Open **Integration**, then **Configuration**. Turn on at least one product for when Direct Connections finds no match.
 3. **Set the months of income to check.** Ask only for what your decision needs.
 4. **Add your name and logo.** Open **Organisation**, then **Company**. This is what applicants see.
-5. **Read the authorisation wording.** Make sure your team is happy with what applicants agree to. See [Authorisations](/authorisations).
+5. **Read the authorisation wording.** It's on the first screen of the hosted webapp, which always uses Teal's wording. To use your own, you need [your own screens](/authorisations#write-your-own-wording).
 6. **Preview the journey.** Click **Preview the journey** in **Configuration** to see what applicants will go through.
 7. **Invite your team.** Open **Organisation**, then **Teams**.
 8. **Decide what happens when no income is found.** Your team needs a next step. See [When a check fails](/when-a-check-fails).
@@ -29,10 +29,10 @@ The sandbox and production are completely separate. Nothing moves across for you
 1. **Create a production API key.** An admin does this in **Integration**, then **API keys**. You see it once, so save it somewhere safe.
 2. **Keep the key on your server.** Never put it in a website or an app.
 3. **Note when the key expires.** It lasts up to a year. Create the next one before then, because the old one stops working on that date.
-4. **Create your webhooks again.** Add a `signing_secret`, and [check the signature](/api-reference/webhooks#check-that-a-webhook-came-from-teal) on each one.
+4. **Create your webhooks again**, with the API rather than the Console, so you can add a `signing_secret`. Then [check the signature](/api-reference/webhooks#check-that-a-webhook-came-from-teal) on each message.
 5. **Don't rely only on webhooks.** Teal sends each one once. Have a way to read the result if one doesn't arrive.
 6. **Set your return address**, if applicants come back to your site. It must use `https`.
-7. **Handle the failures.** Test a wrong password, no match and a file that can't be read, using the [test personas](/journeys/personas).
+7. **Handle the failures.** Test no match, a wrong password and a wrong code, using the [test personas](/journeys/personas).
 
 ## Run one last check
 
@@ -42,7 +42,7 @@ Add yourself or a colleague in production, with their agreement, and go through 
 - you end up in the right place when you finish
 - the result appears in the Console, and in your system if you use the API
 
-Then [delete the applicant](/applicants#go-deeper).
+Then [delete the applicant](/applicants#delete-an-applicant).
 
 <Warning>Never use real people's details in the sandbox, or test personas in production.</Warning>
 

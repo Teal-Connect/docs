@@ -25,7 +25,7 @@ Use them when you need to know about changes after your first decision, such as 
 
 ### Turn it on
 
-In the Console, open **Integration**, then **Configuration**. Under **Check again**, choose **Every week** or **Every month**, then click **Publish changes**. You don't need to contact Teal.
+In the Console, open **Integration**, then **Configuration**. Under **Check again**, choose **Every week** or **Every month**, then click **Publish changes**. If you create applicants with the API, you also need to [send the frequency](#api-settings) for each one. You don't need to contact Teal.
 
 <Note>Your settings are copied to each applicant when you create them. Turning on recurring checks now doesn't change applicants you already have.</Note>
 
@@ -47,7 +47,7 @@ To see who and what is included, use [`GET /users/recurring`](/api-reference/use
   </Accordion>
   <Accordion title="When a check fails">
 
-Teal tries again every day at 3am UTC until it works. It stops trying if the password no longer works, the connection has expired, or the provider starts asking for a code. The applicant then needs to connect again.
+In production, Teal tries again every day at 3am UTC until it works. It stops trying if the password no longer works, the connection has expired, or the provider starts asking for a code. The applicant then needs to connect again.
 
   </Accordion>
   <Accordion title="Test in the sandbox">
@@ -65,7 +65,9 @@ Set these for all new applicants with [`PATCH /configuration`](/api-reference/co
 | `recurring_check_frequency` | `WEEKLY` or `MONTHLY`. The sandbox also accepts `HOURLY` |
 | `recurring_check_duration_days` | How many days checks run for after you create the applicant, up to 3,650. The default is 365 |
 
-To choose for one applicant, send `recurring_checks_enabled`, `recurring_check_frequency` and `recurring_check_end_date` when you [create them](/api-reference/users/create).
+<Warning>When you [create an applicant](/api-reference/users/create) with the API, always send `recurring_checks_enabled` and `recurring_check_frequency`. Teal doesn't copy the frequency from your settings. Without it, the applicant is never checked again, and you don't get an error.</Warning>
+
+To stop on a different date for one applicant, send `recurring_check_end_date` too.
 
   </Accordion>
 </AccordionGroup>

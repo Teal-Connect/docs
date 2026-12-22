@@ -21,7 +21,7 @@ You need a developer to receive them. If your team only uses the Console, you do
 
 These don't send a webhook:
 
-- **Uploaded payslips, P45s, P60s and Universal Credit statements.** The response to the upload has the result.
+- **Uploaded payslips, P45s, P60s and Universal Credit statements.** The response to the upload has the result. If the applicant uploads in the hosted webapp, wait for `user-journey-confirmed`, then read the result.
 - **A connection that finds nothing or doesn't work.** See [When a check fails](/when-a-check-fails). If the applicant still finishes in the hosted webapp, you get `user-journey-confirmed` with `no-income-found`.
 
 ## What you need to decide
@@ -72,7 +72,7 @@ curl --request POST \
   </Tab>
 </Tabs>
 
-Your system has 30 seconds to answer. Teal doesn't follow redirects.
+Answer within 30 seconds, and do any slow work afterwards. Teal doesn't follow redirects.
 
 To test without building anything, use an address from [webhook.site](https://webhook.site/), then run a check with a [test persona](/journeys/personas). Only do this in the sandbox.
 
@@ -403,14 +403,10 @@ Without the data, you get the fields above `payload`. This example has `include_
   </Accordion>
   <Accordion title="Test your signature check">
 
-With the `signing_secret` `mysecret` and this message:
+Use the `signing_secret` `mysecret` and this message. It's one line, with nothing after the last bracket:
 
 ```json
-{
-    "event": "user-payroll-submitted",
-    "user_id": "4708334c-70b3-437d-8e46-91ff5c9a8d7d",
-    "timestamp": "2024-04-04T12:00:00.00Z"
-}
+{"event": "user-payroll-submitted", "user_id": "4708334c-70b3-437d-8e46-91ff5c9a8d7d", "timestamp": "2024-04-04T12:00:00.00Z"}
 ```
 
 The signature is:

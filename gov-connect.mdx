@@ -5,7 +5,7 @@ description: "Applicants share their HMRC record, including self-employed income
 
 With Gov Connect, the applicant signs in to HMRC and agrees to share their tax record. You see their income for each tax year, straight from HMRC.
 
-Use it for people who are self-employed, or whose income isn't only from a job, such as pensions, property or dividends. HMRC gives yearly totals. If you need to see each payday, use a payroll product as well.
+Use it for people who are self-employed, or whose income isn't only from a job, such as pensions, property or dividends. HMRC gives yearly totals. To see each payday, use [Direct Connections](/direct-connections) or [User Connections](/user-connections) as well.
 
 ## How it works
 
@@ -16,13 +16,12 @@ Use it for people who are self-employed, or whose income isn't only from a job, 
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose how you earn.** HMRC keeps these records separately, so this decides which one opens."><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Enter an NI number.** Skipped if you sent it when you added the applicant."><img src="/images/screens/hmrc-ni-number.webp" alt="Enter your National Insurance number, with a test number filled in" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**3. Check and share.** After signing in to HMRC, they see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2024/25 and 2025/26" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** After signing in to HMRC, they see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2024/25 and 2025/26" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ### How it compares with payroll
 
-| | Gov Connect | Payroll products |
+| | Gov Connect | Direct and User Connections |
 |---|---|---|
 | **Income covered** | Jobs, self-employment, pensions, property, dividends and more | Jobs |
 | **Detail** | Totals for each tax year | Every payment |
@@ -33,7 +32,7 @@ Use it for people who are self-employed, or whose income isn't only from a job, 
 
 | Decision | What to know |
 |---|---|
-| **Is it for everyone?** | You can turn it on for all applicants or, with the API, only for some. |
+| **Is it for everyone?** | You can turn it on for all applicants, or choose for one when you create them. |
 | **What if they can't sign in to HMRC?** | Turn on another product too, so they have a choice. |
 | **Will you check again later?** | [Recurring checks](/recurring-checks) work with Gov Connect. The applicant needs to give a recurring authorisation. |
 
@@ -60,6 +59,7 @@ Meet **Nadia Holt**: employed, with one job. Turn on **HMRC** first.
    | NI number | QQ000001A |
    | Postcode | ZZ99 9ZZ |
    | Payroll months | 12 |
+   | External ID | Anything, but different each time you test |
 
 2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
 3. Continue until you can choose HMRC, then pick the employed option.

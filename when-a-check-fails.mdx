@@ -5,7 +5,7 @@ description: "What the applicant sees, what you get back, and what to do next."
 
 Not every check finds income. Sometimes there's no match, a sign-in doesn't work, or a provider is down. This page shows what happens in each case, and what to do next.
 
-Two things to remember. No income found doesn't mean the applicant has no income. And a failed connection doesn't send a [webhook](/api-reference/webhooks), so read the response to your call.
+No income found doesn't mean the applicant has no income. It means Teal couldn't find it this time.
 
 ## What to do first
 
@@ -22,12 +22,11 @@ In the hosted webapp, Teal does most of this for you. It shows the applicant wha
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**No match.** The applicant goes straight to another way to share."><img src="/images/screens/no-match.webp" alt="We could not find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**Months missing.** They can add more, or finish without them."><img src="/images/screens/missing-months.webp" alt="We are missing a few months, with options to upload payslips or connect another payroll account" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**Link expired.** They need a new link from you."><img src="/images/screens/link-expired.webp" alt="This link has expired: ask for a new link" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ## Failures by product
 
-Each one has a test persona, so you can see it for yourself in the sandbox.
+Most have a test persona, so you can see them for yourself in the sandbox. If you use the API, note that a failed connection doesn't send a [webhook](/api-reference/webhooks). Read the response to your call instead.
 
 <AccordionGroup>
   <Accordion title="Direct Connections">
@@ -47,8 +46,8 @@ Search for **Department for Environment, Food and Rural affairs**, choose **CGI 
 
 | What happened | The applicant sees | The API returns | Username |
 |---|---|---|---|
-| Wrong password | "That didn't work. Check your password." They also see how many tries are left | `401` | `scraper-wrong-password` |
-| Account locked | "Your CGI iPayView account may be locked. Reset your password, or upload payslips instead." | `401` | `scraper-locked` |
+| Wrong password | "That didn't work. Check your password; too many tries can lock your CGI iPayView account." | `401` | `scraper-wrong-password` |
+| Account locked | The same as a wrong password | `401` | `scraper-locked` |
 | Wrong code | "That code didn't work. Check it and enter it again." | `401` | `scraper-wrong-code` |
 | Provider is down | "An unexpected error occurred. Please try again." | `500` | `scraper-outage` |
 | Too many requests to the provider | The same as when it's down | `500` | `scraper-rate-limited` |
@@ -70,7 +69,7 @@ If at least one file in the request was read, you get `201` instead of `200`. Ch
   </Accordion>
   <Accordion title="Gov Connect">
 
-Create an applicant born on 1 January 1990, with the postcode ZZ99 9ZZ and the NI number shown.
+Create an applicant born on 1 January 1990, with the postcode ZZ99 9ZZ and the NI number shown. Use a different External ID each time.
 
 | What happened | The applicant sees | The API returns | NI number |
 |---|---|---|---|
@@ -108,4 +107,4 @@ Teal sends each webhook once and doesn't try again. If you're expecting income a
   </Accordion>
 </AccordionGroup>
 
-For the error format and every status code, see [Errors](/build-with-the-api#go-deeper). Find each persona's details in the [test personas](/journeys/personas).
+For the error format and every status code, see [Errors](/build-with-the-api#errors). Find each persona's details in the [test personas](/journeys/personas).

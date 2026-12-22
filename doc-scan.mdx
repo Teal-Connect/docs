@@ -17,7 +17,6 @@ Use it when the applicant can't sign in to their payroll, or when some months ar
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.** Teal shows which months it still needs."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: October 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**2. Add payslips.** Only PDFs work, without a password."><img src="/images/screens/add-payslips.webp" alt="Add your payslips: a box to choose PDFs of up to 1 MB each" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**3. Check and share.** They see the months covered, not the amounts."><img src="/images/screens/check-and-share-payslips.webp" alt="Check what you will share: payslips from September to November 2026, and a Confirm and share button" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ### Which documents Teal reads
@@ -28,7 +27,7 @@ Use it when the applicant can't sign in to their payroll, or when some months ar
 | **P45** | Leaving date, pay and tax from a past job | A job ended during the period you're checking |
 | **P60** | Pay and tax for a full tax year | Last tax year isn't covered |
 | **Universal Credit statement** | The monthly amount | The applicant isn't working, and no income was found |
-| **Bank statements** | Balances and transactions | You use [Affordability](/affordability), or it's the only way to share income |
+| **Bank statements** | Balances and transactions | After income is found, as an optional extra or for [Affordability](/affordability). Also when there's no other way to share income |
 
 Each result has a **trust score** of High, Medium or Low. High means Teal found nothing to worry about. Use Medium and Low to decide which documents your team should look at.
 
@@ -51,7 +50,7 @@ Meet **Grace Okafor**: Direct Connections finds her pay, but her last two months
 <Tabs>
   <Tab title="Hosted webapp">
 
-1. Get her two payslips. Open [this list](https://api.sandbox.goteal.co/qa/mocks/demo-payslips/direct-gap-recent?months=2), then add each `url` to `https://api.sandbox.goteal.co` to download the PDF.
+1. Get her two payslips. Open [this list](https://api.sandbox.goteal.co/qa/mocks/demo-payslips/direct-gap-recent?months=2). Copy the text after `url`, without the quotes, and paste it after `https://api.sandbox.goteal.co` in your browser. The payslip downloads. Do the same for the second one.
 2. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
 
    | Field | Value |
@@ -62,6 +61,7 @@ Meet **Grace Okafor**: Direct Connections finds her pay, but her last two months
    | NI number | QQ100007A |
    | Postcode | SE15 4QL |
    | Payroll months | 12 |
+   | External ID | Anything, but different each time you test |
 
 3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
 4. Continue past the first screen. When you see **We're missing a few months**, click **Upload your payslips** and add both files.

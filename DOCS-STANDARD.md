@@ -40,7 +40,7 @@ Use `user-connections.mdx` as the model for a product page.
 ## Limits
 
 - **Page titles:** six words or fewer, no colon.
-- **Length:** about 600 words before tabs or collapsed content.
+- **Length:** about 600 words before tabs or collapsed content. The Sandbox guide is the exception, because developers use it to copy each call.
 - **Facts:** explain each one on one page. Other pages link to it.
 - **New pages:** only when no existing page fits, and a person agrees.
 
@@ -60,7 +60,8 @@ Write in UK English. Use short sentences and say "you". Say what the reader can 
 ## Screenshots
 
 - Use one only where someone has to do or decide something. Never show a loading screen.
-- **Phone screens:** about 220 px wide, side by side in step order. They open larger when clicked.
+- **Phone screens:** about 220 px wide, side by side in step order. Two fit on a row, so use one, two or four.
+- **Reuse them:** keep phone screens in `images/screens/`, one file for each screen, so a change only has to be made once.
 - **Console screens:** crop to the relevant panel and highlight the control to use.
 - Capture at double resolution, so text stays sharp.
 - Show Northgate Loans as the lender, with test personas only.

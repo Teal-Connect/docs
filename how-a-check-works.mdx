@@ -5,7 +5,7 @@ description: "What happens in a check, which products you can use, and what you 
 
 Every check follows the same path. You add an applicant, they authorise you to see their income, Teal collects it, and you read the result.
 
-Teal has four products, and each one gets income from a different place. You can use one or combine several. Most checks start with Direct Connections, because the applicant has nothing to look up or upload.
+Most checks start with Direct Connections, because the applicant has nothing to look up or upload. If that isn't enough, they can use another product.
 
 ## The five steps
 
@@ -14,7 +14,7 @@ Teal has four products, and each one gets income from a different place. You can
     Send their name, date of birth and postcode. Add their National Insurance (NI) number if you have it.
   </Step>
   <Step title="Get their authorisation">
-    Teal can't collect anything without it, whichever product you use. The hosted webapp asks for it on the first screen. See [Authorisations](/authorisations).
+    Teal can't collect anything without it, whichever product you use. If you send them a [hosted webapp](/hosted-webapp) link, a set of ready-made screens, it asks for you. See [Authorisations](/authorisations).
   </Step>
   <Step title="Look for a direct match">
     [Direct Connections](/direct-connections) searches payroll systems for their pay.
@@ -23,7 +23,7 @@ Teal has four products, and each one gets income from a different place. You can
     If there's no match, or some months are missing, the applicant can use another product.
   </Step>
   <Step title="Read the result">
-    See it in the Console, or get it through the API. A [webhook](/api-reference/webhooks) can tell you when new pay arrives.
+    See it in the Console, or get it through the API. A [webhook](/api-reference/webhooks), a message to your own system, can tell you when new pay arrives.
   </Step>
 </Steps>
 
@@ -31,14 +31,14 @@ Teal has four products, and each one gets income from a different place. You can
 
 | Product | Where the income comes from | What the applicant does | Use it when |
 |---|---|---|---|
-| [**Direct Connections**](/direct-connections) | Payroll systems used by employers | Nothing, once they've authorised | Always. It's the best place to start |
+| [**Direct Connections**](/direct-connections) | Payroll systems used by employers | Nothing, once they've authorised | They have a job. It's the best place to start |
 | [**User Connections**](/user-connections) | The applicant's own payroll account | Signs in to it | There's no direct match |
 | [**Doc Scan**](/doc-scan) | Documents, such as payslips | Uploads them | They can't sign in to their payroll |
 | [**Gov Connect**](/gov-connect) | Their HMRC record | Signs in to HMRC and agrees to share | They're self-employed, or you need totals by tax year |
 
 ## When income is missing
 
-The hosted webapp is a set of ready-made screens that you send to the applicant as a link. It normally looks for a direct match first, then guides them through the other products you've turned on.
+The hosted webapp normally looks for a direct match first, then guides them through the other products you've turned on.
 
 - **Nothing found:** Teal offers the next product you've turned on.
 - **Some months missing:** Teal shows which months, and asks for another source. They can also finish without them.
@@ -54,7 +54,7 @@ If you use the API without the hosted webapp, you decide the order. You can use 
 
 | You choose | Options | How many |
 |---|---|---|
-| **Products** | Direct Connections, User Connections, Doc Scan, Gov Connect | One or more |
+| **Products** | The four above | One or more |
 | **Ways to use Teal** | [Teal Console](/teal-console) (a dashboard, no code), [hosted webapp](/hosted-webapp) (ready-made screens), [API](/build-with-the-api) (your own system) | One or more. For example, send links from the Console and read results through the API |
 | **Optional extras** | [Recurring checks](/recurring-checks) (look for new pay weekly or monthly), [affordability](/affordability) (estimate what they spend) | None, one or both |
 

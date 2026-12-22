@@ -54,7 +54,7 @@ Start every check with [`POST /users`](/api-reference/users/create) and [`POST /
   <Accordion title="API key or applicant's token?">
 
 - **API key:** send it as `X-API-KEY`. It can reach all of your applicants, so use it only on your server.
-- **Applicant's token:** send it as `Authorization: Bearer <token>`. It only works for one applicant. Get it from [`POST /user-tokens`](/api-reference/users/tokens).
+- **Applicant's token:** send it as `Authorization: Bearer <token>`. It only works for one applicant, for seven days. Get it from [`POST /user-tokens`](/api-reference/users/tokens).
 
 Send one or the other. A request with both is refused.
 
@@ -63,7 +63,7 @@ Send one or the other. A request with both is refused.
 
 With your own screens, you decide when a check is complete, because only you know which products you'll offer. The response to each call tells you what was found.
 
-If you use the hosted webapp, see [Know when they've finished](/hosted-webapp#go-deeper).
+If you use the hosted webapp, see [Know when they've finished](/hosted-webapp#know-when-they-ve-finished).
 
   </Accordion>
   <Accordion title="Errors">
@@ -77,17 +77,17 @@ Every error has the same shape. `errors` lists everything that was wrong, so you
 }
 ```
 
-Some errors also have a `code`. If you contact support, include the `trace_id`.
+Some errors also have a `code`, such as `hmrc_nino_dob_invalid`. If you contact support, include the `trace_id`.
 
 | Status | What it means | What to do |
 |---|---|---|
 | `400` | Something in the request is wrong, or the product is turned off | Read `errors` and fix the request |
-| `401` | The API key is missing or wrong, or a payroll sign-in was refused | Check the key, or ask the applicant to try again |
+| `401` | The payroll sign-in or code was refused, if you were sending one. Otherwise, the API key or token is missing or wrong | Ask the applicant to try again, or check the key |
 | `403` | The applicant hasn't given a valid authorisation | Ask for it again |
 | `404` | It doesn't exist | Check the ID |
 | `409` | It already exists | Use the existing one, or change your reference |
 | `422` | The details are valid but couldn't be matched | Ask the applicant to check them |
-| `500`, `502`, `503` | Teal or a provider has a problem | Try again later, or offer another product |
+| `500`, `502`, `503` | Teal or a provider has a problem | Try again later, or offer another product. If you were sending a code, it may have been too late, so start the sign-in again |
 
   </Accordion>
 </AccordionGroup>

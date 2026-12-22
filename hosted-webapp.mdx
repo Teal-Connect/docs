@@ -27,7 +27,7 @@ It's the quickest way to offer every product. Teal handles the employer search, 
 |---|---|
 | **How will they get the link?** | Email it from the Console, send it yourself, or open it from your site. It lasts seven days. |
 | **Where do they go at the end?** | Set a **Return address** in **Configuration**, and they go back to your site. |
-| **What should it look like?** | Add your name and logo in **Organisation**, then **Company**. The Teal logo stays at the bottom. |
+| **What should it look like?** | Add your name and logo in **Organisation**, then **Company**. A small Teal logo appears at the bottom. |
 | **Which products?** | The applicant only sees the ones you've turned on. |
 
 <Note>**One link, one browser.** Once the applicant starts, the link only works in that browser. They can close it and carry on later there. To use another device, they need a new link.</Note>
@@ -87,7 +87,7 @@ Anyone can change a web address, so check the result with the API or a webhook b
 
 You can show the hosted webapp in an iframe. Your page then has to pass the applicant's `token` to it.
 
-1. Set your **Return address**. It must have the same domain as the page that contains the iframe.
+1. Set your **Return address**. It must start with exactly the same address as the page with the iframe, including `https://` and any `www`. For example, `https://example.com` doesn't match a page on `https://www.example.com`.
 2. Get a `token` for the applicant from [`POST /user-tokens`](/api-reference/users/tokens). Do this on your server.
 3. Load the hosted webapp in the iframe. Use this address, not the `webapp_link`:
 
@@ -101,7 +101,7 @@ You can show the hosted webapp in an iframe. Your page then has to pass the appl
 4. When the iframe asks for the token, send it. It asks again each time it loads.
 
    ```javascript
-   const TEAL = 'https://app.sandbox.goteal.co'; // https://app.goteal.co in production
+   const TEAL = 'https://app.sandbox.goteal.co';
    const frame = document.getElementById('teal');
 
    window.addEventListener('message', (event) => {
@@ -117,6 +117,8 @@ You can show the hosted webapp in an iframe. Your page then has to pass the appl
      }
    });
    ```
+
+`token` is the one from step 2, and `showNextStep` is your own code. In production, use `https://app.goteal.co` in both places.
 
 The iframe doesn't redirect at the end, so use `teal:journey_outcome` to move the applicant on. HMRC can't open inside an iframe, so it opens in a new window.
 

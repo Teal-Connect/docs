@@ -32,7 +32,7 @@ Good details matter. They decide whether [Direct Connections](/direct-connection
 |---|---|
 | **How many months?** | Ask only for what your decision needs. |
 | **Will you use your own reference?** | We recommend it. It connects the applicant to your records, and lets you add the same person again for a new application. |
-| **Same products for everyone?** | Usually yes. With the API, you can choose different products for one applicant when you create them. |
+| **Same products for everyone?** | Usually yes. You can also choose different products for one applicant when you create them. |
 
 ## Try it in the sandbox
 
@@ -77,7 +77,7 @@ Keep the `user_id` from the response. Every other call needs it.
 Teal refuses a duplicate with `409`:
 
 - **With an External ID:** when another applicant already has the same one.
-- **Without one:** when another applicant has the same name and date of birth, and shares a postcode.
+- **Without one:** when another applicant without one has the same name and date of birth, and shares a postcode.
 
 </Accordion>
   <Accordion title="Change an applicant's details">
@@ -102,13 +102,15 @@ curl --request DELETE \
   </Accordion>
   <Accordion title="Settings for one applicant">
 
-If you leave these out when you create an applicant, Teal copies them from your settings.
+Teal copies your products and settings to each new applicant. You can send different ones when you create them.
+
+<Warning>With the API, `recurring_check_frequency` isn't copied. If you use recurring checks, send it for every applicant. Without it, Teal never checks them again, and you don't get an error.</Warning>
 
 | Setting | What it does |
 |---|---|
 | `payroll_period_months` | How many months of income to check. Always required, and never copied |
 | `recurring_checks_enabled` | Turns on [recurring checks](/recurring-checks) for this applicant |
-| `recurring_check_frequency` | How often to check. Required when you turn recurring checks on here |
+| `recurring_check_frequency` | How often to check, such as `MONTHLY` |
 | `recurring_check_end_date` | When recurring checks stop. It must be in the future |
 
 [Create a user](/api-reference/users/create) lists every field.
