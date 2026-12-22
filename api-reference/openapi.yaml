@@ -1678,6 +1678,55 @@ paths:
                 $ref: "#/components/schemas/MemberSignInResponse"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "503":
+          description: The member session store is unavailable, so the session cannot be created. No cookie is set. Retry later.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/members/me":
+    get:
+      summary: Returns the signed-in member
+      description: >-
+        Returns the member of the current sign-in, with the idle timeout and the time left on the session.
+        This request does not extend the session; every other member request does.
+        The session also ends at the 18 hour maximum, however active the member is.
+        Applicant tokens and API keys are not affected by the idle timeout.
+      security:
+        - MemberBearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/MemberMeResponse"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedMemberSession"
+  "/members/session/keepalive":
+    post:
+      summary: Keeps a member session alive
+      description: >-
+        Extends the session of the signed-in member by the full idle timeout and returns the time left.
+        When the request is authenticated with the cookie, it must carry the CSRF header like every other cookie request.
+        It does not revive a session that has already ended.
+      security:
+        - MemberBearerAuth: []
+      responses:
+        "200":
+          description: The session was extended
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SessionKeepaliveResponse"
+        "401":
+          "$ref": "#/components/responses/UnauthorizedMemberSession"
+        "403":
+          description: The request used the cookie and did not carry a matching CSRF header
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
   "/members/{member_id}":
     get:
       summary: Returns a Member.
@@ -1798,7 +1847,10 @@ paths:
           "$ref": "#/components/responses/ResourceNotFound"
     patch:
       summary: Updates the client configuration
-      description: Partial updates supported; omitted fields preserve their existing values.
+      description: >-
+        Partial updates supported; omitted fields preserve their existing values.
+        `client_callback_url` is the one field that can also be cleared: omit it to keep the stored value,
+        send `null` to clear it, or send a string to set it. Any other type returns a 400.
       requestBody:
         required: true
         content:
@@ -2242,6 +2294,16 @@ components:
         application/json:
           schema:
             "$ref": "#/components/schemas/UnauthorizedBarer"
+    UnauthorizedMemberSession:
+      description: >-
+        Unauthorized if the member token is missing, wrong or expired, or if the member session has ended.
+        When the session has ended, `code` tells you why: `session_idle_timeout` when the idle limit has passed
+        or the session was ended, for example by signing out, and `session_missing` when the token was issued
+        before console sessions existed. Sign in again in both cases.
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/UnauthorizedMemberSession"
     ResourceNotFound:
       description: Resource not found
       content:
@@ -2756,7 +2818,11 @@ components:
           example: image.png
         client_callback_url:
           type: string
-          description: Callback URL for client application. This will be redirected to once the user completes their journey on Teal's platform
+          nullable: true
+          description: >-
+            Callback URL for client application. This will be redirected to once the user completes their journey on Teal's platform.
+            On `PATCH /configuration`, omit it to keep the stored value, send `null` to clear it, or send a string to set it.
+            Any other type is a 400.
           example: https://app.client.com/callback
         recurring_checks_enabled:
           type: boolean
@@ -3770,6 +3836,90 @@ components:
           example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
         member:
           $ref: '#/components/schemas/MemberResponse'
+        session_idle_timeout_seconds:
+          type: integer
+          format: int64
+          nullable: true
+          description: Seconds of inactivity after which the session ends. `null` when the idle timeout is disabled.
+          example: 1800
+        session_idle_remaining_seconds:
+          type: integer
+          format: int64
+          nullable: true
+          description: Seconds left before the session ends, counted from this response. Equals `session_idle_timeout_seconds` at sign-in. `null` when the idle timeout is disabled.
+          example: 1800
+    MemberMeResponse:
+      type: object
+      required:
+        - id
+        - email
+        - mfa_status
+        - client_id
+        - client_name
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the member
+          example: "123e4567-e89b-12d3-a456-426614174000"
+        email:
+          type: string
+          format: email
+          description: Email address of the member
+          example: "john.doe@example.com"
+        role:
+          type: string
+          nullable: true
+          description: Role of the member
+          example: "Admin"
+        name:
+          type: string
+          nullable: true
+          description: Name of the member
+          example: "John Doe"
+        status:
+          type: string
+          nullable: true
+          description: Status of the member
+          example: "active"
+        mfa_status:
+          type: string
+          description: Multi-factor authentication status of the member
+          example: "sms"
+        client_id:
+          type: string
+          description: Unique identifier of the client the member belongs to
+          example: "8be3bb60-5ab4-4bd2-90e6-3b015691a827"
+        client_name:
+          type: string
+          description: Name of the client the member belongs to
+          example: "Acme Lending"
+        session_idle_timeout_seconds:
+          type: integer
+          format: int64
+          nullable: true
+          description: Seconds of inactivity after which the session ends. `null` when the idle timeout is disabled.
+          example: 1800
+        session_idle_remaining_seconds:
+          type: integer
+          format: int64
+          nullable: true
+          description: Seconds left before the session ends, which is the lower of the idle time left and the time left until the 18 hour maximum. `null` when the idle timeout is disabled or the time is unknown.
+          example: 1200
+    SessionKeepaliveResponse:
+      type: object
+      properties:
+        session_idle_timeout_seconds:
+          type: integer
+          format: int64
+          nullable: true
+          description: Seconds of inactivity after which the session ends. `null` when the idle timeout is disabled.
+          example: 1800
+        session_idle_remaining_seconds:
+          type: integer
+          format: int64
+          nullable: true
+          description: Seconds left before the session ends. `null` when the idle timeout is disabled or the time is unknown.
+          example: 1800
     MemberResponse:
       type: object
       required:
@@ -3818,6 +3968,20 @@ components:
             type: string
           description: An array of messages describing the errors
           example: ["Not Authorization: Bearer <token> provided or wrong value"]
+    UnauthorizedMemberSession:
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: string
+          description: An array of messages describing the errors
+          example: ["Your session ended after a period of inactivity. Sign in again."]
+        code:
+          type: string
+          enum: [session_idle_timeout, session_missing]
+          description: Present when the member session has ended. `session_idle_timeout` means the idle limit passed or the session was ended, for example by signing out. `session_missing` means the token predates console sessions.
+          example: session_idle_timeout
     Conflict:
       type: object
       properties:
