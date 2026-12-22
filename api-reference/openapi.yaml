@@ -1690,7 +1690,8 @@ paths:
       description: >-
         Returns the member of the current sign-in, with the idle timeout and the time left on the session.
         This request does not extend the session; every other member request does.
-        The session also ends at the 18 hour maximum, however active the member is.
+        The session also ends when the member token expires, however active the member is.
+        The token lasts 18 hours in production (24 hours in some other environments).
         Applicant tokens and API keys are not affected by the idle timeout.
       security:
         - MemberBearerAuth: []
@@ -1707,7 +1708,9 @@ paths:
     post:
       summary: Keeps a member session alive
       description: >-
-        Extends the session of the signed-in member by the full idle timeout and returns the time left.
+        Extends the session of the signed-in member by the full idle timeout, but never beyond the lifetime of the member token
+        (18 hours from sign-in in production), and returns the time left. Near the end of the token lifetime the time left is
+        therefore shorter than the idle timeout.
         When the request is authenticated with the cookie, it must carry the CSRF header like every other cookie request.
         It does not revive a session that has already ended.
       security:
@@ -2299,7 +2302,8 @@ components:
         Unauthorized if the member token is missing, wrong or expired, or if the member session has ended.
         When the session has ended, `code` tells you why: `session_idle_timeout` when the idle limit has passed
         or the session was ended, for example by signing out, and `session_missing` when the token was issued
-        before console sessions existed. Sign in again in both cases.
+        before console sessions existed. Sign in again in both cases. A token past its own expiry (the maximum
+        lifetime) is a plain 401 without `code`.
       content:
         application/json:
           schema:
@@ -3903,7 +3907,7 @@ components:
           type: integer
           format: int64
           nullable: true
-          description: Seconds left before the session ends, which is the lower of the idle time left and the time left until the 18 hour maximum. `null` when the idle timeout is disabled or the time is unknown.
+          description: Seconds left before the session ends, which is the lower of the idle time left and the time left until the member token expires (18 hours after sign-in in production). `null` when the idle timeout is disabled or the time is unknown.
           example: 1200
     SessionKeepaliveResponse:
       type: object
@@ -3918,7 +3922,7 @@ components:
           type: integer
           format: int64
           nullable: true
-          description: Seconds left before the session ends. `null` when the idle timeout is disabled or the time is unknown.
+          description: Seconds left before the session ends, which is the lower of the full idle timeout and the time left until the member token expires (18 hours after sign-in in production), so it is below `session_idle_timeout_seconds` near the end of the token lifetime. `null` when the idle timeout is disabled or the time is unknown.
           example: 1800
     MemberResponse:
       type: object
