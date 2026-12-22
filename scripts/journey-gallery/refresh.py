@@ -14,6 +14,12 @@ environment and the persona catalogue entries, plus compressed screenshots of on
 
 Abandoned journeys (outcome: abandoned) are never copied.
 
+The pages show the short titles in step-text.yaml, not the graph's. Only the capture date is written to the published
+data: the environment, runs and commit stay in snapshot.json.
+
+After a wording or layout change, rebuild the pages from the saved data, with no product checkout or screenshots:
+  python3 scripts/journey-gallery/refresh.py --rerender
+
 Usage:
   python3 scripts/journey-gallery/refresh.py --product ~/teal/ws1/product-38 \
       --screenshots <webapp run>/walks [--screenshots <later run>/walks ...] \
@@ -38,6 +44,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -80,6 +87,13 @@ USER_FIELDS = [
     ("fact.sourcesEnabled.hmrc", "Gov Connect", "hmrc_enabled"),
 ]
 
+PHONE_WIDTH = 220  # applicant screens on a guide; a click opens them larger
+CONSOLE_WIDTH = 640  # a full Console screen
+DIALOG_WIDTH = 320  # a Console screen cropped to its dialog
+MAX_IMAGE_WIDTH = 2000  # keeps captures taken at double resolution
+# Console steps that are a dialog over a blurred page: the part to keep, as fractions (left, top, right, bottom).
+DIALOG_CROP = {"create": (0.281, 0.018, 0.719, 0.982)}
+
 INPUT_LABELS = {
     "provider": "Payroll provider", "employer": "Employer", "username": "Username", "password": "Password",
     "code": "One-time code", "employment_choice": "Employment type", "flow": "HMRC route",
@@ -111,7 +125,26 @@ INTERNAL = re.compile(r"\b[A-Za-z][\w.-]*#\d+\b|\b(user|owner|product) decision\
                       # Teal's own environments: a public page names none (the sandbox is "the sandbox").
                       r"\bstaging-[a-z0-9]+\b|\bsandbox-(?:\d+|staging|production)\b|\bproduction-\d+\b|"
                       # The Direct Connection providers: the docs say "Direct Connections", never which ones.
-                      r"\b(?:iris|sage|bright)\b", re.I)
+                      r"\b(?:iris|sage|bright)\b|"
+                      # Draft notices belong in the pull request, not on the page.
+                      r"\bneeds review\b", re.I)
+
+
+def short_title(jid: str, text: dict) -> str:
+    """The journey's title on the docs: written in step-text.yaml, six words or fewer and no colon (docs standard)."""
+    title = str(text.get("journeys", {}).get(jid) or "").strip()
+    if not title:
+        raise SystemExit(f"no short title for journey {jid}: add it to `journeys` in step-text.yaml")
+    if len(title.split()) > 6 or ":" in title:
+        raise SystemExit(f"title for journey {jid} must be six words or fewer with no colon: {title!r}")
+    return title
+
+
+def crop_dialog(im, step: str | None):
+    if step not in DIALOG_CROP:
+        return im
+    left, top, right, bottom = DIALOG_CROP[step]
+    return im.crop((round(im.width * left), round(im.height * top), round(im.width * right), round(im.height * bottom)))
 
 
 def esc(text) -> str:
@@ -265,8 +298,7 @@ CONSOLE_STEPS = {
     "create": ("Console: create the user", "Users, then Create new user: the applicant's details and their sources.",
                [(walk, "08-userCreate-filled.png", key) for key, walk in CREATE_BY_SOURCE]
                + [("applicant-create--user-connection-only", "08-userCreate-filled.png", None)]),
-    "link": ("Console: copy the link", "The link for the new user. Send it to the applicant.",
-             [("applicant-create--user-connection-only", "09-shareLink-empty.png", None)]),
+    # No picture of the "copy link" dialog: it shows the address of the environment it was captured on.
     "result": ("Console: see the result", "The user's page: who they are, their employer and the income they shared.",
                [("applicant-review--download-payslip-report", "08-userDetail-empty.png", None)]),
 }
@@ -274,7 +306,7 @@ DOC_KEYS = ("trait.config.p45Scan", "trait.config.p60Scan", "trait.config.univer
 
 
 def console_screens(console: Path | None, req: dict, image) -> tuple[list[dict], list[dict]]:
-    """([setup..., create, link], [result]) Console tiles for one journey, from its main variation's requires."""
+    """([setup..., create], [result]) Console tiles for one journey, from its main variation's requires."""
     if not console:
         return [], []
 
@@ -286,10 +318,10 @@ def console_screens(console: Path | None, req: dict, image) -> tuple[list[dict],
             src = console / f"{walk}--1280" / fname
             if src.is_file():
                 return {"node": f"console:{step}", "console": True, "title": title, "what": what,
-                        "image": image("_console", walk, src)}
+                        "image": image("_console", walk, src, step)}
         raise SystemExit(f"console run has no screenshot for step {step} ({options[0][0]}): pass another --console-screenshots")
 
-    before = [tile("setup")] + ([tile("documents")] if any(req.get(k) for k in DOC_KEYS) else []) + [tile("create"), tile("link")]
+    before = [tile("setup")] + ([tile("documents")] if any(req.get(k) for k in DOC_KEYS) else []) + [tile("create")]
     return before, [tile("result")]
 
 
@@ -401,16 +433,17 @@ def build(root: Path, commit: str, env: str, shots: list[Path], run_id: str, con
     copied: dict[Path, str] = {}
     total = {"bytes_in": 0, "bytes_out": 0, "images": 0}
 
-    def image(jid: str, walk: str, src: Path) -> str:
+    def image(jid: str, walk: str, src: Path, step: str | None = None) -> str:
         if src not in copied:
             from PIL import Image
             out = IMAGES / jid / f"{walk}--{src.stem}.webp"
             out.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(src) as im:
                 im = im.convert("RGB")
-                if im.width > 1000:  # Console captures (1280 px): the docs show them at most ~900 px wide
-                    im = im.resize((1000, round(im.height * 1000 / im.width)), Image.LANCZOS)
-                im.save(out, "WEBP", quality=70 if im.width < 1000 else 78, method=6)
+                im = crop_dialog(im, step)
+                if im.width > MAX_IMAGE_WIDTH:
+                    im = im.resize((MAX_IMAGE_WIDTH, round(im.height * MAX_IMAGE_WIDTH / im.width)), Image.LANCZOS)
+                im.save(out, "WEBP", quality=80, method=6)
             total["bytes_in"] += src.stat().st_size
             total["bytes_out"] += out.stat().st_size
             total["images"] += 1
@@ -572,7 +605,7 @@ def render_steps(v: dict, text: dict, titles: dict) -> list[str]:
                        if s.get("mock_page") else
                        ' caption="The same screen from another walk of this snapshot"' if s.get("fallback") else "")
             lines.append(f'    <Frame{caption}><img src="{s["image"]}" alt={{{json.dumps(t["title"] + ": " + " ".join(t["what"].split()))}}} '
-                         f'loading="lazy" style={{{{ maxHeight: "560px", width: "auto" }}}} /></Frame>')
+                         f'loading="lazy" style={{{{ width: "{PHONE_WIDTH}px" }}}} /></Frame>')
         elif s["external"]:
             lines.append("    <Info>This happens outside Teal's screens, so there's no screenshot.</Info>")
         else:
@@ -589,6 +622,11 @@ def render_steps(v: dict, text: dict, titles: dict) -> list[str]:
         lines.append("  </Step>")
     lines.append("</Steps>")
     return lines
+
+
+def long_date(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
 
 
 def persona_card(v: dict) -> list[str]:
@@ -619,8 +657,11 @@ def api_body(identity: dict | None, req: dict) -> str:
 def console_frame(tile: dict | None, indent: str = "   ") -> list[str]:
     if not tile:
         return []
-    return [f'{indent}<Frame caption={{{json.dumps(tile["title"].split(": ", 1)[-1] + " (Console)")}}}><img src="{tile["image"]}" '
-            f'alt={{{json.dumps(tile["title"] + ": " + tile["what"])}}} loading="lazy" /></Frame>', ""]
+    width = DIALOG_WIDTH if tile["node"].split(":", 1)[1] in DIALOG_CROP else CONSOLE_WIDTH
+    caption = tile["title"].split(": ", 1)[-1]
+    return [f'{indent}<Frame caption={{{json.dumps(caption[:1].upper() + caption[1:])}}}><img src="{tile["image"]}" '
+            f'alt={{{json.dumps(tile["title"] + ": " + tile["what"])}}} loading="lazy" '
+            f'style={{{{ width: "{width}px" }}}} /></Frame>', ""]
 
 
 def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: dict) -> str:
@@ -634,9 +675,6 @@ def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: d
          "---", "",
          "import { PersonaCard } from '/snippets/journey-gallery/components.jsx';", "",
          "{/* Generated by scripts/journey-gallery/refresh.py. Do not edit: change step-text.yaml and run the refresh. */}", "",
-         "<Note>Draft, needs review: the step text is a first draft. The test personas are the sandbox's "
-         "as of the snapshot; personas added since are not listed yet. "
-         f"Snapshot of {stamp['screenshot_date']}.</Note>", "",
          esc(j["description"]), "",
          f"**Outcome:** {esc(OUTCOMES.get(j['outcome'], j['outcome']))}. "
          f"**Shown for:** {', '.join(bundles) if bundles else 'Custom setups only'}.", "",
@@ -655,7 +693,7 @@ def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: d
           "**NI number**. Leave the user's source switches matching the setup above. Click **Create user**.", ""]
     L += console_frame(tiles.get("create"))
     L += ["3. The Console shows the link for the new user. Click **Copy link** (later, open the user and click "
-          "**Share links**).", ""] + console_frame(tiles.get("link"))
+          "**Share links**).", ""]
     L += ["4. Open the link in a private browser window. You're now the applicant.", "", "  </Tab>",
           '  <Tab title="API">', "",
           "Create the user with the persona's details, then create a link for it. Replace `<your-sandbox-api-key>` "
@@ -688,10 +726,11 @@ def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: d
     if "result" in tiles:
         L += ["  <Frame caption=\"An example user page (Console). Yours shows this persona and this journey's outcome.\">"
               f'<img src="{tiles["result"]["image"]}" alt={{{json.dumps(tiles["result"]["title"] + ": " + tiles["result"]["what"])}}} '
-              'loading="lazy" /></Frame>', ""]
+              f'loading="lazy" style={{{{ width: "{CONSOLE_WIDTH}px" }}}} /></Frame>', ""]
     L += ["- **API:**", "", "```bash", "curl --request GET \\",
           "  --url https://api.sandbox.goteal.co/payroll/<user_id> \\",
-          "  --header 'X-API-KEY: <your-sandbox-api-key>'", "```", ""]
+          "  --header 'X-API-KEY: <your-sandbox-api-key>'", "```", "",
+          f"Screens captured on {long_date(j.get('screenshot_date') or stamp['screenshot_date'])}.", ""]
     return "\n".join(L)
 
 
@@ -759,12 +798,46 @@ def internal_text() -> list[str]:
     return out
 
 
+def read_export(path: Path) -> dict:
+    src = path.read_text()
+    return json.loads(src[src.index("{"): src.rindex("}") + 1])
+
+
+def write_docs(gallery: dict, personas: dict, bundles: dict, text: dict) -> None:
+    """Everything written from the data: the two data files, the filter and one guide per journey."""
+    # Data saved by an older version of this script, for example after a merge, is cleaned here too.
+    gallery["stamp"] = {"screenshot_date": gallery["stamp"]["screenshot_date"]}
+    personas.pop("environment", None)
+    for j in gallery["journeys"]:
+        j["title"] = short_title(j["id"], text)
+        j["console_before"] = [c for c in j["console_before"] if c["node"].split(":", 1)[1] in CONSOLE_STEPS]
+    shown = {j["id"]: j["title"] for j in gallery["journeys"]}
+    for p in personas["personas"]:
+        for j in p["journeys"]:
+            j["title"] = shown[j["id"]]
+    SNIPPETS.mkdir(parents=True, exist_ok=True)
+    (SNIPPETS / "data.jsx").write_text(jsx_export("GALLERY_DATA", gallery))
+    (SNIPPETS / "personas-data.jsx").write_text(jsx_export("PERSONA_DATA", personas))
+    write_filter_snippet()
+    if GUIDES.exists():
+        shutil.rmtree(GUIDES)
+    GUIDES.mkdir(parents=True)
+    for j in gallery["journeys"]:
+        (GUIDES / f"{j['id']}.mdx").write_text(render_guide(j, text, gallery["titles"], bundles.get(j["id"], []),
+                                                            gallery["stamp"]))
+    leaks = internal_text()
+    if leaks:
+        raise SystemExit("internal text on generated docs pages (fix the source text or public_text):\n  " + "\n  ".join(leaks))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--product", required=True, type=Path)
+    ap.add_argument("--rerender", action="store_true",
+                    help="rebuild the pages from the saved data and step-text.yaml; needs no other option")
+    ap.add_argument("--product", type=Path)
     ap.add_argument("--ref", default="origin/main")
     ap.add_argument("--env", default="staging-lucho", help="persona map environment (observations/personas/<env>.json)")
-    ap.add_argument("--screenshots", required=True, type=Path, action="append",
+    ap.add_argument("--screenshots", type=Path, action="append",
                     help="a webapp run's walks folder; repeat it, a later run wins for the same walk")
     ap.add_argument("--console-screenshots", type=Path, help="a console run's walks folder (--surface console)")
     ap.add_argument("--run-id", help="the screenshot run id(s) to stamp (default: from the run folders)")
@@ -779,11 +852,19 @@ def main(argv=None) -> int:
                          "(journeys.py personas --env <env> --save-catalogue FILE)")
     ap.add_argument("--allow-missing", action="store_true", help="write the snapshot even with screens that have no picture")
     args = ap.parse_args(argv)
+    text = yaml.safe_load((HERE / "step-text.yaml").read_text())
+    if args.rerender:
+        gallery = read_export(SNIPPETS / "data.jsx")
+        write_docs(gallery, read_export(SNIPPETS / "personas-data.jsx"),
+                   json.loads(SNAPSHOT.read_text())["bundles"], text)
+        print(f"rebuilt {len(gallery['journeys'])} guides from the saved data")
+        return 0
+    if not args.product or not args.screenshots:
+        ap.error("--product and --screenshots are required (or use --rerender)")
     shots = [p.expanduser() for p in args.screenshots]
     run_id = args.run_id or " + ".join(run_id_for(p, None) for p in shots)
     console = args.console_screenshots.expanduser() if args.console_screenshots else None
     console_run = run_id_for(console, None) if console else None
-    text = yaml.safe_load((HERE / "step-text.yaml").read_text())
     product = args.product.expanduser()
     with tempfile.TemporaryDirectory() as tmp:
         root, commit = product_checkout(product, args.ref, Path(tmp))
@@ -804,23 +885,10 @@ def main(argv=None) -> int:
     bundles = bundles_per_journey(data)
     data["stamp"]["step_text"] = text.get("status", "draft")
     data["stamp"]["persona_snapshot"] = "local files" if (args.persona_map or args.catalogue) else "product"
-    SNIPPETS.mkdir(parents=True, exist_ok=True)
-    gallery = {k: data[k] for k in ("journeys", "outcomes", "labels")}
-    # The public stamp names no environment or run: those stay in snapshot.json, which is not published.
-    gallery["stamp"] = {k: data["stamp"][k] for k in ("product_commit", "screenshot_date", "step_text")}
+    gallery = {"stamp": {"screenshot_date": data["stamp"]["screenshot_date"]},
+               **{k: data[k] for k in ("journeys", "outcomes", "labels")}}
     gallery["titles"] = {k: text["screens"].get(k, {}).get("title", v) for k, v in data["node_titles"].items()}
-    (SNIPPETS / "data.jsx").write_text(jsx_export("GALLERY_DATA", gallery))
-    (SNIPPETS / "personas-data.jsx").write_text(jsx_export("PERSONA_DATA", persona_index(raw, data)))
-    write_filter_snippet()
-    if GUIDES.exists():
-        shutil.rmtree(GUIDES)
-    GUIDES.mkdir(parents=True)
-    for j in data["journeys"]:
-        (GUIDES / f"{j['id']}.mdx").write_text(render_guide(j, text, data["node_titles"], bundles.get(j["id"], []),
-                                                            data["stamp"]))
-    leaks = internal_text()
-    if leaks:
-        raise SystemExit("internal text on generated docs pages (fix the source text or public_text):\n  " + "\n  ".join(leaks))
+    write_docs(gallery, persona_index(raw, data), bundles, text)
     SNAPSHOT.write_text(json.dumps({"stamp": data["stamp"], "gaps": data["gaps"], "images": data["images"],
                                     "bundles": bundles, "guides": [j["id"] for j in data["journeys"]]},
                                    indent=1) + "\n")

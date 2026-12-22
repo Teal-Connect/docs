@@ -3,7 +3,7 @@ export const GALLERY_DATA = {
  "journeys": [
   {
    "id": "direct-match",
-   "title": "Direct Connection: the silent lookup finds the applicant's payroll",
+   "title": "Direct Connection finds payroll",
    "description": "After consent the webapp looks the applicant up in the payroll providers Teal connects to directly, on the details the client supplied. It finds them, shows the result, and payroll-api returns the summary (or the gaps screen when periods are missing). API-only Direct Connections never open the hosted flow and are not a graph journey.",
    "outcome": "verified",
    "share": 0.291,
@@ -108,13 +108,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -129,7 +122,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "bank-statements-only",
-   "title": "No core income source: the applicant shares bank statements",
+   "title": "Applicant shares bank statements",
    "description": "The client has bank statements on. Either payslip upload is off and the connect screen opens on the bank statement upload, or the connect screen offers bank statements as a source. The journey ends on the summary with income from bank statements, not verified.",
    "outcome": "income_from_bank_statements",
    "share": 0.039,
@@ -252,13 +245,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--bank-statements-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -273,7 +259,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "uc-connect",
-   "title": "User Connection: the applicant connects their payroll account",
+   "title": "Applicant connects their payroll account",
    "description": "No Direct record. The applicant finds their employer, picks the payroll provider, signs in (and enters a one-time code when asked), and the result shows a full history. payroll-api returns the summary.",
    "outcome": "verified",
    "share": 0.033,
@@ -793,13 +779,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -814,7 +793,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "payslips-only",
-   "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)",
+   "title": "Applicant uploads payslips",
    "description": "The client offers payslip upload without payroll sign-in (the connect screen opens on its upload step), or sent a Doc Scan upload link. The applicant uploads payslips and ends on the summary.",
    "outcome": "verified",
    "share": 0.031,
@@ -1036,13 +1015,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -1057,7 +1029,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "not-listed-payslips",
-   "title": "Employer or provider not listed: the applicant uploads payslips",
+   "title": "Payslips when payroll isn't listed",
    "description": "The employer search finds nothing. The applicant adds the employer by name (Teal is told), finds no provider for it and uploads payslips instead. The upload may show missing periods; the journey ends on the summary, where the client may ask for bank statements.",
    "outcome": "verified",
    "share": 0.03,
@@ -1191,13 +1163,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -1212,7 +1177,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "uc-fail-payslips",
-   "title": "User Connection unsuccessful: applicant uploads payslips",
+   "title": "Payslips after payroll sign-in fails",
    "description": "The payroll provider rejects the applicant's sign-in. The applicant opens \"Having trouble signing in?\", chooses to upload payslips, and either has a full history (result, then the summary) or is told some pay periods are missing, continues anyway and tells Teal there is no more information. They confirm the summary and finish.",
    "outcome": "verified",
    "share": 0.03,
@@ -1348,13 +1313,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -1369,7 +1327,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "direct-match-nin",
-   "title": "Direct Connection: matched after the applicant enters their NI number",
+   "title": "Matched by National Insurance number",
    "description": "The first lookup finds nothing. The client collects NI numbers, so the NI number form shows on the same screen; the applicant enters it, the second lookup matches and the journey ends on the summary.",
    "outcome": "verified",
    "share": 0.02,
@@ -1430,13 +1388,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -1451,7 +1402,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "no-income-found",
-   "title": "Documents show no income: the client reviews the application",
+   "title": "Documents show no income",
    "description": "The applicant shares documents that show no verified income (bank statements without salary credits). The outcome is no-income-found: the applicant goes back to the client (with a client callback) or, without one, confirms on the summary. The summary lists repeated bank credits as \"Income from bank statements\" (supporting data, never verified) and offers \"Confirm and share\", which ends on `done`; statements with no repeated credit at all show \"Continue\" and end on `finished`. There is no separate \"not verified\" screen.",
    "outcome": "not_verified",
    "share": 0.014,
@@ -1625,13 +1576,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--bank-statements-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -1646,7 +1590,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "self-employed-hmrc",
-   "title": "Self-employed: the applicant connects HMRC (Making Tax Digital)",
+   "title": "Self-employed applicant connects HMRC",
    "description": "The applicant is self-employed. From the Self-Employed tab of the connect screen, or the employed or self-employed picker when payroll sign-in is off, they open the HMRC form, go to HMRC's site and come back to the result, then the summary.",
    "outcome": "verified",
    "share": 0.011,
@@ -1799,13 +1743,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -1820,7 +1757,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "rejected-signin-retry",
-   "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects",
+   "title": "Payroll sign-in rejected, then retried",
    "description": "The provider rejects the sign-in. The inline error says what went wrong and how many attempts are left; the applicant corrects the details, signs in and continues to the summary.",
    "outcome": "verified",
    "share": 0.01,
@@ -1902,13 +1839,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -1923,7 +1853,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "summary-add-source",
-   "title": "At the summary the applicant adds another income source",
+   "title": "Applicant adds another income source",
    "description": "A verified applicant taps \"Add another income source\" on the summary. The gaps options open; the applicant uploads payslips for a second job and is back on the summary.",
    "outcome": "verified",
    "share": 0.01,
@@ -2000,13 +1930,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -2021,7 +1944,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "uc-gaps",
-   "title": "User Connection with missing pay periods: the applicant fills them or says there is no more",
+   "title": "Missing pay periods",
    "description": "The payroll connects but periods are missing. payroll-api returns the gaps screen, where the applicant uploads payslips, connects HMRC, connects another employer or says there is no more information. Every route ends on the summary.",
    "outcome": "verified",
    "share": 0.01,
@@ -2170,13 +2093,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -2191,7 +2107,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "invalid-link",
-   "title": "The applicant opens an invalid or expired link",
+   "title": "Invalid or expired link",
    "description": "The link has expired, was altered, was already used or is missing its details. No session can be found, the flow does not start and the applicant is told to ask the client for a new link (Console journey C5).",
    "outcome": "other",
    "share": 0.005,
@@ -2241,13 +2157,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -2262,7 +2171,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "no-match-no-method",
-   "title": "No match and no method left: the client reviews the application",
+   "title": "No match and no options left",
    "description": "The lookup finds nothing and the client offers no other way, or the chosen provider cannot be connected and HMRC and upload are off. \"We couldn't find your payroll records\" says the client will review the application; the applicant goes back to the client (connection-failed).",
    "outcome": "not_verified",
    "share": 0.005,
@@ -2375,13 +2284,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -2396,7 +2298,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "not-working-universal-credit",
-   "title": "Not working: the applicant shares a Universal Credit statement",
+   "title": "Applicant shares Universal Credit statement",
    "description": "On the connect screen the applicant says they are not working at the moment. When the client takes Universal Credit statements, the upload step asks for one; payroll-api then returns the summary and the client reviews the statement.",
    "outcome": "not_verified",
    "share": 0.005,
@@ -2476,13 +2378,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -2497,7 +2392,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "password-reset",
-   "title": "The applicant resets their payroll password and signs in",
+   "title": "Applicant resets their payroll password",
    "description": "On the sign-in screen the applicant says they are having trouble, chooses to reset the password, opens the provider's reset page, comes back and signs in.",
    "outcome": "verified",
    "share": 0.005,
@@ -2579,13 +2474,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -2600,7 +2488,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "payroll-signin-unavailable",
-   "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips",
+   "title": "Payroll sign-in unavailable",
    "description": "Payroll sign-in is off for the client, or the chosen provider cannot be connected. The applicant is offered the other methods (\"Select verification method\", or the options screen with a notice) and uploads payslips or connects HMRC.",
    "outcome": "verified",
    "share": 0.005,
@@ -3033,13 +2921,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3054,7 +2935,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "uc-fail-hmrc",
-   "title": "User Connection unsuccessful: the applicant connects HMRC instead",
+   "title": "HMRC after payroll sign-in fails",
    "description": "The provider rejects the sign-in. From \"Having trouble signing in?\" the applicant chooses HMRC, signs in to HMRC in a popup, and payroll-api returns the summary.",
    "outcome": "verified",
    "share": 0.005,
@@ -3159,13 +3040,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3180,7 +3054,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "unlisted-employer-payroll",
-   "title": "Employer not listed: the applicant adds it and connects payroll",
+   "title": "Applicant adds an unlisted employer",
    "description": "The employer search finds nothing. The applicant adds the employer by name, picks a provider from the full list and signs in. Teal records the new employer and provider pair.",
    "outcome": "verified",
    "share": 0.005,
@@ -3257,13 +3131,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3278,7 +3145,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "employed-hmrc-only",
-   "title": "Employed, HMRC only: the applicant connects HMRC",
+   "title": "Employed applicant connects HMRC",
    "description": "The client offers HMRC without payroll sign-in or upload. After the lookup the employed or self-employed picker opens; the applicant is employed, signs in to HMRC in a popup and payroll-api returns the summary.",
    "outcome": "verified",
    "share": 0.004,
@@ -3364,13 +3231,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--gov-connect-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3385,7 +3245,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "direct-identity-mismatch",
-   "title": "Direct Connection rejects a mismatched identity",
+   "title": "Applicant details don't match",
    "description": "The client's details partly match someone on a Direct Connection (the right NI number with the wrong name, say). Teal does not match and returns no one's income; the applicant enters their NI number where offered and continues as after any other no match.",
    "outcome": "other",
    "share": 0.002,
@@ -3437,13 +3297,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3458,7 +3311,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "direct-identity-no-income",
-   "title": "Direct Connection finds the applicant but no income",
+   "title": "Applicant found, no income",
    "description": "The lookup recognises the applicant but returns no usable pay periods. The applicant is not shown a verified result and continues as after no match; the product journey that follows is its own journey.",
    "outcome": "other",
    "share": 0.002,
@@ -3509,13 +3362,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3530,7 +3376,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "hmrc-failure",
-   "title": "HMRC connection fails: the applicant is told and uses another way",
+   "title": "HMRC connection fails",
    "description": "HMRC, or Teal's HMRC partner, reports that the connection failed. The HMRC step says so and offers the other ways the client allows (payslips, payroll, the P45 or P60 it lists); no income is reported from this attempt.",
    "outcome": "verified",
    "share": 0.002,
@@ -3624,13 +3470,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--doc-scan-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3645,7 +3484,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "hmrc-window-blocked",
-   "title": "HMRC sign-in window blocked: the applicant allows it and continues",
+   "title": "HMRC sign-in window blocked",
    "description": "The browser blocks the HMRC popup. The form says so and how to try again, instead of a blank wait; the applicant allows the window and signs in, or tries another way.",
    "outcome": "verified",
    "share": 0.002,
@@ -3808,13 +3647,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--gov-connect-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3829,7 +3661,7 @@ export const GALLERY_DATA = {
   },
   {
    "id": "journey-error-retry",
-   "title": "The next step fails to load: the applicant tries again",
+   "title": "Next step fails to load",
    "description": "Asking payroll-api for the next screen fails. The journey error screen offers \"Try again\", which asks again and continues where the applicant was.",
    "outcome": "other",
    "share": 0.002,
@@ -3878,13 +3710,6 @@ export const GALLERY_DATA = {
      "title": "Console: create the user",
      "what": "Users, then Create new user: the applicant's details and their sources.",
      "image": "/images/journeys/_console/applicant-create--user-connection-only--08-userCreate-filled.webp"
-    },
-    {
-     "node": "console:link",
-     "console": true,
-     "title": "Console: copy the link",
-     "what": "The link for the new user. Send it to the applicant.",
-     "image": "/images/journeys/_console/applicant-create--user-connection-only--09-shareLink-empty.webp"
     }
    ],
    "console_after": [
@@ -3917,9 +3742,7 @@ export const GALLERY_DATA = {
   "trait.config.callback": "Return address"
  },
  "stamp": {
-  "product_commit": "2397019fdb979d50fb54775ed4034aca1fe874d6",
-  "screenshot_date": "2026-12-09",
-  "step_text": "draft"
+  "screenshot_date": "2026-12-09"
  },
  "titles": {
   "consent": "Consent",

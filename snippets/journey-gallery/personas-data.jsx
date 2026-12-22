@@ -24,7 +24,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "no-income-found",
-     "title": "Documents show no income: the client reviews the application"
+     "title": "Documents show no income"
     }
    ],
    "api_journeys": 1
@@ -51,7 +51,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "no-income-found",
-     "title": "Documents show no income: the client reviews the application"
+     "title": "Documents show no income"
     }
    ],
    "api_journeys": 1
@@ -100,15 +100,15 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "bank-statements-only",
-     "title": "No core income source: the applicant shares bank statements"
+     "title": "Applicant shares bank statements"
     },
     {
      "id": "not-listed-payslips",
-     "title": "Employer or provider not listed: the applicant uploads payslips"
+     "title": "Payslips when payroll isn't listed"
     },
     {
      "id": "payslips-only",
-     "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)"
+     "title": "Applicant uploads payslips"
     }
    ],
    "api_journeys": 3
@@ -139,7 +139,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -170,7 +170,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -201,7 +201,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-identity-no-income",
-     "title": "Direct Connection finds the applicant but no income"
+     "title": "Applicant found, no income"
     }
    ],
    "api_journeys": 1
@@ -232,7 +232,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -263,7 +263,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -294,7 +294,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -325,7 +325,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -356,7 +356,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -387,7 +387,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -418,59 +418,59 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "bank-statements-only",
-     "title": "No core income source: the applicant shares bank statements"
+     "title": "Applicant shares bank statements"
     },
     {
      "id": "direct-identity-mismatch",
-     "title": "Direct Connection rejects a mismatched identity"
+     "title": "Applicant details don't match"
     },
     {
      "id": "no-income-found",
-     "title": "Documents show no income: the client reviews the application"
+     "title": "Documents show no income"
     },
     {
      "id": "no-match-no-method",
-     "title": "No match and no method left: the client reviews the application"
+     "title": "No match and no options left"
     },
     {
      "id": "not-listed-payslips",
-     "title": "Employer or provider not listed: the applicant uploads payslips"
+     "title": "Payslips when payroll isn't listed"
     },
     {
      "id": "not-working-universal-credit",
-     "title": "Not working: the applicant shares a Universal Credit statement"
+     "title": "Applicant shares Universal Credit statement"
     },
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "payslips-only",
-     "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)"
+     "title": "Applicant uploads payslips"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "summary-add-source",
-     "title": "At the summary the applicant adds another income source"
+     "title": "Applicant adds another income source"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 15
@@ -501,7 +501,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -532,7 +532,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match-nin",
-     "title": "Direct Connection: matched after the applicant enters their NI number"
+     "title": "Matched by National Insurance number"
     }
    ],
    "api_journeys": 2
@@ -563,7 +563,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -594,7 +594,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -625,7 +625,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-identity-no-income",
-     "title": "Direct Connection finds the applicant but no income"
+     "title": "Applicant found, no income"
     }
    ],
    "api_journeys": 1
@@ -656,59 +656,59 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "bank-statements-only",
-     "title": "No core income source: the applicant shares bank statements"
+     "title": "Applicant shares bank statements"
     },
     {
      "id": "direct-identity-mismatch",
-     "title": "Direct Connection rejects a mismatched identity"
+     "title": "Applicant details don't match"
     },
     {
      "id": "no-income-found",
-     "title": "Documents show no income: the client reviews the application"
+     "title": "Documents show no income"
     },
     {
      "id": "no-match-no-method",
-     "title": "No match and no method left: the client reviews the application"
+     "title": "No match and no options left"
     },
     {
      "id": "not-listed-payslips",
-     "title": "Employer or provider not listed: the applicant uploads payslips"
+     "title": "Payslips when payroll isn't listed"
     },
     {
      "id": "not-working-universal-credit",
-     "title": "Not working: the applicant shares a Universal Credit statement"
+     "title": "Applicant shares Universal Credit statement"
     },
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "payslips-only",
-     "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)"
+     "title": "Applicant uploads payslips"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "summary-add-source",
-     "title": "At the summary the applicant adds another income source"
+     "title": "Applicant adds another income source"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 15
@@ -739,59 +739,59 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "bank-statements-only",
-     "title": "No core income source: the applicant shares bank statements"
+     "title": "Applicant shares bank statements"
     },
     {
      "id": "direct-identity-mismatch",
-     "title": "Direct Connection rejects a mismatched identity"
+     "title": "Applicant details don't match"
     },
     {
      "id": "no-income-found",
-     "title": "Documents show no income: the client reviews the application"
+     "title": "Documents show no income"
     },
     {
      "id": "no-match-no-method",
-     "title": "No match and no method left: the client reviews the application"
+     "title": "No match and no options left"
     },
     {
      "id": "not-listed-payslips",
-     "title": "Employer or provider not listed: the applicant uploads payslips"
+     "title": "Payslips when payroll isn't listed"
     },
     {
      "id": "not-working-universal-credit",
-     "title": "Not working: the applicant shares a Universal Credit statement"
+     "title": "Applicant shares Universal Credit statement"
     },
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "payslips-only",
-     "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)"
+     "title": "Applicant uploads payslips"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "summary-add-source",
-     "title": "At the summary the applicant adds another income source"
+     "title": "Applicant adds another income source"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 15
@@ -822,7 +822,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -853,59 +853,59 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "bank-statements-only",
-     "title": "No core income source: the applicant shares bank statements"
+     "title": "Applicant shares bank statements"
     },
     {
      "id": "direct-identity-mismatch",
-     "title": "Direct Connection rejects a mismatched identity"
+     "title": "Applicant details don't match"
     },
     {
      "id": "no-income-found",
-     "title": "Documents show no income: the client reviews the application"
+     "title": "Documents show no income"
     },
     {
      "id": "no-match-no-method",
-     "title": "No match and no method left: the client reviews the application"
+     "title": "No match and no options left"
     },
     {
      "id": "not-listed-payslips",
-     "title": "Employer or provider not listed: the applicant uploads payslips"
+     "title": "Payslips when payroll isn't listed"
     },
     {
      "id": "not-working-universal-credit",
-     "title": "Not working: the applicant shares a Universal Credit statement"
+     "title": "Applicant shares Universal Credit statement"
     },
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "payslips-only",
-     "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)"
+     "title": "Applicant uploads payslips"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "summary-add-source",
-     "title": "At the summary the applicant adds another income source"
+     "title": "Applicant adds another income source"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 15
@@ -936,7 +936,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -967,7 +967,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -986,11 +986,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "no-match-no-method",
-     "title": "No match and no method left: the client reviews the application"
+     "title": "No match and no options left"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     }
    ],
    "api_journeys": 3
@@ -1029,27 +1029,27 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "employed-hmrc-only",
-     "title": "Employed, HMRC only: the applicant connects HMRC"
+     "title": "Employed applicant connects HMRC"
     },
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 4
@@ -1088,11 +1088,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     }
    ],
    "api_journeys": 2
@@ -1131,27 +1131,27 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "employed-hmrc-only",
-     "title": "Employed, HMRC only: the applicant connects HMRC"
+     "title": "Employed applicant connects HMRC"
     },
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 4
@@ -1190,27 +1190,27 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "employed-hmrc-only",
-     "title": "Employed, HMRC only: the applicant connects HMRC"
+     "title": "Employed applicant connects HMRC"
     },
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 4
@@ -1249,27 +1249,27 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "employed-hmrc-only",
-     "title": "Employed, HMRC only: the applicant connects HMRC"
+     "title": "Employed applicant connects HMRC"
     },
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 4
@@ -1308,27 +1308,27 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "employed-hmrc-only",
-     "title": "Employed, HMRC only: the applicant connects HMRC"
+     "title": "Employed applicant connects HMRC"
     },
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 4
@@ -1367,15 +1367,15 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "self-employed-hmrc",
-     "title": "Self-employed: the applicant connects HMRC (Making Tax Digital)"
+     "title": "Self-employed applicant connects HMRC"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 3
@@ -1414,27 +1414,27 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "employed-hmrc-only",
-     "title": "Employed, HMRC only: the applicant connects HMRC"
+     "title": "Employed applicant connects HMRC"
     },
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 4
@@ -1473,15 +1473,15 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "self-employed-hmrc",
-     "title": "Self-employed: the applicant connects HMRC (Making Tax Digital)"
+     "title": "Self-employed applicant connects HMRC"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 3
@@ -1554,15 +1554,15 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "self-employed-hmrc",
-     "title": "Self-employed: the applicant connects HMRC (Making Tax Digital)"
+     "title": "Self-employed applicant connects HMRC"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 3
@@ -1601,15 +1601,15 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "self-employed-hmrc",
-     "title": "Self-employed: the applicant connects HMRC (Making Tax Digital)"
+     "title": "Self-employed applicant connects HMRC"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 3
@@ -1648,11 +1648,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     }
    ],
    "api_journeys": 1
@@ -1713,11 +1713,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 1
@@ -2008,35 +2008,35 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "hmrc-failure",
-     "title": "HMRC connection fails: the applicant is told and uses another way"
+     "title": "HMRC connection fails"
     },
     {
      "id": "hmrc-window-blocked",
-     "title": "HMRC sign-in window blocked: the applicant allows it and continues"
+     "title": "HMRC sign-in window blocked"
     },
     {
      "id": "not-listed-payslips",
-     "title": "Employer or provider not listed: the applicant uploads payslips"
+     "title": "Payslips when payroll isn't listed"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "payslips-only",
-     "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)"
+     "title": "Applicant uploads payslips"
     },
     {
      "id": "summary-add-source",
-     "title": "At the summary the applicant adds another income source"
+     "title": "Applicant adds another income source"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 7
@@ -2067,23 +2067,23 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "not-listed-payslips",
-     "title": "Employer or provider not listed: the applicant uploads payslips"
+     "title": "Payslips when payroll isn't listed"
     },
     {
      "id": "payroll-signin-unavailable",
-     "title": "Payroll sign-in unavailable: the applicant chooses HMRC or payslips"
+     "title": "Payroll sign-in unavailable"
     },
     {
      "id": "payslips-only",
-     "title": "Doc Scan: the applicant uploads payslips (upload-only clients and upload links)"
+     "title": "Applicant uploads payslips"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 4
@@ -2114,7 +2114,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "direct-match",
-     "title": "Direct Connection: the silent lookup finds the applicant's payroll"
+     "title": "Direct Connection finds payroll"
     }
    ],
    "api_journeys": 2
@@ -2149,7 +2149,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -2184,7 +2184,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -2219,7 +2219,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -2250,23 +2250,23 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 4
@@ -2301,7 +2301,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 0
@@ -2336,7 +2336,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 0
@@ -2367,11 +2367,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     }
    ],
    "api_journeys": 1
@@ -2398,7 +2398,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 1
@@ -2429,7 +2429,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 1
@@ -2456,7 +2456,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 1
@@ -2491,7 +2491,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 1
@@ -2522,7 +2522,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 1
@@ -2553,7 +2553,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     }
    ],
    "api_journeys": 1
@@ -2588,7 +2588,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -2779,7 +2779,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -2810,23 +2810,23 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 4
@@ -3009,23 +3009,23 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 4
@@ -3056,23 +3056,23 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 4
@@ -3099,23 +3099,23 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 4
@@ -3150,7 +3150,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3181,7 +3181,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3212,7 +3212,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3243,7 +3243,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3278,7 +3278,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 0
@@ -3469,7 +3469,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3634,11 +3634,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     }
    ],
    "api_journeys": 2
@@ -3669,11 +3669,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     }
    ],
    "api_journeys": 2
@@ -3700,11 +3700,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     }
    ],
    "api_journeys": 2
@@ -3739,11 +3739,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     }
    ],
    "api_journeys": 2
@@ -3774,11 +3774,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     }
    ],
    "api_journeys": 2
@@ -3809,11 +3809,11 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
+     "title": "Payslips after payroll sign-in fails"
     }
    ],
    "api_journeys": 2
@@ -3848,7 +3848,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3879,7 +3879,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3910,7 +3910,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -3941,27 +3941,27 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
+     "title": "Applicant resets their payroll password"
     },
     {
      "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
+     "title": "Payroll sign-in rejected, then retried"
     },
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     },
     {
      "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
+     "title": "HMRC after payroll sign-in fails"
     },
     {
      "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
+     "title": "Missing pay periods"
     },
     {
      "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
+     "title": "Applicant adds an unlisted employer"
     }
    ],
    "api_journeys": 5
@@ -3996,7 +3996,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
+     "title": "Applicant connects their payroll account"
     }
    ],
    "api_journeys": 1
@@ -4023,7 +4023,7 @@ export const PERSONA_DATA = {
    "journeys": [
     {
      "id": "not-working-universal-credit",
-     "title": "Not working: the applicant shares a Universal Credit statement"
+     "title": "Applicant shares Universal Credit statement"
     }
    ],
    "api_journeys": 1

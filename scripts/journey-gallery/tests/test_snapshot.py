@@ -23,9 +23,8 @@ def load_refresh():
 
 class Snapshot(unittest.TestCase):
     def test_stamp(self):
-        # The public stamp names no environment or run; those are provenance in snapshot.json, which is not published.
-        s = DATA["stamp"]
-        self.assertEqual(sorted(s), ["product_commit", "screenshot_date", "step_text"])
+        self.assertEqual(list(DATA["stamp"]), ["screenshot_date"])  # provenance is not published
+        s = SNAP["stamp"]
         self.assertRegex(s["product_commit"], r"^[0-9a-f]{40}$")
         self.assertRegex(s["screenshot_date"], r"^\d{4}-\d{2}-\d{2}$")
         self.assertTrue(SNAP["stamp"]["persona_env"])
@@ -66,13 +65,40 @@ class Snapshot(unittest.TestCase):
         for j in DATA["journeys"]:
             before = [c["node"] for c in j["console_before"]]
             self.assertEqual(before[0], "console:setup", j["id"])
-            self.assertEqual(before[-2:], ["console:create", "console:link"], j["id"])
+            self.assertEqual(before[-1], "console:create", j["id"])
             self.assertEqual([c["node"] for c in j["console_after"]], ["console:result"], j["id"])
             for c in j["console_before"] + j["console_after"]:
                 self.assertTrue(c["image"].startswith("/images/journeys/_console/"), c["image"])
                 self.assertTrue((ROOT / c["image"].lstrip("/")).exists(), c["image"])
             guide = (ROOT / f"journeys/guides/{j['id']}.mdx").read_text()
             self.assertIn("/images/journeys/_console/", guide, j["id"])
+
+    def test_titles_are_short(self):
+        for j in DATA["journeys"]:
+            self.assertLessEqual(len(j["title"].split()), 6, j["title"])
+            self.assertNotIn(":", j["title"])
+            self.assertIn(f'title: "{j["title"]}"', (ROOT / f"journeys/guides/{j['id']}.mdx").read_text())
+
+    def test_a_long_or_missing_title_stops_the_refresh(self):
+        refresh = load_refresh()
+        for title in ("One two three four five six seven", "Source: what happens", ""):
+            with self.assertRaises(SystemExit):
+                refresh.short_title("x", {"journeys": {"x": title}})
+        self.assertEqual(refresh.short_title("x", {"journeys": {"x": "HMRC connection fails"}}), "HMRC connection fails")
+
+    def test_guides_match_the_saved_data(self):
+        # A hand edit is lost at the next refresh: change step-text.yaml or refresh.py and run --rerender.
+        import yaml
+        refresh = load_refresh()
+        text = yaml.safe_load((ROOT / "scripts/journey-gallery/step-text.yaml").read_text())
+        for j in DATA["journeys"]:
+            want = refresh.render_guide(j, text, DATA["titles"], SNAP["bundles"].get(j["id"], []), DATA["stamp"])
+            self.assertEqual((ROOT / f"journeys/guides/{j['id']}.mdx").read_text(), want, j["id"])
+
+    def test_internal_names_are_caught(self):
+        refresh = load_refresh()
+        for bad in ("the `staging-lucho` catalogue", "Draft, needs review"):
+            self.assertTrue(refresh.INTERNAL.search(bad), bad)
 
     def test_no_internal_text_on_any_page(self):
         # Decisions, exclusions and issue references are internal notes: never on a docs page.

@@ -9,6 +9,33 @@
 #   what:  what the applicant sees
 #   do:    what to enter or click (persona values are added by the guide where they apply)
 status: draft
+# The title of each journey on the docs: six words or fewer, no colon.
+journeys:
+  direct-match: Direct Connection finds payroll
+  direct-match-nin: Matched by National Insurance number
+  direct-identity-mismatch: Applicant details don't match
+  direct-identity-no-income: Applicant found, no income
+  uc-connect: Applicant connects their payroll account
+  uc-gaps: Missing pay periods
+  uc-fail-payslips: Payslips after payroll sign-in fails
+  uc-fail-hmrc: HMRC after payroll sign-in fails
+  rejected-signin-retry: Payroll sign-in rejected, then retried
+  password-reset: Applicant resets their payroll password
+  payroll-signin-unavailable: Payroll sign-in unavailable
+  unlisted-employer-payroll: Applicant adds an unlisted employer
+  not-listed-payslips: Payslips when payroll isn't listed
+  payslips-only: Applicant uploads payslips
+  bank-statements-only: Applicant shares bank statements
+  employed-hmrc-only: Employed applicant connects HMRC
+  self-employed-hmrc: Self-employed applicant connects HMRC
+  hmrc-failure: HMRC connection fails
+  hmrc-window-blocked: HMRC sign-in window blocked
+  not-working-universal-credit: Applicant shares Universal Credit statement
+  no-income-found: Documents show no income
+  no-match-no-method: No match and no options left
+  summary-add-source: Applicant adds another income source
+  invalid-link: Invalid or expired link
+  journey-error-retry: Next step fails to load
 screens:
   clientApp:
     title: Your application
