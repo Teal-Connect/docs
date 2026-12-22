@@ -75,7 +75,7 @@ Create an applicant born on 1 January 1990, with the postcode ZZ99 9ZZ and the N
 |---|---|---|---|
 | They didn't agree to share | "HMRC didn't share your records." | The account becomes `Failed` | `QQ000003A` employed, `QQ000004A` self-employed |
 | They closed the window | "You closed the HMRC window." | The account stays `Pending` | |
-| Their browser blocked the window | "HMRC sign-in opens in a new window. Your browser stopped it opening", with a button to open it | The account stays `Pending` | |
+| Their browser blocked the window | "Open HMRC sign-in.", with a button that opens it | The account stays `Pending` | |
 | HMRC has no record | There's no HMRC income to share | The account is `Authorised`, with no results | `QQ000005A` employed, `QQ000006A` self-employed |
 | Their details don't match | "HMRC couldn't match your details." | `422` | |
 | HMRC isn't available | "HMRC employment sign-in isn't available right now." | `502` | `QQ000007A` |
@@ -103,7 +103,7 @@ A link lasts seven days and works in one browser. After that, or on another devi
   </Accordion>
   <Accordion title="A page didn't load">
 
-If the connection drops, the applicant sees **Try again**. It takes them back to where they were. Opening the same link again in the same browser works too, and what they've already shared is kept.
+The applicant sees "Something went wrong. We couldn't load the next step." **Try again** takes them back to where they were. Opening the same link again in the same browser works too, and what they've already shared is kept.
 
   </Accordion>
   <Accordion title="Your webhook didn't arrive">
