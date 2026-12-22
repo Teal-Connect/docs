@@ -98,7 +98,7 @@ This repository is public, so the same applies to pull requests and comments.
 **Must pass**
 - [ ] The facts match the latest code, and the pull request says which commit you checked.
 - [ ] The change is on the right page and doesn't explain something another page already covers.
-- [ ] Titles, length, words and screenshots follow this standard.
+- [ ] Titles, length, words, screenshots and test personas follow this standard.
 - [ ] Nothing from "Never publish" is included.
 - [ ] `mint validate` and `mint broken-links` pass, and you've looked at the page in the preview.
 
