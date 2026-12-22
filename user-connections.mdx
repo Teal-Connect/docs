@@ -18,9 +18,9 @@ You send the applicant a link to the hosted webapp. They give their authorisatio
   <div style={{ width: "240px" }}><Frame caption="**4. Enter a code.** Only if their payroll provider asks for one."><img src="/images/user-connections/enter-code.webp" alt="Code screen asking for three characters of the applicant's PIN" style={{ width: "220px" }} /></Frame></div>
 </div>
 
-**5. Check and share.** The applicant sees what they're about to share and confirms.
+**5. Check and share.** The applicant checks their details and clicks **Confirm and share** to finish.
 
-You get their pay, employer and employment details in the [same format](/introduction#standardized-output) as Direct Connections. How much detail there is depends on the payroll provider.
+Teal collects the pay as soon as the sign-in and any code are accepted, so you can see it before the applicant finishes step 5. You get their pay, employer and employment details in the [same format](/introduction#standardized-output) as Direct Connections. How much detail there is depends on the payroll provider.
 
 ## What you need to decide
 
@@ -28,7 +28,7 @@ You get their pay, employer and employment details in the [same format](/introdu
 |---|---|
 | **Who builds the screens?** | With the hosted webapp, Teal handles the search, sign-in and codes, and you never see a payroll password. If you build your own screens, you collect the sign-in details and send them to the API. |
 | **What if they can't sign in?** | Turn on **Payslips (Doc Scan)** too, so they can upload payslips instead. |
-| **How far back?** | Set **Months of income to check** to the history you need. |
+| **How far back?** | In the Console, set **Months of income to check** to the history you need. With the API, you choose it for each applicant. |
 | **Will you check again later?** | Repeat checks only work when the payroll sign-in doesn't ask for a code. See [Recurring Payroll](/recurring-checks). |
 
 ### Turn it on
@@ -41,7 +41,9 @@ In the Console, open **Integration**, then **Configuration**. Tick **User Connec
 
 ## Try it in the sandbox
 
-Meet **Sarah Chen-Morgan**: employed and paid monthly, but not found by Direct Connections. Turn on User Connections, then choose how to test.
+Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Connections. Turn on User Connections, then choose how to test.
+
+<Note>Testing more than once? Give each new applicant a different **External ID** (`ext_id` in the API). Without one, Teal refuses a second applicant with the same name, date of birth and postcode.</Note>
 
 <Tabs>
   <Tab title="Hosted webapp">
@@ -50,17 +52,17 @@ Meet **Sarah Chen-Morgan**: employed and paid monthly, but not found by Direct C
 
    | Field | Value |
    |---|---|
-   | Forename | Sarah |
+   | Forename | Sara |
    | Surname | Chen-Morgan |
    | Date of birth | 23 May 1991 |
    | NI number | AB654321C |
-   | Postcode | E1 6PG |
+   | Postcode | E2 7DG |
 
 2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
 3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
 4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**.
-5. Sign in as `scraper-full-window` with any password, then enter the code `123`. The username decides which pay comes back.
-6. Click **Confirm and share**. Sarah's pay now appears on her page in the Console.
+5. Sign in as `scraper-full-window` with any password, then enter the code `123`. The username decides which pay comes back. Sara's pay now appears on her page in the Console.
+6. Click **Confirm and share** to finish.
 
   </Tab>
   <Tab title="API">
@@ -69,11 +71,11 @@ Meet **Sarah Chen-Morgan**: employed and paid monthly, but not found by Direct C
 
    ```json
    {
-     "forename": "Sarah",
+     "forename": "Sara",
      "surname": "Chen-Morgan",
      "date_of_birth": "1991-05-23T00:00:00.000Z",
      "ni_number": "AB654321C",
-     "post_codes": ["E1 6PG"],
+     "post_codes": ["E2 7DG"],
      "payroll_period_months": 12,
      "payroll_connections_enabled": true
    }
@@ -132,7 +134,8 @@ To see the first three for yourself, sign in to CGI iPayView with the username s
 | Wrong code | The applicant can enter the code again | `401`. The account stays `MfaRequired` | `scraper-wrong-code` |
 | Some months are missing | The applicant can fill the gap from another source you've turned on | The missing months aren't in the pay you read | `scraper-gap-recent` |
 | Employer isn't listed | They click **Can't find your employer? Add it** | Doesn't apply | |
-| Payroll provider is unavailable | It isn't offered | `400` | |
+| Teal has switched off a payroll provider | It isn't offered | `400` | |
+| A payroll provider is down | The applicant sees an error and can try again | `500`. Try again later | |
 | User Connections is off | Employer search isn't offered | `400` | |
 | No valid authorisation | The applicant gives it on the first screen | `403` | |
 
@@ -163,7 +166,9 @@ Send the answer to [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mf
 | `payroll_connections_enabled` | Turns User Connections on or off |
 | `payroll_period_months` | Sets how many months of income to check |
 
-Set them for everyone with [`PATCH /configuration`](/api-reference/configuration/update), or for one applicant when you [create the user](/api-reference/users/create).
+Set `payroll_connections_enabled` for everyone with [`PATCH /configuration`](/api-reference/configuration/update), or for one applicant when you [create the user](/api-reference/users/create).
+
+Send `payroll_period_months` every time you create a user, because it's required. The value in your configuration doesn't replace it: it's the starting value in the Console form.
 
   </Accordion>
 </AccordionGroup>
