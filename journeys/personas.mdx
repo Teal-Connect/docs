@@ -1,15 +1,57 @@
 ---
-title: "Test persona index"
-description: "Every sandbox test persona, what to enter for it, and the journeys it plays."
+title: "Test personas"
+description: "Fictional applicants for the sandbox, and what each one shows you."
 ---
 
 import { PERSONA_DATA } from '/snippets/journey-gallery/personas-data.jsx';
 import { PersonaIndex } from '/snippets/journey-gallery/components.jsx';
 
-<Note>
-  Draft, needs review. Personas from the <code>{PERSONA_DATA.environment}</code> catalogue, read {PERSONA_DATA.fetched_at}. Personas added to the catalogue since then are not listed yet.
-</Note>
+Test personas are made-up people who live in the sandbox. Each one always gives the same result, so you know what to expect before you start.
 
-Search by name, NI number, employer, pay frequency or outcome, or filter by source and journey. All values are fictional test data. Each persona links to the [journey guides](/journeys/gallery) it plays.
+These five cover most of what you'll want to see. Their pay is dated from today, so it never goes out of date.
 
-<PersonaIndex data={PERSONA_DATA} />
+## Start with these five
+
+| Persona | Their story | Good for testing |
+|---|---|---|
+| **Hannah Price** | Two jobs: monthly pay from Lumio Technologies, weekly pay from Tesco | A direct match, with nothing for the applicant to do |
+| **Daniel Moore** | Left his NHS job, now works at Riverside Care Group | Direct Connections finds the old job, and User Connections finds the new one |
+| **Priya Shah** | Two jobs, but three months of pay are missing from one | Filling missing months, by payroll sign-in or by uploading payslips |
+| **Sara Chen-Morgan** | Employed, but not found by Direct Connections | Going straight to User Connections |
+| **Nadia Holt** | Employed, one job, with an HMRC record | Gov Connect |
+
+### What to enter
+
+Create the applicant with these details exactly. A small difference can change the result.
+
+| Persona | Date of birth | NI number | Postcode |
+|---|---|---|---|
+| **Hannah Price** | 14 August 1991 | `QQ200001A` | N16 0AS |
+| **Daniel Moore** | 27 May 1983 | `QQ200002A` | SE5 9RS |
+| **Priya Shah** | 9 February 1994 | `QQ200003A` | E17 4JH |
+| **Sara Chen-Morgan** | 23 May 1991 | `AB654321C` | E2 7DG |
+| **Nadia Holt** | 1 January 1990 | `QQ000001A` | ZZ99 9ZZ |
+
+For Nadia, the NI number decides the result, so any name works. To test a self-employed applicant, use `QQ000002A` instead.
+
+### Signing in to payroll
+
+When you test [User Connections](/user-connections), the username decides which pay comes back. Choose **CGI iPayView**, use any password, and enter the code `123`.
+
+| Persona | Username | What comes back |
+|---|---|---|
+| **Daniel Moore** | `demo-daniel-riverside` | His new job at Riverside Care Group |
+| **Priya Shah** | `demo-priya-midland` | Her three missing months |
+| **Sara Chen-Morgan** | `scraper-full-window` | Monthly pay, with no months missing |
+
+### Payslips to upload
+
+Hannah, Daniel and Priya have payslips you can [download](/sandbox#demo-payslips), so you can test Doc Scan with them.
+
+## Find another persona
+
+Use these when you need something specific, such as a wrong password or a job that has ended. Search, or open a product to see its personas.
+
+<PersonaIndex data={PERSONA_DATA} exclude={["direct-mismatched-identity", "hmrc-employed-authorised", "hmrc-self-employed-authorised"]} />
+
+To see every screen an applicant can go through, use the [journey gallery](/journeys/gallery).

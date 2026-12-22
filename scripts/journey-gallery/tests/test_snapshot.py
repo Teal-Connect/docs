@@ -104,10 +104,15 @@ class Snapshot(unittest.TestCase):
         for name in DEMO:
             self.assertNotIn(name, text)
 
-    def test_guides_in_nav(self):
+    def test_guides_reachable_from_gallery(self):
+        """The guides are opened from the gallery, not the menu; the gallery is linked from a page in the menu."""
         nav = json.dumps(json.loads((ROOT / "docs.json").read_text()))
+        self.assertNotIn("journeys/guides/", nav)
+        self.assertIn('"journeys/personas"', nav)
+        self.assertIn("(/journeys/gallery)", (ROOT / "journeys/personas.mdx").read_text())
+        self.assertIn("/journeys/guides/${journey.id}", (ROOT / "snippets/journey-gallery/components.jsx").read_text())
         for j in DATA["journeys"]:
-            self.assertIn(f"journeys/guides/{j['id']}", nav)
+            self.assertTrue((ROOT / f"journeys/guides/{j['id']}.mdx").is_file(), j["id"])
 
     def test_no_secrets_in_snapshot(self):
         text = json.dumps(DATA) + json.dumps(PERSONAS)

@@ -1,11 +1,11 @@
 ---
-title: Introduction
-description: 'Welcome to the Teal API'
+title: "What is Teal"
+description: "One API to verify an applicant's income and employment."
 ---
 
 Teal is the unified data layer for income and employment verification. Our API allows lenders, proptechs, and background screening platforms to instantly verify an applicant's financial identity and affordability.
 
-Whether the data is retrieved automatically via Direct Connections, through a User Connection (payroll login), or extracted from an uploaded payslip via Doc Scan, Teal normalises the output into a single, standardised JSON schema. Write your underwriting logic once, and let Teal handle the data ingestion.
+Pay from Direct Connections, User Connections and uploaded payslips all comes back in the same format, so you only build for it once. Gov Connect adds the applicant's HMRC record, in a format of its own.
 
 # The Teal Ecosystem
 
@@ -18,7 +18,7 @@ The backbone of your integration. You will use our REST API from your secure bac
 
 ## 2. Hosted webapp
 
-The fastest path to live for interactive flows. Instead of building your own UI for payroll logins and document uploads, embed our conversion-tested modal into your frontend. The Webapp securely handles the employer search directory, consent screens, User Connections, and Doc Scan routing, seamlessly syncing the results back to your API.
+The fastest path to live for interactive flows. Instead of building your own UI for payroll logins and document uploads, embed our conversion-tested modal into your frontend. The Webapp securely handles the employer search directory, authorisation screens, User Connections, and Doc Scan routing, seamlessly syncing the results back to your API.
 
 ## 3. The Teal Console
 
@@ -26,19 +26,9 @@ Your team's command center. While your code talks to our API, your Risk, Operati
 
 # How Teal Works
 
-By default, Teal uses an intelligent waterfall approach to guarantee the highest possible conversion rate for your applicants. However, this routing is entirely configurable. You have the flexibility to enable or disable specific paths—such as turning off document uploads or restricting flows to Direct Connections only—to perfectly match your compliance and user experience requirements.
+Teal has four products, and each one gets income from a different place: [Direct Connections](/direct-connections), [User Connections](/user-connections), [Doc Scan](/doc-scan) and [Gov Connect](/gov-connect). You choose which to use, and in the hosted webapp Teal guides the applicant from one to the next.
 
-## 1. Direct Connections
-
-The lowest-friction path. Where available, Teal interacts directly with payroll and HRIS systems via server-to-server APIs to instantly pull verified employment and income data without requiring the user to log in.
-
-## 2. User Connections
-
-If a direct API connection isn't available, Teal prompts the user to securely authenticate with their employer or payroll provider. The user searches for their provider, enters their credentials, and Teal securely retrieves their verified history.
-
-## 3. Doc Scan
-
-If digital connections fail or the user cannot remember their credentials, Teal seamlessly falls back to document upload. Unlike generic OCR, Teal's purpose-built extraction models interrogate the uploaded payslip's metadata, validate the mathematics (Gross vs. Net), and check for pixel anomalies for a better assessment.
+See [How a check works](/how-a-check-works) for the steps, what each product is for, and what you can combine.
 
 # Real-Time Updates via Webhooks
 
@@ -48,7 +38,7 @@ Our webhooks support HMAC-SHA512 signature verification and AES/GCM payload encr
 
 # Standardized Output
 
-Regardless of which path the user takes in the waterfall, the data always arrives in your system normalized into the exact same schema. Here is an example of what you will receive:
+Direct Connections, User Connections and payslips all return pay in this format. Gov Connect returns income by tax year, in [its own format](/api-reference/gov-connect/get).
 
 ``````JSON
 {

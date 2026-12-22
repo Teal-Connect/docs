@@ -12,15 +12,20 @@ A business reader should be able to stop after the first few lines. A developer 
 
 ## Where things go
 
-| Section | Question it answers |
-|---|---|
-| Overview | What is Teal, what are the sources, what do I get back? |
-| Choose your setup | Console, hosted webapp or API? Which sources? |
-| Try it | How do I see it work quickly? |
-| Build | How do I integrate and go live? |
-| Reference | Endpoints, personas, providers, errors |
+The menu follows how Teal works, not who's reading.
 
-There are five journey pages: Direct Connections, User Connections, Doc Scan, Gov Connect, and When something goes wrong.
+| Group | What belongs there |
+|---|---|
+| Get started | What Teal is, how a check works, and a first request |
+| Products | One page for each: Direct Connections, User Connections, Doc Scan, Gov Connect |
+| Ways to use Teal | Teal Console, hosted webapp, API |
+| In every check | What every product needs or returns: applicants, authorisations, results, webhooks |
+| Optional extras | What you can add to a check: recurring checks, affordability |
+| Test and go live | Sandbox, test personas, failures, go-live checklist |
+
+The API reference uses the same groups, plus Settings.
+
+Not sure where something goes? Ask: does it bring in income (Products), does every check need it (In every check), or can you do without it (Optional extras)?
 
 ## How every guide is built
 
@@ -28,11 +33,13 @@ There are five journey pages: Direct Connections, User Connections, Doc Scan, Go
 2. **How it works.** The main path in about five steps, and what the reader needs to decide.
 3. **Try it and go deeper.** Persona, API calls and edge cases, in tabs or collapsed.
 
-Endpoint pages in Reference don't need the three layers.
+Endpoint pages in the API reference don't need the three layers.
+
+Use `user-connections.mdx` as the model for a product page.
 
 ## Limits
 
-- **Titles:** six words or fewer, no colon.
+- **Page titles:** six words or fewer, no colon.
 - **Length:** about 600 words before tabs or collapsed content.
 - **Facts:** explain each one on one page. Other pages link to it.
 - **New pages:** only when no existing page fits, and a person agrees.
@@ -64,6 +71,7 @@ Write in UK English. Use short sentences and say "you". Say what the reader can 
 
 ## Test personas
 
+- Lead with a few main examples. Put the full list below them, for people who need more.
 - Give each one a realistic name and a short story: "Nadia Holt, employed, one job". Never "Hmrc Persona01".
 - Lead with the name. Show an ID only where the reader has to type it.
 - Say which details decide the result: "Use this NI number exactly. The name doesn't affect the result."
@@ -74,16 +82,17 @@ Update the page that already covers it. Don't add a section just because somethi
 
 | What changed | Where it goes |
 |---|---|
-| Endpoint, field or error | API Reference. Change a guide only if the reader must do something differently. |
-| Webhook event | The webhooks guide and API Reference |
-| Setting | Choose your setup and API Reference |
-| Provider or persona | The list in Reference |
+| Endpoint, field or error | API reference. Change a guide only if the reader must do something differently. |
+| Webhook event | Webhooks and the API reference |
+| Setting | The page for the product or extra it controls, and the API reference |
+| Provider | The page for that product |
+| Test persona | The index on Test personas. Change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |
-| Edge case | "Go deeper" on that source's page, or When something goes wrong |
+| Edge case | "Go deeper" on that source's page, or When a check fails |
 | Something removed | Every page that mentions it, plus a redirect if a page goes |
 | Nothing the reader would notice | No change to the docs |
 
-Scripts write to Reference only. A person writes or edits every guide.
+Scripts write to the API reference and the test persona index only. A person writes or edits every guide.
 
 ## Never publish
 

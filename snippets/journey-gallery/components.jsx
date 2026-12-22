@@ -238,79 +238,134 @@ export const JourneyGallery = ({ data, filter, titles }) => {
   );
 };
 
-export const PersonaIndex = ({ data }) => {
-  const C = { border: "rgba(127,127,127,0.25)", muted: "rgba(127,127,127,0.9)", chip: "rgba(13,148,136,0.12)", accent: "#0D9488" };
+// Turns the catalogue into a list a reader can use: grouped by product, one row per persona (the same
+// username at several payroll providers is one row), plain-language outcomes, and only what they need to enter.
+export const PersonaIndex = ({ data, exclude = [] }) => {
+  const C = { border: "rgba(127,127,127,0.25)", muted: "rgba(127,127,127,0.9)" };
+  const PRODUCTS = ["Direct Connections", "User Connections", "Gov Connect"];
+  const PROVIDERS = {
+    cgi: "CGI iPayView", adpihcm: "ADP - IHCM", adpmyadp: "ADP - MyAdp",
+    adpglobalview: "ADP - GlobalView", hero: "Employment Hero", deel: "Deel", newpayroll: "Newpayroll",
+  };
+  const WHAT = {
+    "direct-director": "Monthly pay, and a company director",
+    "direct-fortnightly-covered": "Fortnightly pay, no gaps",
+    "direct-found-no-income": "Job found, but no pay",
+    "direct-fourweekly-covered": "Four-weekly pay, no gaps",
+    "direct-gap-middle": "A month missing in the middle",
+    "direct-gap-recent": "The two latest months missing",
+    "direct-job-change": "Changed jobs",
+    "direct-leaver": "Left their job recently",
+    "direct-low-income": "Low pay",
+    "direct-monthly-covered": "Monthly pay, no gaps",
+    "direct-ni-only-match": "Found by NI number, with a different postcode on record",
+    "direct-non-gbp": "Paid in another currency",
+    "direct-short-tenure": "Started their job recently",
+    "direct-stale": "Job found, but no recent pay",
+    "direct-timeout": "The payroll system takes too long",
+    "direct-token-failure": "Teal can't connect to the payroll system",
+    "direct-two-employers": "Two jobs at once",
+    "direct-upstream-error": "The payroll system is down",
+    "direct-weekly-covered": "Weekly pay, no gaps",
+    "direct-zero-net": "Take-home pay of zero",
+    "sage-bei-only-employment": "Job found, but no payslips",
+    "employer-not-listed": "Employer isn't listed",
+    "hmrc-employed-failed": "Employed: HMRC authorisation fails",
+    "hmrc-employed-no-record": "Employed: HMRC has no record",
+    "hmrc-employed-two-employments": "Employed: two jobs",
+    "hmrc-mixed-employed-self-employed": "Employed and self-employed",
+    "hmrc-not-closing-gaps": "Employed: older tax years only",
+    "hmrc-self-employed-denied": "Self-employed: cancels at HMRC",
+    "hmrc-self-employed-no-record": "Self-employed: HMRC has no record",
+    "hmrc-upstream-error": "HMRC is unavailable",
+    "oauth-consent": "Signs in on the provider's own page",
+    "oauth-provider-error": "Sign-in fails on the provider's own page",
+    "scraper-fortnightly": "Fortnightly pay, no gaps",
+    "scraper-fourweekly": "Four-weekly pay, no gaps",
+    "scraper-full-window": "Monthly pay, no gaps",
+    "scraper-gap-middle": "A month missing in the middle",
+    "scraper-gap-recent": "The two latest months missing",
+    "scraper-locked": "Account locked",
+    "scraper-low-income": "Low pay",
+    "scraper-outage": "The payroll provider is down",
+    "scraper-partial-retrieval": "Only some pay could be collected",
+    "scraper-password-change-required": "Asked to change their password",
+    "scraper-rate-limited": "Too many attempts",
+    "scraper-slow": "Slow payroll provider",
+    "scraper-stale": "Last payslip is too old",
+    "scraper-unknown-error": "Unexpected error",
+    "scraper-weekly": "Weekly pay, no gaps",
+    "scraper-wrong-code": "Wrong code",
+    "scraper-wrong-password": "Wrong password",
+    "scraper-wrong-then-right-code": "Wrong code first, then the right one",
+    "scraper-zero-net": "Take-home pay of zero",
+  };
+  const SHOWN = ["Employer", "Name", "Date of birth", "NI number", "Postcode", "Payroll provider", "Sign-in username", "MFA code", "HMRC flow"];
+  const productOf = (id) =>
+    /^(direct|sage)-/.test(id) ? "Direct Connections" : /^hmrc-/.test(id) ? "Gov Connect" : "User Connections";
+  const [q, setQ] = useState("");
   const [copied, setCopied] = useState("");
+  const rows = {};
+  data.personas.forEach((p) => {
+    const key = p.id.split(".")[0];
+    // Retired provider: its sign-ins no longer work.
+    if (p.inputs.some(([k, v]) => k === "Payroll provider" && v.toLowerCase() === "brightpaycloud")) return;
+    if (!WHAT[key] || exclude.indexOf(key) >= 0) return;
+    const row = rows[key] || (rows[key] = { key, product: productOf(key), what: WHAT[key], name: "", inputs: {} });
+    p.inputs.forEach(([k, v]) => {
+      if (SHOWN.indexOf(k) < 0) return;
+      let value = k === "Payroll provider" ? PROVIDERS[v.toLowerCase()] || v : v;
+      if (k === "Name") {
+        if (row.product === "Gov Connect") return;
+        value = v.replace(/(^|[ -])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+        row.name = value;
+      }
+      const seen = row.inputs[k] || (row.inputs[k] = []);
+      if (seen.indexOf(value) < 0) seen.push(value);
+    });
+  });
+  const needle = q.trim().toLowerCase();
+  const all = Object.keys(rows).map((k) => rows[k]);
+  const shown = all.filter((r) => !needle ||
+    [r.key, r.product, r.what].concat(Object.keys(r.inputs).map((k) => r.inputs[k].join(" "))).join(" ").toLowerCase().indexOf(needle) >= 0);
   const copyValue = (value, key) => (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+    <span key={key} style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginRight: "10px" }}>
       <code>{value}</code>
-      <button
-        type="button"
-        aria-label={`Copy ${value}`}
+      <button type="button" aria-label={`Copy ${value}`}
         onClick={() => {
           try { navigator.clipboard.writeText(value); setCopied(key); setTimeout(() => setCopied(""), 1200); } catch (e) { setCopied(""); }
         }}
-        style={{ fontSize: "12px", padding: "2px 8px", minHeight: "28px", borderRadius: "6px", border: `1px solid ${C.border}`, background: "transparent", cursor: "pointer", color: "inherit" }}
-      >
+        style={{ fontSize: "12px", padding: "2px 8px", minHeight: "28px", borderRadius: "6px", border: `1px solid ${C.border}`, background: "transparent", cursor: "pointer", color: "inherit" }}>
         {copied === key ? "Copied" : "Copy"}
       </button>
     </span>
   );
-  const [q, setQ] = useState("");
-  const [source, setSource] = useState("");
-  const [journey, setJourney] = useState("");
-  const sources = Array.from(new Set(data.personas.map((p) => p.source)));
-  const journeys = {};
-  data.personas.forEach((p) => p.journeys.forEach((j) => { journeys[j.id] = j.title; }));
-  const needle = q.trim().toLowerCase();
-  const rows = data.personas.filter((p) => {
-    if (source && p.source !== source) return false;
-    if (journey && !p.journeys.some((j) => j.id === journey)) return false;
-    if (!needle) return true;
-    const hay = [p.id, p.source, p.outcome, p.description || ""]
-      .concat(p.inputs.map(([k, v]) => `${k} ${v}`))
-      .concat(p.journeys.map((j) => `${j.id} ${j.title}`))
-      .join(" ").toLowerCase();
-    return hay.indexOf(needle) >= 0;
-  });
-  const field = { minHeight: "40px", borderRadius: "8px", border: `1px solid ${C.border}`, background: "transparent", color: "inherit", padding: "0 10px", fontSize: "14px", maxWidth: "100%" };
   return (
     <div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", margin: "8px 0 12px" }}>
-        <input type="search" placeholder="Search name, NI number, employer, outcome…" aria-label="Search personas"
-          value={q} onChange={(e) => setQ(e.target.value)} style={Object.assign({}, field, { flex: "1 1 240px" })} />
-        <select aria-label="Source" value={source} onChange={(e) => setSource(e.target.value)} style={field}>
-          <option value="">All sources</option>
-          {sources.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-        <select aria-label="Journey" value={journey} onChange={(e) => setJourney(e.target.value)} style={field}>
-          <option value="">All journeys</option>
-          {Object.keys(journeys).sort().map((id) => <option key={id} value={id}>{journeys[id]}</option>)}
-        </select>
-      </div>
-      <div style={{ fontSize: "14px", color: C.muted, marginBottom: "8px" }}>{rows.length} of {data.personas.length} personas</div>
-      {rows.map((p) => (
-        <details key={p.id} style={{ borderTop: `1px solid ${C.border}`, padding: "10px 0" }}>
-          <summary style={{ cursor: "pointer", fontSize: "15px" }}>
-            <code>{p.id}</code> · {p.source} · {p.outcome}
-            {p.journeys.length > 0 ? ` · ${p.journeys.length} ${p.journeys.length === 1 ? "journey" : "journeys"}` : ""}
-          </summary>
-          <div style={{ padding: "8px 0 0 4px", fontSize: "14px" }}>
-            {p.description && <p style={{ margin: "0 0 8px" }}>{p.description}</p>}
-            <div style={{ display: "grid", gridTemplateColumns: "minmax(110px, max-content) 1fr", gap: "6px 12px" }}>
-              {p.inputs.map(([k, v], i) => [
-                <div key={`k${i}`} style={{ color: C.muted }}>{k}</div>,
-                <div key={`v${i}`} style={{ minWidth: 0, overflowWrap: "anywhere" }}>{copyValue(v, `${p.id}-${i}`)}</div>,
-              ])}
-            </div>
-            {p.journeys.length > 0 && (
-              <ul style={{ margin: "8px 0 0" }}>
-                {p.journeys.map((j) => <li key={j.id}><a href={`/journeys/guides/${j.id}`}>{j.title}</a></li>)}
-              </ul>
-            )}
-          </div>
-        </details>
-      ))}
+      <input type="search" placeholder="Search by name, situation or username" aria-label="Search test personas"
+        value={q} onChange={(e) => setQ(e.target.value)}
+        style={{ width: "100%", minHeight: "40px", borderRadius: "8px", border: `1px solid ${C.border}`, background: "transparent", color: "inherit", padding: "0 12px", fontSize: "14px", margin: "8px 0 12px" }} />
+      {shown.length === 0 && <p>No test persona matches that search.</p>}
+      {PRODUCTS.map((product) => {
+        const list = shown.filter((r) => r.product === product);
+        if (!list.length) return null;
+        return (
+          <details key={`${product}-${needle ? "open" : "closed"}`} open={needle ? true : undefined} style={{ borderTop: `1px solid ${C.border}`, padding: "12px 0" }}>
+            <summary style={{ cursor: "pointer", fontSize: "16px", fontWeight: 600 }}>{product} ({list.length})</summary>
+            {list.map((r) => (
+              <details key={r.key} style={{ borderTop: `1px solid ${C.border}`, padding: "10px 0", margin: "10px 0 0 16px" }}>
+                <summary style={{ cursor: "pointer", fontSize: "15px" }}>{r.name ? `${r.name}: ${r.what.charAt(0).toLowerCase()}${r.what.slice(1)}` : r.what}</summary>
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(110px, max-content) 1fr", gap: "6px 12px", padding: "8px 0 0 4px", fontSize: "14px" }}>
+                  {SHOWN.filter((k) => r.inputs[k]).map((k) => [
+                    <div key={`k-${k}`} style={{ color: C.muted }}>{k === "MFA code" ? "Code" : k}</div>,
+                    <div key={`v-${k}`} style={{ minWidth: 0, overflowWrap: "anywhere" }}>{r.inputs[k].map((v) => copyValue(v, `${r.key}-${k}-${v}`))}</div>,
+                  ])}
+                </div>
+              </details>
+            ))}
+          </details>
+        );
+      })}
     </div>
   );
 };

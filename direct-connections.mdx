@@ -1,0 +1,131 @@
+---
+title: "Direct Connections"
+description: "Teal finds the applicant's pay in payroll systems, using details you already have."
+---
+
+With Direct Connections, Teal searches payroll systems for the applicant, using the details you send. If there's a match, you get their pay, employer and employment details. The applicant doesn't sign in to anything or upload documents.
+
+Use it first in every check. It's always on, so there's nothing to set up. It won't find everyone, so choose at least one other product for when there's no match.
+
+## How it works
+
+1. **You send the applicant's details.** Name, date of birth and postcode, plus their National Insurance (NI) number if you have it.
+2. **They authorise the check.** Teal won't search without a valid [authorisation](/authorisations).
+3. **Teal searches.** It checks every payroll system it connects to directly.
+4. **You get the result.** An applicant with two jobs can have pay from both.
+
+You can do all of this from your own backend. If you send a hosted webapp link instead, the applicant authorises on the first screen, then checks what was found and clicks **Confirm and share**.
+
+### What makes a match more likely
+
+| Detail | Why it helps |
+|---|---|
+| **NI number** | It's the strongest detail to search on, and can still find someone whose postcode has changed |
+| **Date of birth** | It helps confirm that Teal has found the right person |
+| **Name and postcode** | Without an NI number, these and the date of birth all need to match |
+| **Previous postcodes** | An employer may still hold an old address, so you can send more than one |
+
+## What you need to decide
+
+| Decision | What to know |
+|---|---|
+| **What if there's no match?** | Turn on [User Connections](/user-connections), [Doc Scan](/doc-scan) or [Gov Connect](/gov-connect), so the applicant has another way to share their income. |
+| **Will you ask for an NI number?** | You don't have to. In the Console, **Ask for the National Insurance number if there's no match** makes the hosted webapp ask for it only when it's needed. |
+| **How far back?** | You choose the months for each applicant. Some payroll systems share less history than you ask for. |
+| **Will you check again later?** | Direct Connections works with [recurring checks](/recurring-checks), as long as the applicant gives a recurring authorisation. |
+
+## Try it in the sandbox
+
+Meet **Hannah Price**: a full-time designer at Lumio Technologies, with a part-time job at Tesco. Direct Connections finds both.
+
+<Tabs>
+  <Tab title="Hosted webapp">
+
+1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | Forename | Hannah |
+   | Surname | Price |
+   | Date of birth | 14 August 1991 |
+   | NI number | QQ200001A |
+   | Postcode | N16 0AS |
+   | Payroll months | 12 |
+
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+3. Continue past the first screen. Teal finds Hannah's pay without asking for anything else.
+4. Click **Confirm and share** to finish. Her pay from both jobs is on her page in the Console.
+
+  </Tab>
+  <Tab title="API">
+
+1. Follow [User Setup](/sandbox#user-setup) to create Hannah and record her authorisation. The example there already uses her details.
+
+2. Search for her pay.
+
+   ```bash
+   curl --request POST \
+     --url https://api.sandbox.goteal.co/accounts/direct-connections \
+     --header 'Content-Type: application/json' \
+     --header 'X-API-KEY: <api-key>' \
+     --data '{ "user_id": "<user_id>" }'
+   ```
+
+   The response is `201`, with every payment in `payroll_submissions`. Teal also sends the `user-payroll-submitted` [webhook](/api-reference/webhooks).
+
+   | Employer | Paid | Payments in 12 months | Gross pay each time |
+   |---|---|---|---|
+   | Lumio Technologies Ltd | Monthly | About 12 | £3,750.00 |
+   | Tesco Stores Ltd | Weekly | About 52 | £249.00 |
+
+3. Read the same pay again whenever you need it.
+
+   ```bash
+   curl --request GET \
+     --url https://api.sandbox.goteal.co/payroll/<user_id> \
+     --header 'X-API-KEY: <api-key>'
+   ```
+
+  </Tab>
+</Tabs>
+
+## Go deeper
+
+<AccordionGroup>
+  <Accordion title="When something goes wrong">
+
+An empty result doesn't mean the applicant has no job. It means Teal didn't find them this time.
+
+| What happens | In the hosted webapp | In the API | Test persona |
+|---|---|---|---|
+| No match | The applicant is offered your other products | `201` with an empty `payroll_submissions`, and no webhook | Sara Chen-Morgan |
+| Some months are missing | The applicant can fill the gap from another product | The missing months aren't in the result | Grace Okafor |
+| A payroll system is down | The same as no match | The same as no match. You can call it again later | Sam Turner |
+| No valid authorisation | The applicant gives it on the first screen | `403` | |
+| The NI number isn't valid | The applicant is asked to correct it | `400` | |
+
+Find each persona's details in the [test personas](/journeys/personas).
+
+  </Accordion>
+  <Accordion title="Add an NI number later">
+
+If there's no match and you didn't send an NI number, ask the applicant for it and search again. Send `ni_number` with the `user_id`, and Teal saves it to the applicant.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/accounts/direct-connections \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{ "user_id": "<user_id>", "ni_number": "QQ200001A" }'
+```
+
+  </Accordion>
+  <Accordion title="API settings">
+
+| Setting | What it does |
+|---|---|
+| `payroll_period_months` | Sets how many months of income to check. Required when you [create the user](/api-reference/users/create) |
+| `post_codes` | A list, so you can include previous postcodes |
+
+  </Accordion>
+</AccordionGroup>

@@ -5,7 +5,7 @@ description: "Applicants sign in to their payroll account, and Teal brings back 
 
 With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal collects their pay and employment details from it, so nobody has to find, send or check documents.
 
-Use it when [Direct Connections](/introduction#1-direct-connections) can't find the applicant, or finds only part of their history. The applicant needs their payroll username and password.
+Use it when [Direct Connections](/direct-connections) can't find the applicant, or finds only part of their history. The applicant needs their payroll username and password.
 
 ## How it works
 
@@ -27,16 +27,16 @@ Teal collects the pay as soon as the sign-in and any code are accepted, so you c
 | Decision | What to know |
 |---|---|
 | **Who builds the screens?** | With the hosted webapp, Teal handles the search, sign-in and codes, and you never see a payroll password. If you build your own screens, you collect the sign-in details and send them to the API. |
-| **What if they can't sign in?** | Turn on **Payslips (Doc Scan)** too, so they can upload payslips instead. |
+| **What if they can't sign in?** | Turn on **Payslips (Doc Scan)** too, so they can [upload payslips](/doc-scan) instead. |
 | **How far back?** | In the Console, set **Months of income to check** to the history you need. With the API, you choose it for each applicant. |
-| **Will you check again later?** | Repeat checks only work when the payroll sign-in doesn't ask for a code. See [Recurring Payroll](/recurring-checks). |
+| **Will you check again later?** | [Recurring checks](/recurring-checks) only work when the payroll sign-in doesn't ask for a code. |
 
 ### Turn it on
 
-In the Console, open **Integration**, then **Configuration**. Tick **User Connections** and click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+In the Console, open **Integration**, then **Configuration**. Tick **User Connections** and click **Publish changes**. You need to be an admin, and the change applies to all new applicants.
 
 <Frame caption="**Turn on User Connections.** Direct Connections is always on, so it needs no setting.">
-  <img src="/images/user-connections/console-setting.webp" alt="Income sources in the Console, with the User Connections checkbox highlighted" style={{ width: "600px" }} />
+  <img src="/images/user-connections/console-setting.webp" alt="Income sources in the Console, with the User Connections checkbox highlighted" style={{ width: "480px" }} />
 </Frame>
 
 ## Try it in the sandbox
@@ -57,12 +57,13 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
    | Date of birth | 23 May 1991 |
    | NI number | AB654321C |
    | Postcode | E2 7DG |
+   | Payroll months | 12 |
 
 2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
 3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
 4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**.
 5. Sign in as `scraper-full-window` with any password, then enter the code `123`. The username decides which pay comes back. Sara's pay now appears on her page in the Console.
-6. Click **Confirm and share** to finish.
+6. Click **Confirm and share** to finish. If you see **Add your bank statements**, you can ignore it.
 
   </Tab>
   <Tab title="API">
@@ -126,16 +127,17 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 <AccordionGroup>
   <Accordion title="When something goes wrong">
 
-To see the first three for yourself, sign in to CGI iPayView with the username shown.
+To see one for yourself, sign in to CGI iPayView with the username shown.
 
 | What happens | In the hosted webapp | In the API | Test username |
 |---|---|---|---|
 | Wrong username or password | The applicant is asked to check their password | `401`. No account is created, so send `POST /accounts` again | `scraper-wrong-password` |
 | Wrong code | The applicant can enter the code again | `401`. The account stays `MfaRequired` | `scraper-wrong-code` |
+| Code entered too late, after about 10 minutes | The applicant signs in again | `500`. Send `POST /accounts` again | |
 | Some months are missing | The applicant can fill the gap from another source you've turned on | The missing months aren't in the pay you read | `scraper-gap-recent` |
 | Employer isn't listed | They click **Can't find your employer? Add it** | Doesn't apply | |
 | Teal has switched off a payroll provider | It isn't offered | `400` | |
-| A payroll provider is down | The applicant sees an error and can try again | `500`. Try again later | |
+| A payroll provider is down | The applicant sees an error and can try again | `500`. Try again later | `scraper-outage` |
 | User Connections is off | Employer search isn't offered | `400` | |
 | No valid authorisation | The applicant gives it on the first screen | `403` | |
 
@@ -166,9 +168,9 @@ Send the answer to [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mf
 | `payroll_connections_enabled` | Turns User Connections on or off |
 | `payroll_period_months` | Sets how many months of income to check |
 
-Set `payroll_connections_enabled` for everyone with [`PATCH /configuration`](/api-reference/configuration/update), or for one applicant when you [create the user](/api-reference/users/create).
+Set `payroll_connections_enabled` for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update), or for one applicant when you [create the user](/api-reference/users/create).
 
-Send `payroll_period_months` every time you create a user, because it's required. The value in your configuration doesn't replace it: it's the starting value in the Console form.
+Send `payroll_period_months` every time you create a user, because it's required. The value in your configuration doesn't replace it: it's the starting value of **Payroll months** in the Console form.
 
   </Accordion>
 </AccordionGroup>

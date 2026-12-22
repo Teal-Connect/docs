@@ -14,86 +14,94 @@
         "tab": "Guides",
         "groups": [
           {
-            "group": "Overview",
+            "group": "Get started",
             "pages": [
-              "introduction"
+              "introduction",
+              "how-a-check-works",
+              "api-reference/quickstart"
             ]
           },
           {
-            "group": "Choose your setup",
+            "group": "Products",
             "pages": [
+              "direct-connections",
               "user-connections",
+              "doc-scan",
+              "gov-connect"
+            ]
+          },
+          {
+            "group": "Ways to use Teal",
+            "pages": [
+              "teal-console",
+              "hosted-webapp",
+              "build-with-the-api"
+            ]
+          },
+          {
+            "group": "In every check",
+            "pages": [
+              "applicants",
               "authorisations",
-              "recurring-checks"
+              "data",
+              "api-reference/webhooks"
             ]
           },
           {
-            "group": "Try it",
+            "group": "Optional extras",
             "pages": [
-              "sandbox"
+              "recurring-checks",
+              "affordability"
             ]
           },
           {
-            "group": "Build",
+            "group": "Test and go live",
             "pages": [
-              "api-reference/quickstart",
-              "api-reference/webhooks",
-              "data"
+              "sandbox",
+              "journeys/personas",
+              "when-a-check-fails",
+              "go-live-checklist"
             ]
           }
         ]
       },
       {
-        "tab": "Reference",
+        "tab": "API reference",
         "groups": [
           {
-            "group": "API endpoints",
+            "group": "Products",
             "pages": [
               {
-                "group": "Users",
+                "group": "Direct Connections",
                 "pages": [
-                  "api-reference/users/create",
-                  "api-reference/users/get",
-                  "api-reference/users/update",
-                  "api-reference/users/list",
-                  "api-reference/users/list-recurring",
-                  "api-reference/users/trust",
-                  "api-reference/users/delete"
+                  "api-reference/accounts/direct-connections-create"
                 ]
               },
               {
-                "group": "User Token",
+                "group": "User Connections",
                 "pages": [
-                  "api-reference/users/tokens"
-                ]
-              },
-              {
-                "group": "Accounts",
-                "pages": [
+                  "api-reference/providers/list",
                   "api-reference/accounts/create",
                   "api-reference/accounts/mfa",
-                  "api-reference/accounts/direct-connections-create",
-                  "api-reference/accounts/list",
-                  "api-reference/accounts/list-recurring",
-                  "api-reference/accounts/get",
-                  "api-reference/accounts/delete"
+                  "api-reference/payroll/connections-create"
                 ]
               },
               {
-                "group": "Payroll",
+                "group": "Doc Scan",
                 "pages": [
-                  "api-reference/payroll/connections-create",
                   "api-reference/payroll/payslips-presign",
                   "api-reference/payroll/payslips-create",
-                  "api-reference/payroll/get",
-                  "api-reference/payroll/entries-list",
-                  "api-reference/payroll/entries-delete"
-                ]
-              },
-              {
-                "group": "Expenditure",
-                "pages": [
-                  "api-reference/expenditure/ons"
+                  "api-reference/documents/doc-scan-presign",
+                  "api-reference/documents/doc-scan-upload",
+                  "api-reference/documents/doc-scan-p45",
+                  "api-reference/documents/doc-scan-p60",
+                  "api-reference/documents/doc-scan-universal-credit",
+                  "api-reference/documents/bank-statements-presign",
+                  "api-reference/documents/bank-statements-upload",
+                  "api-reference/documents/bank-statements-get",
+                  "api-reference/documents/list",
+                  "api-reference/documents/get",
+                  "api-reference/documents/delete"
                 ]
               },
               {
@@ -102,46 +110,45 @@
                   "api-reference/gov-connect/connections-create",
                   "api-reference/gov-connect/get"
                 ]
-              },
+              }
+            ]
+          },
+          {
+            "group": "In every check",
+            "pages": [
               {
-                "group": "Doc Scan",
+                "group": "Applicants",
                 "pages": [
-                  "api-reference/documents/list",
-                  "api-reference/documents/get",
-                  "api-reference/documents/delete",
-                  "api-reference/documents/bank-statements-presign",
-                  "api-reference/documents/bank-statements-upload",
-                  "api-reference/documents/bank-statements-get",
-                  "api-reference/documents/doc-scan-presign",
-                  "api-reference/documents/doc-scan-upload",
-                  "api-reference/documents/doc-scan-p45",
-                  "api-reference/documents/doc-scan-p60",
-                  "api-reference/documents/doc-scan-universal-credit"
+                  "api-reference/users/create",
+                  "api-reference/users/get",
+                  "api-reference/users/update",
+                  "api-reference/users/list",
+                  "api-reference/users/delete",
+                  "api-reference/users/tokens"
                 ]
               },
               {
                 "group": "Authorisations",
                 "pages": [
+                  "api-reference/authorisations/create",
+                  "api-reference/authorisations/list",
+                  "api-reference/authorisations/revoke",
                   "api-reference/authorisations/terms-create",
                   "api-reference/authorisations/terms-list",
                   "api-reference/authorisations/terms-get",
-                  "api-reference/authorisations/terms-latest",
-                  "api-reference/authorisations/create",
-                  "api-reference/authorisations/list",
-                  "api-reference/authorisations/revoke"
+                  "api-reference/authorisations/terms-latest"
                 ]
               },
               {
-                "group": "Providers",
+                "group": "Results",
                 "pages": [
-                  "api-reference/providers/list"
-                ]
-              },
-              {
-                "group": "Configuration",
-                "pages": [
-                  "api-reference/configuration/get",
-                  "api-reference/configuration/update"
+                  "api-reference/payroll/get",
+                  "api-reference/payroll/entries-list",
+                  "api-reference/payroll/entries-delete",
+                  "api-reference/users/trust",
+                  "api-reference/accounts/list",
+                  "api-reference/accounts/get",
+                  "api-reference/accounts/delete"
                 ]
               },
               {
@@ -156,58 +163,31 @@
             ]
           },
           {
-            "group": "Journeys and test personas",
+            "group": "Optional extras",
             "pages": [
-              "journeys/gallery",
-              "journeys/personas",
               {
-                "group": "Direct Connections",
+                "group": "Recurring checks",
                 "pages": [
-                  "journeys/guides/direct-match",
-                  "journeys/guides/direct-match-nin"
+                  "api-reference/users/list-recurring",
+                  "api-reference/accounts/list-recurring"
                 ]
               },
               {
-                "group": "User Connections",
+                "group": "Affordability",
                 "pages": [
-                  "journeys/guides/uc-connect",
-                  "journeys/guides/unlisted-employer-payroll",
-                  "journeys/guides/password-reset",
-                  "journeys/guides/summary-add-source"
+                  "api-reference/expenditure/ons"
                 ]
-              },
+              }
+            ]
+          },
+          {
+            "group": "Settings",
+            "pages": [
               {
-                "group": "Doc Scan",
+                "group": "Configuration",
                 "pages": [
-                  "journeys/guides/payslips-only",
-                  "journeys/guides/not-listed-payslips",
-                  "journeys/guides/bank-statements-only",
-                  "journeys/guides/not-working-universal-credit"
-                ]
-              },
-              {
-                "group": "Gov Connect",
-                "pages": [
-                  "journeys/guides/employed-hmrc-only",
-                  "journeys/guides/self-employed-hmrc"
-                ]
-              },
-              {
-                "group": "When something goes wrong",
-                "pages": [
-                  "journeys/guides/direct-identity-mismatch",
-                  "journeys/guides/direct-identity-no-income",
-                  "journeys/guides/rejected-signin-retry",
-                  "journeys/guides/payroll-signin-unavailable",
-                  "journeys/guides/uc-fail-payslips",
-                  "journeys/guides/uc-fail-hmrc",
-                  "journeys/guides/hmrc-failure",
-                  "journeys/guides/hmrc-window-blocked",
-                  "journeys/guides/uc-gaps",
-                  "journeys/guides/no-income-found",
-                  "journeys/guides/no-match-no-method",
-                  "journeys/guides/invalid-link",
-                  "journeys/guides/journey-error-retry"
+                  "api-reference/configuration/get",
+                  "api-reference/configuration/update"
                 ]
               }
             ]
