@@ -263,7 +263,7 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
     "direct-short-tenure": "Started their job recently",
     "direct-stale": "Job found, but no recent pay",
     "direct-timeout": "The payroll system takes too long",
-    "direct-token-failure": "Teal can't connect to the payroll system",
+    "direct-token-failure": "The payroll system can't be reached",
     "direct-two-employers": "Two jobs at once",
     "direct-upstream-error": "The payroll system is down",
     "direct-weekly-covered": "Weekly pay, no gaps",
