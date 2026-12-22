@@ -1852,8 +1852,10 @@ paths:
       summary: Updates the client configuration
       description: >-
         Partial updates supported; omitted fields preserve their existing values.
-        `client_callback_url` is the one field that can also be cleared: omit it to keep the stored value,
+        `client_callback_url` can be cleared: omit it to keep the stored value,
         send `null` to clear it, or send a string to set it. Any other type returns a 400.
+        `recurring_check_frequency` also accepts `null`, but it is required while `recurring_checks_enabled` is `true`,
+        so it can only be cleared when recurring checks are disabled.
       requestBody:
         required: true
         content:
