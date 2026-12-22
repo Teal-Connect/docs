@@ -3,7 +3,7 @@ title: "Sandbox"
 description: "Test each product from start to finish, and see what to expect."
 ---
 
-The sandbox is a safe copy of Teal, where every applicant and payment is made up. Nothing in it reaches a real payroll provider or HMRC, so you can try anything.
+The sandbox is a safe copy of Teal, where every applicant and payment is made up. Checks in it never reach a real payroll provider or HMRC, so you can try anything. The one exception is **Reset your password** in the hosted webapp, which opens the provider's real website.
 
 This is the detailed guide for developers, with every call and response. For a quicker look at one product, use the **Try it in the sandbox** section on its page.
 
@@ -81,7 +81,7 @@ The sandbox has many more personas for other outcomes. [Test personas](/journeys
 | Persona | Source | What to enter | Outcome |
 |---|---|---|---|
 | `direct-monthly-covered` (Sarah Chen), `direct-weekly-covered` (James Oconnor), `direct-fortnightly-covered` (Amina Diallo) | Direct Connections | Name, date of birth, NI number and postcode from the persona index | Matched; monthly, weekly or fortnightly pay from two employers across the window |
-| `direct-mismatched-identity` | Direct Connections | Sarah Chen's NI number AB654321C, with the name Sara Chen-Morgan, born 1991-05-23, postcode E2 7DG | No match, so the hosted journey goes on to the other sources |
+| `direct-mismatched-identity` | Direct Connections | Sarah Chen's NI number AB654321C, with the name Sara Chen-Morgan, born 1991-05-23, postcode E2 7DG | No match, so the hosted webapp goes on to the other sources |
 | `payroll-full-window` | User Connections, CGI iPayView | Sign-in `payroll-full-window`, any password, code `123` | Monthly pay across the window |
 | `payroll-full-window-nomfa` | User Connections, Brightpay Cloud | Sign-in `payroll-full-window-nomfa`, any password | Monthly pay across the window, no code step |
 | `payroll-gap-recent`, `payroll-weekly`, `payroll-fortnightly`, ... | User Connections, CGI iPayView | The persona id as the sign-in, any password, code `123` | Gaps and other pay frequencies |
@@ -403,7 +403,7 @@ Open the `webapp_link` of the user. The applicant authorises the check, sees wha
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**Authorise.** The first screen in every check."><img src="/images/screens/share-your-income.webp" alt="Share your income with Northgate Loans" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**Check and share.** They see what was found."><img src="/images/screens/check-and-share.webp" alt="Check what you will share" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Check and share.** They see what was found."><img src="/images/screens/check-and-share.webp" alt="Check what you'll share" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ### Path 2: User Connections
@@ -649,7 +649,7 @@ What to expect: status `201`, one payroll submission per payslip (three for Priy
 Open the `webapp_link`. The applicant authorises the check, uploads the payslips and confirms. They're only asked to upload when there's no match, or when no job covers one of the months. That doesn't happen with Hannah or Priya, so follow [Completing missing months](/journeys/completing-missing-months) with Grace Okafor instead.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.**"><img src="/images/screens/missing-months.webp" alt="We are missing a few months, with an option to upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.**"><img src="/images/screens/missing-months.webp" alt="We're missing a few months, with an option to upload payslips" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**2. Add the demo payslips.**"><img src="/images/screens/add-payslips.webp" alt="Add your payslips" style={{ width: "220px" }} /></Frame></div>
 </div>
 
@@ -826,7 +826,7 @@ Open the `webapp_link`. The applicant authorises the check, chooses HMRC, clicks
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose how you earn.**"><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.**"><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC tax years" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.**"><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you'll share: HMRC tax years" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ## General Data Retrieval

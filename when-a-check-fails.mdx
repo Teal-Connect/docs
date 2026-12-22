@@ -20,8 +20,8 @@ No income found doesn't mean the applicant has no income. It means Teal couldn't
 In the hosted webapp, Teal does most of this for you. It shows the applicant what went wrong and offers the products you've turned on.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**No match.** The applicant goes straight to another way to share."><img src="/images/screens/no-match.webp" alt="We could not find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**Months missing.** They can add more, or finish without them."><img src="/images/screens/missing-months.webp" alt="We are missing a few months, with options to upload payslips or connect another payroll account" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**No match.** The applicant goes straight to another way to share."><img src="/images/screens/no-match.webp" alt="We couldn't find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Months missing.** They can add more, or finish without them."><img src="/images/screens/missing-months.webp" alt="We're missing a few months, with options to upload payslips or connect another payroll account" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ## Failures by product
@@ -49,10 +49,12 @@ Search for **Department for Environment, Food and Rural affairs**, choose **CGI 
 | Wrong password | "That didn't work. Check your password; too many tries can lock your CGI iPayView account." | `401` | `payroll-wrong-password` |
 | Account locked | The same as a wrong password | `401` | `payroll-locked` |
 | Wrong code | "That code didn't work. Check it and enter it again." | `401` | `payroll-wrong-code` |
+| Code entered too late, after about 10 minutes | They sign in again | `500` | |
 | Provider is down | "An unexpected error occurred. Please try again." | `500` | `payroll-outage` |
 | Too many requests to the provider | The same as when it's down | `500` | `payroll-rate-limited` |
+| Teal has switched the provider off | It isn't offered | `400` | |
 
-After a wrong password, send `POST /accounts` again. After a wrong code, the account stays open, so send the new code to the same account.
+After a wrong password or a late code, send `POST /accounts` again. After a wrong code, the account stays open, so send the new code to the same account.
 
   </Accordion>
   <Accordion title="Doc Scan">
@@ -63,6 +65,7 @@ After a wrong password, send `POST /accounts` again. After a wrong code, the acc
 | Teal can't read it | "We couldn't read that file. Download the payslip again as a PDF and try once more." | `200`, with the file in `payslip_errors` |
 | It has a password | The upload fails | `400` for the whole request |
 | It isn't a PDF, or it's too big | They're told before it uploads | `400` |
+| It's from the wrong month | It's accepted, and the month stays missing | It's accepted |
 
 If at least one file in the request was read, you get `201` instead of `200`. Check `payslip_errors` either way.
 
@@ -76,7 +79,7 @@ Create an applicant born on 1 January 1990, with the postcode ZZ99 9ZZ and the N
 | They didn't agree to share | "HMRC didn't share your records." | The account becomes `Failed` | `QQ000003A` employed, `QQ000004A` self-employed |
 | They closed the window | "You closed the HMRC window." | The account stays `Pending` | |
 | Their browser blocked the window | "Open HMRC sign-in.", with a button that opens it | The account stays `Pending` | |
-| HMRC has no record | There's no HMRC income to share | The account is `Authorised`, with no results | `QQ000005A` employed, `QQ000006A` self-employed |
+| HMRC has no record | There's no HMRC income to share | The account is `Authorised`, with no results and no webhook | `QQ000005A` employed, `QQ000006A` self-employed |
 | Their details don't match | "HMRC couldn't match your details." | `422` | |
 | HMRC isn't available | "HMRC employment sign-in isn't available right now." | `502` | `QQ000007A` |
 

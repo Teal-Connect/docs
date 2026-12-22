@@ -15,14 +15,14 @@ They choose **Self-employed** where others search for their employer. The sign-i
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose Self-employed.** Then connect with HMRC."><img src="/images/screens/find-employer-self-employed.webp" alt="Find your employer, with the Self-employed tab open and an option to connect with HMRC" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** They see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2025/26 and 2026/27" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** They see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you'll share: HMRC, tax years 2025/26 and 2026/27" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ## Try it from the Console
 
 Meet **Nadia Holt**, who works for herself in this example. The NI number decides the result, so use it exactly.
 
-1. In the Console, open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+1. Sign in to the [sandbox Console](https://console.sandbox.goteal.co). Open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
 
    | Field | Value |
    |---|---|
@@ -45,17 +45,19 @@ Meet **Nadia Holt**, who works for herself in this example. The NI number decide
 
 ## What you get
 
-Open **HMRC** on Nadia's page in the Console. The figures are there, not on **Overview**.
+Open **HMRC** on Nadia's page in the Console. The figures are there, not on **Overview**, in a panel called **Gov Connect**.
 
 <Frame caption="**Nadia's result.** One line for each tax year. The latest one is still in progress.">
   <img src="/images/console/result-self-employed.webp" alt="Self-employment income of £20,600 so far in 2026-27 and £41,200 in 2025-26" style={{ width: "520px" }} />
 </Frame>
 
-These figures are turnover, before expenses.
+**These figures are turnover, not profit.** That includes the **Net income** column, which doesn't take off expenses. To see expenses, read the result [with the API](/gov-connect#try-it-in-the-sandbox).
 
 ## Use it with your applicants
 
-In the Console, open **Integration**, then **Configuration**. Tick **HMRC**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+In the Console, open **Integration**, then **Configuration**. Tick **HMRC** and **User Connections**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+
+You can also use HMRC without User Connections. Applicants then choose **I'm self-employed** on a different screen, and the rest is the same.
 
 <Accordion title="Do the same with the API">
 

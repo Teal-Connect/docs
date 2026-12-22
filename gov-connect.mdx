@@ -16,8 +16,10 @@ Use it for people who are self-employed, or whose income isn't only from a job, 
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose how you earn.** HMRC keeps these records separately, so this decides which one opens."><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** After signing in to HMRC, they see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you will share: HMRC, tax years 2025/26 and 2026/27" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** After signing in to HMRC, they see which tax years are included."><img src="/images/screens/check-and-share-hmrc.webp" alt="Check what you'll share: HMRC, tax years 2025/26 and 2026/27" style={{ width: "220px" }} /></Frame></div>
 </div>
+
+If User Connections is on too, applicants start from the employer search instead, and choose the **Self-employed** tab there.
 
 ### How it compares with payroll
 
@@ -90,18 +92,12 @@ You get one result for each tax year. The figures are always the same, and the t
 <AccordionGroup>
   <Accordion title="When something goes wrong">
 
-| What happens | In the hosted webapp | In the API | Test NI number |
-|---|---|---|---|
-| The applicant doesn't agree to share | They can try again or choose another way | The account becomes `Failed` | `QQ000003A` employed, `QQ000004A` self-employed |
-| They close the HMRC window | They can open it again | The account stays `Pending` | |
-| HMRC has no record | There's no HMRC income to share | The account is `Authorised`, with no results and no webhook | `QQ000005A` employed, `QQ000006A` self-employed |
-| HMRC isn't available | They can choose another way | `502` | `QQ000007A` |
-| Their details don't match HMRC's | They're asked to check their details | `422` | |
+[When a check fails](/when-a-check-fails#failures-by-product) lists each problem, what the applicant sees and what the API returns, with a test NI number for most of them.
 
   </Accordion>
   <Accordion title="Missing months">
 
-HMRC doesn't show individual paydays. In the hosted webapp, an employed tax year from HMRC still counts as covering its months, so the applicant isn't asked for them again. Self-employed income doesn't.
+HMRC doesn't show individual paydays. In the hosted webapp, the applicant goes straight from HMRC to checking what they'll share, so they aren't asked about missing months.
 
   </Accordion>
   <Accordion title="When figures change">

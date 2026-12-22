@@ -15,7 +15,7 @@ Use it when the applicant can't sign in to their payroll, or when some months ar
 4. **They check and share.** If months are still missing, Teal lists them first.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.** Teal shows which months it still needs."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: October and November 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.** Teal shows which months it still needs."><img src="/images/screens/missing-months.webp" alt="We're missing a few months: October and November 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**2. Add payslips.** Only PDFs work, without a password."><img src="/images/screens/add-payslips.webp" alt="Add your payslips: a box to choose PDFs of up to 1 MB each" style={{ width: "220px" }} /></Frame></div>
 </div>
 
@@ -23,7 +23,7 @@ Use it when the applicant can't sign in to their payroll, or when some months ar
 
 | Document | What you get | When Teal asks for it |
 |---|---|---|
-| **Payslips** | Pay, employer and employment details | Months are missing |
+| **Payslips** | Pay, employer and employment details | There's no match, or months are missing |
 | **P45** | Leaving date, pay and tax from a past job | A job ended during the period you're checking |
 | **P60** | Pay and tax for a full tax year | Last tax year isn't covered |
 | **Universal Credit statement** | The monthly amount | The applicant isn't working, and no income was found |
@@ -65,15 +65,9 @@ You get a `201` with one entry in `payroll_submissions` for each payslip. Teal d
 <AccordionGroup>
   <Accordion title="When something goes wrong">
 
-| What happens | In the hosted webapp | In the API |
-|---|---|---|
-| It isn't a payslip | The applicant is asked to remove it and add a payslip | The file is listed in `payslip_errors` |
-| Teal can't read the file | They're asked to download it again as a PDF | The file is listed in `payslip_errors` |
-| It isn't a PDF, or it's too big | They're told before it uploads | `400` |
-| It has a password | The upload fails | `400` for the whole request |
-| It's from the wrong month | It's accepted, and the month stays missing | It's accepted |
+[When a check fails](/when-a-check-fails#failures-by-product) lists each problem, what the applicant sees and what the API returns.
 
-You get `201` if at least one file was read, and `200` if none were. Always check the errors list.
+You get `201` if at least one file was read, and `200` if none were. Always check `payslip_errors`.
 
   </Accordion>
   <Accordion title="File limits">

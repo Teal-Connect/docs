@@ -5,7 +5,7 @@ description: "The main ways applicants share their income, and how to try each o
 
 A journey is the route an applicant takes to share their income. It depends on their situation, and on the products you've turned on.
 
-Start with the one that sounds most like your applicants. You can try each one in the sandbox from the Teal Console, without writing code.
+Start with the one that sounds most like your applicants. You can try each one in the [sandbox Console](https://console.sandbox.goteal.co), without writing code. If you don't have a sandbox account, email [hello@goteal.co](mailto:hello@goteal.co).
 
 | Journey | Good for | What the applicant does |
 |---|---|---|
@@ -27,11 +27,11 @@ With **User Connections**, **Doc Scan** and **Gov Connect** all on, one link cov
 | **Automatic match** | Not needed | Not needed | Not needed |
 | **Payroll sign-in** | On | Optional | Optional |
 | **Payslips as a backup** | On | On | Optional |
-| **Completing missing months** | Optional | On | Optional |
+| **Completing missing months** | At least one | At least one | At least one |
 | **Self-employed income** | Optional | Optional | On |
 | **Payslips only** | Off | On | Off |
 
-You can choose products for everyone in **Integration**, then **Configuration**, or for one applicant when you create them:
+You can choose products for everyone in **Integration**, then **Configuration**. There, Doc Scan is called **Payslips (Doc Scan)** and Gov Connect is called **HMRC**. You can also choose them for one applicant when you create them:
 
 <Frame caption="**Choose products for one applicant.** They're at the bottom of the **Create new user** form.">
   <img src="/images/console/create-user-products.webp" alt="Products in the Create new user form: User Connections, Doc Scan and Gov Connect enabled, and Bank statements disabled" style={{ width: "360px" }} />
@@ -57,7 +57,7 @@ These build on the six above. Open one to see when it applies and how to set it 
 
 **What to turn on:** User Connections.
 
-**Try it:** create **Daniel Moore** from the [test personas](/journeys/personas). Teal finds the job he left, then asks about the months since. Click **Connect another payroll account**, search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**. Sign in as `demo-daniel-riverside` with any password and the code `123`.
+**Try it:** create **Daniel Moore** from the [test personas](/journeys/personas), with 12 payroll months and User Connections set to **Enabled**. Teal finds the job he left, then asks about the months since. Click **Connect another payroll account**, search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**, whoever he works for. Sign in as `demo-daniel-riverside` with any password and the code `123`.
 
   </Accordion>
   <Accordion title="Asking for an NI number">
@@ -66,7 +66,7 @@ These build on the six above. Open one to see when it applies and how to set it 
 
 **What to turn on:** nothing. **Ask for the National Insurance number if there's no match** is on unless you've turned it off.
 
-**Try it:** create **Noor Haddad**, born 19 July 1992, with the postcode LS6 2QT and no NI number. When Teal asks for it, enter `QQ100004A`.
+**Try it:** create **Noor Haddad**, born 19 July 1992, with the postcode LS6 2QT, 12 payroll months and no NI number. When Teal asks for it, enter `QQ100004A`.
 
   </Accordion>
   <Accordion title="A forgotten payroll password">

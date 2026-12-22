@@ -23,7 +23,7 @@ Most checks start with Direct Connections, because the applicant has nothing to 
     If there's no match, or some months are missing, the applicant can use another product.
   </Step>
   <Step title="Read the result">
-    See it in the Console, or get it through the API. A [webhook](/api-reference/webhooks), a message to your own system, can tell you when new pay arrives.
+    See it in the Console, or get it through the API. A [webhook](/api-reference/webhooks), a message to your own system, can tell you when new pay arrives, except from payslips.
   </Step>
 </Steps>
 
@@ -49,7 +49,7 @@ The hosted webapp normally looks for a direct match first, then guides them thro
 - **Nothing left to try:** the check ends, and your team decides what to do next.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**Fill in the missing months.** The applicant only sees the products you have turned on."><img src="/images/screens/missing-months.webp" alt="We are missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Fill in the missing months.** The applicant only sees the products you've turned on."><img src="/images/screens/missing-months.webp" alt="We're missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 If you use the API without the hosted webapp, you decide the order. You can use just one product, or start with Gov Connect for someone who's self-employed.

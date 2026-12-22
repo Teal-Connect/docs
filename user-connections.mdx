@@ -36,7 +36,7 @@ Teal collects the pay as soon as the sign-in and any code are accepted, so you c
 In the Console, open **Integration**, then **Configuration**. Tick **User Connections** and click **Publish changes**. You need to be an admin, and the change applies to all new applicants.
 
 <Frame caption="**Turn on User Connections.** Direct Connections is always on, so it needs no setting.">
-  <img src="/images/user-connections/console-setting.webp" alt="Income sources in the Console, with the User Connections checkbox highlighted" style={{ width: "480px" }} />
+  <img src="/images/console/income-sources.webp" alt="Income sources in the Console, with the User Connections checkbox highlighted" style={{ width: "520px" }} />
 </Frame>
 
 ## Try it in the sandbox
@@ -107,19 +107,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 <AccordionGroup>
   <Accordion title="When something goes wrong">
 
-To see one for yourself, sign in to CGI iPayView with the username shown.
-
-| What happens | In the hosted webapp | In the API | Test username |
-|---|---|---|---|
-| Wrong username or password | The applicant is asked to check their password | `401`. No account is created, so send `POST /accounts` again | `payroll-wrong-password` |
-| Wrong code | With most providers, the applicant can enter the code again | `401`. The account stays `MfaRequired` | `payroll-wrong-code` |
-| Code entered too late, after about 10 minutes | The applicant signs in again | `500`. Send `POST /accounts` again | |
-| Some months are missing | The applicant can fill the gap with payslips or another payroll account, or finish without them | The missing months aren't in the pay you read | `payroll-gap-recent` |
-| Employer isn't listed | They click **Can't find your employer? Add it** | Doesn't apply | |
-| Teal has switched off a payroll provider | It isn't offered | `400` | |
-| A payroll provider is down | The applicant sees an error and can try again | `500`. Try again later | `payroll-outage` |
-| User Connections is off | Employer search isn't offered | `400` | |
-| No valid authorisation | The applicant gives it on the first screen | `403` | |
+[When a check fails](/when-a-check-fails#failures-by-product) lists each problem, what the applicant sees and what the API returns, with a test username for most of them.
 
   </Accordion>
   <Accordion title="If you build your own screens">
