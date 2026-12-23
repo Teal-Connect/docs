@@ -792,9 +792,10 @@ paths:
           2. Upload the PDF content to every `presigned_url` using an HTTP `PUT`
              request with `Content-Type: application/octet-stream`. Each file must be a
              searchable, machine-readable PDF (scanned images are not supported).
-          3. Call this endpoint with the JSON payload returned in step one,
-             echoing the `path` (and optional `external_document_id`) for every
-             uploaded file so Teal can process the documents.
+          3. Call this endpoint with a `files` list. For each uploaded file, send the
+             `path` from step one, unchanged. To add your own reference, send it as
+             `external_document_id` (step one calls it `external_id`). For example:
+             `{"files": [{"path": "<path>"}]}`
         The `path` values you submit must match the ones returned by the presign
         step. Any files that failed validation or upload are reported in the
         `payslip_errors` array.
@@ -1094,9 +1095,10 @@ paths:
              requested file.
           2. Upload the PDF content to every `presigned_url` using an HTTP `PUT`
              request with `Content-Type: application/octet-stream`.
-          3. Call this endpoint with the JSON payload returned in step one,
-             echoing the `path` (and optional `external_document_id`) for every
-             uploaded file so Teal can extract and store the bank statement data.
+          3. Call this endpoint with a `files` list. For each uploaded file, send the
+             `path` from step one, unchanged. To add your own reference, send it as
+             `external_document_id` (step one calls it `external_id`). For example:
+             `{"files": [{"path": "<path>"}]}`
         The `path` values you submit must match the ones returned by the presign
         step. Any files that failed validation or extraction are reported in the
         `bank_statement_errors` array.
