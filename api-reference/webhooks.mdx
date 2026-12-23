@@ -1,13 +1,13 @@
 ---
 title: "Webhooks"
-description: "Get a message when something happens in a check."
+description: "Receive notifications about events in a check."
 ---
 
-A webhook is a message that Teal sends to your system, so you don't have to keep asking for results. You choose what you want to hear about and where to send it.
+A webhook is a message that Teal sends to your system when an event occurs, so you don't need to poll for results. You choose the events and the address.
 
-You need a developer to receive them. If your team only uses the Console, you don't need webhooks.
+Receiving webhooks requires a developer. If your team only uses the Console, you don't need webhooks.
 
-## What you can hear about
+## Events
 
 | Event | Sent when |
 |---|---|
@@ -22,17 +22,17 @@ You need a developer to receive them. If your team only uses the Console, you do
 These don't send a webhook:
 
 - **Uploaded payslips, P45s, P60s and Universal Credit statements.** The response to the upload has the result. If the applicant uploads in the hosted webapp, wait for `user-journey-confirmed`, then read the result.
-- **A connection that finds nothing or doesn't work.** This includes a [recurring check](/recurring-checks) that stops working. See [When a check fails](/when-a-check-fails). If the applicant still finishes in the hosted webapp, you get `user-journey-confirmed` with `no-income-found`.
+- **A connection that finds nothing or fails.** This includes a [recurring check](/recurring-checks) that stops working. See [When a check fails](/when-a-check-fails). If the applicant still finishes in the hosted webapp, you get `user-journey-confirmed` with `no-income-found`.
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **Which events?** | One webhook can cover several. It covers all of your applicants. |
-| **Include the data?** | By default, the message only says what happened and to whom. You then read the result with the API. You can choose to include the data. |
-| **What if one doesn't arrive?** | Teal sends each message once and doesn't try again, so have a way to read results without it. |
+| **Events** | One webhook can cover several events. It applies to all of your applicants. |
+| **Payload** | By default, the message only identifies the event and the applicant. You then read the result with the API. You can also choose to include the data. |
+| **Delivery** | Teal sends each message once and doesn't retry, so make sure you can also read results with the API. |
 
-## Set one up
+## Create a webhook
 
 <Tabs>
   <Tab title="Console">
@@ -62,7 +62,7 @@ curl --request POST \
 
 | Field | What it is |
 |---|---|
-| `name` | A name for you to recognise. Each one must be different |
+| `name` | A name for the webhook. It must be unique |
 | `url` | Where to send messages. It must use `https` and be reachable from the internet |
 | `events` | One or more events from the table above |
 | `signing_secret` | Optional, but we recommend it. Lets you check that a message came from Teal |
@@ -72,19 +72,19 @@ curl --request POST \
   </Tab>
 </Tabs>
 
-Answer with a `2xx` within 10 seconds, and do any slow work afterwards. Teal doesn't follow redirects.
+Respond with a `2xx` status within 10 seconds, and process the message afterwards. Teal doesn't follow redirects.
 
-To test without building anything, use an address from [webhook.site](https://webhook.site/), then run a check with a [test persona](/journeys/personas). Only do this in the sandbox.
+To test without writing code, use an address from [webhook.site](https://webhook.site/), then run a check with a [test persona](/journeys/personas). Only do this in the sandbox.
 
-## Check that a webhook came from Teal
+## Verify the signature
 
-If you set a `signing_secret`, each message has a signature in the `X-Teal-Signature` header. Work out the signature yourself, and only trust the message if they match.
+If you set a `signing_secret`, each message has a signature in the `X-Teal-Signature` header. Calculate the signature yourself, and accept the message only if the two match.
 
-The signature is an HMAC-SHA512 of the message body, written as hex. Three things to get right:
+The signature is an HMAC-SHA512 of the message body, written as hex. When you calculate it:
 
 - **Use the body exactly as it arrived,** before you parse or decrypt it.
-- **Ignore upper and lower case.** The header is in capital letters, and most libraries write hex in small ones.
-- **Use a comparison made for signatures,** like the ones in these examples. A plain `==` can leak information to an attacker.
+- **Ignore upper and lower case.** The header is in upper case, and most libraries output hex in lower case.
+- **Use a constant-time comparison,** as in these examples. A standard `==` can leak information to an attacker.
 
 <CodeGroup>
 
@@ -151,9 +151,9 @@ fun isFromTeal(rawBody: ByteArray, signatureHeader: String?, signingSecret: Stri
 
 </CodeGroup>
 
-Once the signature matches, also check the `timestamp` in the message. Ignore messages that are more than a few minutes old, or that you've already handled, so nobody can send you an old one again.
+Once the signature matches, also check the `timestamp` in the message. Ignore messages that are more than a few minutes old, or that you've already processed, to prevent replay attacks.
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
   <Accordion title="Example: new pay">
@@ -305,10 +305,10 @@ This example has `include_payload` on. It's shortened to one tax year. See [Resu
 }
 ```
 
-`outcome` is `verified` if income was found, or `no-income-found` if they finished without any. `verified` isn't an approval: [check the result](/data#before-you-decide) first. There's no message if they leave early or a connection fails.
+`outcome` is `verified` if income was found, or `no-income-found` if they finished without any. `verified` isn't an approval: [check the result](/data#before-you-decide) first. No webhook is sent if they leave early or a connection fails.
 
   </Accordion>
-  <Accordion title="Example: the applicant has moved on">
+  <Accordion title="Example: the applicant changes stage">
 
 ```json
 {
@@ -321,7 +321,7 @@ This example has `include_payload` on. It's shortened to one tax year. See [Resu
 }
 ```
 
-`sequence` goes up by one each time, so you can put messages in order and spot a missing one. `previous_screen` is empty the first time.
+`sequence` increases by one each time, so you can order messages and detect a missing one. `previous_screen` is empty the first time.
 
 | Screen | What the applicant sees |
 |---|---|
@@ -396,7 +396,7 @@ Use the `signing_secret` `mysecret` and this message. It's one line, with nothin
 {"event": "user-payroll-submitted", "user_id": "4708334c-70b3-437d-8e46-91ff5c9a8d7d", "timestamp": "2024-04-04T12:00:00.00Z"}
 ```
 
-Teal would send this signature. In small letters, it's the same signature:
+Teal would send this signature. In lower case, it's the same signature:
 
 ```
 A30540779107A19069257432B775B74B16B32214616638FAE2E6027A41A3F2DFB08F44DAF3862C335D08FB83501FC769F73D49A1CB137F96F31C6A7DB412C197
@@ -405,7 +405,7 @@ A30540779107A19069257432B775B74B16B32214616638FAE2E6027A41A3F2DFB08F44DAF3862C33
   </Accordion>
   <Accordion title="Encrypt messages">
 
-Messages always travel over HTTPS. Add encryption if something between Teal and your system could read or log them, such as a shared gateway. If you only want to keep income out of the message, leave `include_payload` off instead.
+Messages are always sent over HTTPS. Add encryption if something between Teal and your system could read or log them, such as a shared gateway. If you only want to keep income out of the message, leave `include_payload` off instead.
 
 Create a random 32-byte key, encode it as Base64 and send it as `encryption_key`:
 
@@ -627,7 +627,7 @@ fun main() {
   </Accordion>
   <Accordion title="Change or delete a webhook">
 
-You can't change a webhook. Create a new one, then delete the old one with [`DELETE /webhooks/{webhook_id}`](/api-reference/webhooks/delete). To see what you have, use [`GET /webhooks`](/api-reference/webhooks/list).
+You can't change a webhook. Create a new one, then delete the old one with [`DELETE /webhooks/{webhook_id}`](/api-reference/webhooks/delete). To list your webhooks, use [`GET /webhooks`](/api-reference/webhooks/list).
 
   </Accordion>
 </AccordionGroup>

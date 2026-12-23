@@ -3,7 +3,7 @@ title: "Teal Console"
 description: "Run checks, send links and review results without writing code."
 ---
 
-**For your team.** The Teal Console is a dashboard where you can add an applicant, send them a link, and read their income when it arrives. It's also where you choose your products and settings.
+**For your team.** The Teal Console is a dashboard where you can add an applicant, send them a link, and review their income and employment. You also choose your products and settings here.
 
 You can run every check from here without a developer. It works alongside the [hosted webapp](/hosted-webapp), which your applicants use, and the [Teal API](/teal-api), which connects Teal to your own system.
 
@@ -21,25 +21,25 @@ You can run every check from here without a developer. It works alongside the [h
 | **Pending** | No pay or HMRC data has arrived yet |
 | **Verified** | Teal has received pay or HMRC data |
 
-**Verified** doesn't mean the applicant has finished, or that every month is there. Open their page to see what's been found. To be told when someone finishes, a developer can set up a [webhook](/hosted-webapp#know-when-they-ve-finished).
+**Verified** doesn't mean the applicant has finished, or that every month is there. Open their page to see what has been found. To be notified when an applicant finishes, a developer can set up a [webhook](/hosted-webapp#know-when-an-applicant-has-finished).
 
-### What's on an applicant's page
+### The applicant's page
 
-- **Overview:** who they are, their income, jobs and where the data came from.
-- **Payroll** and **HMRC:** the detail behind it. Payslips are under **Payroll**.
+- **Overview:** their details, income, jobs and data sources.
+- **Payroll** and **HMRC:** the underlying detail. Payslips are under **Payroll**.
 - **Documents:** P45s, P60s and Universal Credit statements.
-- **Bank statements** and **Affordability:** what they spend, if you use it.
+- **Bank statements** and **Affordability:** their spending, if you use it.
 - **Export report:** a PDF of their payroll data, to save or share.
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **Which products?** | Admins choose them in **Integration**, then **Configuration**. Click **See recommended settings** for a [starting point](#choose-recommended-settings), or look at the [example journeys](/journeys/overview) first. |
-| **Who needs access?** | Invite people in **Organisation**, then **Teams**. New people join as members. |
-| **One at a time, or many?** | Use **Upload users** to add applicants from a CSV file, then email everyone their link. |
+| **Products** | Admins choose them in **Integration**, then **Configuration**. Click **See recommended settings** for a [starting point](#choose-recommended-settings), or look at the [example journeys](/journeys/overview) first. |
+| **Team access** | Invite people in **Organisation**, then **Teams**. New people join as members. |
+| **Adding applicants** | Add them one at a time, or use **Upload users** to add many from a CSV file and email each one their link. |
 
-### Who can do what
+### Roles and permissions
 
 | | Member | Admin |
 |---|---|---|
@@ -50,11 +50,11 @@ You can run every check from here without a developer. It works alongside the [h
 
 ## Try it in the sandbox
 
-Sign in at [console.sandbox.goteal.co](https://console.sandbox.goteal.co), then follow [Automatic match](/journeys/automatic-match). It takes a few minutes, and everything in it is test data. The other [journeys](/journeys/overview) start from the Console too.
+Sign in at [console.sandbox.goteal.co](https://console.sandbox.goteal.co), then follow [Automatic match](/journeys/automatic-match). It uses test data only. The other [journeys](/journeys/overview) start from the Console too.
 
 The sandbox and production have separate addresses. Production is at [console.goteal.co](https://console.goteal.co).
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
   <Accordion title="Choose recommended settings">
@@ -65,7 +65,7 @@ The sandbox and production have separate addresses. Production is at [console.go
 | **Standard** | Essentials, plus User Connections and payslips |
 | **Full evidence** | Standard, plus P45, P60, Universal Credit and bank statements |
 
-You can change anything afterwards. Click **Preview the journey** to see what applicants will go through, then **Publish changes**. Your changes apply to new applicants.
+You can change anything afterwards. Click **Preview the journey** to review the applicant's steps, then **Publish changes**. Your changes apply to new applicants.
 
   </Accordion>
   <Accordion title="Add many applicants">
@@ -74,14 +74,14 @@ Click **Upload users** and choose a CSV or zip file of up to 5 MB. **Download sa
 
 `forename`, `surname`, `date_of_birth`, `post_codes`, `payroll_period_months`
 
-To add more than one postcode, separate them with `|`. After the upload, you can email everyone their link. Anyone without an email address is skipped.
+To add more than one postcode, separate them with `|`. After the upload, you can email each applicant their link. Applicants without an email address are skipped.
 
   </Accordion>
   <Accordion title="Create an API key">
 
-Open **Integration**, then **API keys**, and click **Create API key**. You see the key once, so save it somewhere safe. Each one lasts up to a year, and you can have three at a time.
+Open **Integration**, then **API keys**, and click **Create API key**. The key is shown once, so store it securely. Each one lasts up to a year, and you can have three at a time.
 
-To replace a key without downtime, create the new one, move your system to it, then delete the old one.
+To replace a key without downtime, create the new one, update your system to use it, then delete the old one.
 
   </Accordion>
   <Accordion title="Export data">

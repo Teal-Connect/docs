@@ -5,11 +5,11 @@ description: "Teal finds part of the pay history, and the applicant adds the res
 
 import { TestPayslips } from '/snippets/payslips/index.jsx';
 
-Sometimes Teal finds the applicant, but not every month you asked for. It shows them which months are missing and lets them add another source. They can also finish without them.
+Teal may find the applicant but not every month you requested. It then shows them which months are missing, so they can add another source. They can also finish without them.
 
-Use it when you need the full period. If recent pay is enough, ask for fewer months instead.
+Use it when you need the full period. If recent pay is enough, request fewer months instead.
 
-**It uses:** any product to start with, then [Doc Scan](/doc-scan) or [User Connections](/user-connections). [Gov Connect](/gov-connect) gives yearly totals, so it can't fill in single months.
+**It uses:** any product to start with, then [Doc Scan](/doc-scan) or [User Connections](/user-connections). [Gov Connect](/gov-connect) gives yearly totals, so it can't complete individual months.
 
 ## What the applicant does
 
@@ -22,7 +22,7 @@ The missing months are listed on one screen, with the ways to add them:
 
 ## Try it from the Console
 
-Meet **Grace Okafor**. Teal finds her three jobs, but not the last two months of pay. She has payslips for one of them, Lumio Technologies. Those are enough for this example.
+This example uses **Grace Okafor**. Teal finds her three jobs, but not the last two months of pay. She has payslips for one of them, Lumio Technologies. Those are enough for this example.
 
 1. Download Grace's two payslips:
 
@@ -32,7 +32,7 @@ Meet **Grace Okafor**. Teal finds her three jobs, but not the last two months of
 
    | Field | Value |
    |---|---|
-   | External ID | Anything, but different each time you test |
+   | External ID | Any unique value |
    | Forename | Grace |
    | Surname | Okafor |
    | NI number | QQ100007A |
@@ -44,7 +44,7 @@ Meet **Grace Okafor**. Teal finds her three jobs, but not the last two months of
    | Bank statements | Disabled |
    | Gov Connect | Disabled |
 
-3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You now see the applicant's screens.
 4. Continue past the first screen. When you see **We're missing a few months**, click **Upload your payslips**.
 5. Add both payslips. Teal moves on when every month is covered.
 6. Click **Confirm and share** to finish.
@@ -53,16 +53,16 @@ Meet **Grace Okafor**. Teal finds her three jobs, but not the last two months of
 
 Grace's page in the Console now shows all 12 months for Lumio Technologies. The other two jobs still show the 10 that Teal found. Open **Payroll** to see each month, and the original PDF for the ones she uploaded.
 
-Look at the months for each job, not just the total. If she finishes without the missing ones, you still get what Teal found, and your team decides if that's enough.
+Check the months for each job, not only the total. If she finishes without the missing ones, you still receive what Teal found, and your team decides whether that's enough.
 
 ## Use it with your applicants
 
 In the Console, open **Integration**, then **Configuration**. Tick **Payslips (Doc Scan)**, and set **Months of income to check** to the period you need. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
 
-<Accordion title="Do the same with the API">
+<Accordion title="Use the API instead">
 
-Compare the months you get from [`GET /payroll/{user_id}`](/api-reference/payroll/get) with the period you need, then ask the applicant for the rest. The [Doc Scan steps](/doc-scan#try-it-in-the-sandbox) show how to upload payslips.
+Compare the months you get from [`GET /payroll/{user_id}`](/api-reference/payroll/get) with the period you need, then request the rest from the applicant. The [Doc Scan steps](/doc-scan#try-it-in-the-sandbox) show how to upload payslips.
 
 </Accordion>
 
-**No match at all?** The applicant moves on to the next product you've turned on, such as [Payroll sign-in](/journeys/payroll-sign-in).
+**If there's no match,** the applicant moves on to the next product you've turned on, such as [Payroll sign-in](/journeys/payroll-sign-in).

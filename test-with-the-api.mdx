@@ -1,13 +1,13 @@
 ---
 title: "Test with the API"
-description: "Every call and response for the four products, ready to copy."
+description: "Every request and response for the four products."
 ---
 
-This guide is for developers. It takes a test applicant through each product with the API, and shows what comes back. If you only want a first result, start with the [Quickstart](/api-reference/quickstart).
+This guide is for developers. It runs a test applicant through each product and shows each response. For a first result only, start with the [Quickstart](/api-reference/quickstart).
 
-Each product uses a [test persona](/journeys/personas): a made-up applicant who always gives the same result. Their pay is dated from today, so it never goes out of date.
+Each product uses a [test persona](/journeys/personas): a fictional applicant that always returns the same result. Pay is dated relative to today, so it stays current.
 
-| Product | Applicant | What comes back | Webhook |
+| Product | Applicant | Result | Webhook |
 |---|---|---|---|
 | [Direct Connections](#direct-connections) | Hannah Price | Two jobs, with 12 months of pay from each | `user-payroll-submitted` |
 | [User Connections](#user-connections) | Daniel Moore | Three months of pay from his new job | `user-payroll-submitted` |
@@ -40,7 +40,7 @@ curl --request POST \
 }'
 ```
 
-The address must start with `https` and be reachable from the internet. Each webhook needs a different name. You get `201` with a `webhook_id`. See [Webhooks](/api-reference/webhooks) for how to sign them or include the data.
+The address must start with `https` and be reachable from the internet. Each webhook needs a different name. The response is `201` with a `webhook_id`. See [Webhooks](/api-reference/webhooks) for how to sign them or include the data.
 
 ### Turn on the products
 
@@ -58,7 +58,7 @@ curl --request PATCH \
 }'
 ```
 
-You get `200` with all of your settings. They apply to applicants you create from now on.
+The response is `200` with all of your settings. They apply to applicants you create from now on.
 
 ## Add the applicant
 
@@ -84,7 +84,7 @@ curl --request POST \
 }'
 ```
 
-You get `201`. Keep the `user_id`, because every other call needs it:
+The response is `201`. Keep the `user_id`, because every other call needs it:
 
 ```json
 {
@@ -117,11 +117,11 @@ curl --request POST \
 }'
 ```
 
-You get `201`, with `"status": "active"` and `"is_valid": true`. It lasts one day, so record a new one if you come back tomorrow.
+The response is `201`, with `"status": "active"` and `"is_valid": true`. It lasts one day, so record a new one if you continue the next day.
 
 ### Get their token
 
-You only need this for [Doc Scan](#doc-scan), and to [ask for new pay](#ask-for-new-pay) or [new HMRC income](#ask-for-new-hmrc-income). The other calls use your API key.
+You only need this for [Doc Scan](#doc-scan), and to request [new pay](#request-new-pay) or [new HMRC income](#request-new-hmrc-income). The other calls use your API key.
 
 ```bash
 curl --request POST \
@@ -131,7 +131,7 @@ curl --request POST \
   --data '{ "user_id": "<user_id>" }'
 ```
 
-You get `201`. The `webapp_link` opens the hosted webapp for this applicant, if you want to see it:
+The response is `201`. The `webapp_link` opens the hosted webapp for this applicant:
 
 ```json
 {
@@ -153,7 +153,7 @@ curl --request POST \
   --data '{ "user_id": "<user_id>" }'
 ```
 
-You get `201` with every payment. This one is shortened to a single payment:
+The response is `201` with every payment. This one is shortened to a single payment:
 
 ```json
 {
@@ -212,17 +212,17 @@ You get `201` with every payment. This one is shortened to a single payment:
 
 You also get a `user-payroll-submitted` webhook for each job. To read the same pay later, see [Read the pay](#read-the-pay).
 
-If there's no match, you get `201` with an empty `payroll_submissions`, and no webhook. Sara Chen-Morgan, one of the [test personas](/journeys/personas), always gives this result.
+If there's no match, you get `201` with an empty `payroll_submissions`, and no webhook. Sara Chen-Morgan, one of the [test personas](/journeys/personas), always returns this result.
 
 ## User Connections
 
-Daniel Moore has just changed jobs. Direct Connections only finds the job he left, so he signs in to his new employer's payroll.
+Daniel Moore has recently changed jobs. Direct Connections finds only his previous job, so he signs in to his new employer's payroll.
 
 [Add him](#add-the-applicant) with these details: Daniel Moore, born 1983-05-27, NI number `QQ200002A`, postcode `SE5 9RS`.
 
 ### Sign in to payroll
 
-In the sandbox, the username decides which pay comes back. Any password works.
+In the sandbox, the username determines which pay is returned. Any password is accepted.
 
 ```bash
 curl --request POST \
@@ -237,7 +237,7 @@ curl --request POST \
 }'
 ```
 
-You get `201`. This provider asks for a code, so the status is `MfaRequired`, and `mfa_method` says what to ask for:
+The response is `201`. This provider requires a code, so the status is `MfaRequired`, and `mfa_method` shows what to request:
 
 ```json
 {
@@ -266,22 +266,22 @@ curl --request PUT \
   --data '{ "mfa": "123" }'
 ```
 
-You get `200` with `"status": "Authorised"`, and then a `user-payroll-submitted` webhook. [Read the pay](#read-the-pay) to see three months from Riverside Care Group, at £2,250.00 a month before deductions.
+The response is `200` with `"status": "Authorised"`, and then a `user-payroll-submitted` webhook. [Read the pay](#read-the-pay) to see three months from Riverside Care Group, at £2,250.00 a month before deductions.
 
-### Other sign-ins to try
+### Other test sign-ins
 
 | To test | `payroll_provider` | `user_name` |
 |---|---|---|
 | A sign-in without a code | `adpihcm` | `payroll-full-window-nomfa` |
 | A wrong password | `cgi` | `payroll-wrong-password` |
 | A wrong code | `cgi` | `payroll-wrong-code` |
-| A provider that's down | `cgi` | `payroll-outage` |
+| An unavailable provider | `cgi` | `payroll-outage` |
 
-[When a check fails](/when-a-check-fails#failures-by-product) shows what comes back for each failure.
+[When a check fails](/when-a-check-fails#failures-by-product) shows the response for each failure.
 
-### Ask for new pay
+### Request new pay
 
-To check a connected account again, use the applicant's token. Use an account that signs in without a code, such as `payroll-full-window-nomfa` in the table above. Teal asks for pay since the last payment it has, saves it and tells you how many payments it found.
+To check a connected account again, use the applicant's token. Use an account that signs in without a code, such as `payroll-full-window-nomfa` in the table above. Teal retrieves any pay since the last payment it holds, saves it and returns the number of payments found.
 
 ```bash
 curl --request POST \
@@ -291,7 +291,7 @@ curl --request POST \
   --data '{ "account_id": "<account_id>" }'
 ```
 
-You get `201` if it found any. If you've only just connected the account, there's usually nothing new, so you get `200`:
+The response is `201` if it found any. If you've recently connected the account, there's usually nothing new, and the response is `200`:
 
 ```json
 {
@@ -299,13 +299,13 @@ You get `201` if it found any. If you've only just connected the account, there'
 }
 ```
 
-If the provider asks for a code, as Daniel's does, you get `401` and the account goes back to `MfaRequired`. [Send the code](#send-the-code) to finish.
+If the provider requires a code, as Daniel's does, the response is `401` and the account returns to `MfaRequired`. [Send the code](#send-the-code) to finish.
 
 ## Doc Scan
 
 Hannah Price uploads a payslip. [Add her](#add-the-applicant), [get her token](#get-their-token) and download her [test payslip](#test-payslips) first.
 
-### Ask for an upload address
+### Request an upload address
 
 Name each PDF you want to upload.
 
@@ -321,7 +321,7 @@ curl --request POST \
 }'
 ```
 
-You get `200`, with an address and a `path` for each file. The address only works for a short time.
+The response is `200`, with an address and a `path` for each file. The address only works for a short time.
 
 ```json
 {
@@ -360,7 +360,7 @@ curl --request POST \
 }'
 ```
 
-You get `201` with one payment for each payslip:
+The response is `201` with one payment for each payslip:
 
 ```json
 {
@@ -393,13 +393,13 @@ You get `201` with one payment for each payslip:
 }
 ```
 
-If Teal can't read a file, it's in `payslip_errors` with the reason. If it can't read any of them, you get `200` instead of `201`. There's no webhook for payslips.
+If Teal can't read a file, `payslip_errors` lists it with the reason. If it can't read any of them, the response is `200` instead of `201`. Teal doesn't send a webhook for payslips.
 
 P45s, P60s, Universal Credit and bank statements use [different calls](/doc-scan#api-calls-and-settings).
 
 ## Gov Connect
 
-Nadia Holt shares her HMRC record. In the sandbox, a Teal test page stands in for HMRC, and the NI number decides the result.
+Nadia Holt shares her HMRC record. In the sandbox, a Teal test page replaces the HMRC sign-in, and the NI number determines the result.
 
 [Add her](#add-the-applicant) with these details: Nadia Holt, born 1990-01-01, postcode `ZZ99 9ZZ`, and one of these NI numbers:
 
@@ -422,7 +422,7 @@ curl --request POST \
 }'
 ```
 
-You get `201`:
+The response is `201`:
 
 ```json
 {
@@ -452,7 +452,7 @@ curl --request GET \
   --header 'X-API-KEY: <api-key>'
 ```
 
-You get `200` with one result for each tax year. This is shortened to one of the two:
+The response is `200` with one result for each tax year. This is shortened to one of the two:
 
 ```json
 {
@@ -492,11 +492,11 @@ You get `200` with one result for each tax year. This is shortened to one of the
 }
 ```
 
-Someone self-employed has `self_employments` instead of `employments`. If you have more than one result for a tax year, see [When figures change](/gov-connect#when-figures-change).
+A self-employed applicant has `self_employments` instead of `employments`. If you have more than one result for a tax year, see [When figures change](/gov-connect#when-figures-change).
 
-### Ask for new HMRC income
+### Request new HMRC income
 
-To ask HMRC again for a connected account, use the applicant's token.
+To request new figures for a connected HMRC account, use the applicant's token.
 
 ```bash
 curl --request POST \
@@ -506,7 +506,7 @@ curl --request POST \
   --data '{ "account_id": "<account_id>" }'
 ```
 
-You get `201` if HMRC returned any income, even if nothing has changed, or `200` if it returned none. Each `201` adds another result for each tax year. The response only has a count, `income_submissions_count`, so read the income again and use the latest.
+The response is `201` if HMRC returned any income, even if nothing has changed, or `200` if it returned none. Each `201` adds another result for each tax year. The response only has a count, `income_submissions_count`, so read the income again and use the latest.
 
 ## Read the pay
 
@@ -518,7 +518,7 @@ curl --request GET \
   --header 'X-API-KEY: <api-key>'
 ```
 
-You get `200`. This is Hannah's, shortened to one payment:
+The response is `200`. This is Hannah's, shortened to one payment:
 
 ```json
 {
@@ -562,14 +562,14 @@ You get up to 100 payments at a time. For more, use `limit` and `offset`. [Resul
 
 ## Test payslips
 
-Only these payslips can be read properly in the sandbox. You don't need an API key to download them.
+The sandbox only supports these payslips. You don't need an API key to download them.
 
 ```bash
 curl --request GET \
   --url https://api.sandbox.goteal.co/qa/mocks/demo-payslips/demo-two-jobs
 ```
 
-You get a list. The names and dates follow today's date:
+The response is a list. The names and dates are relative to today's date:
 
 ```json
 {
@@ -592,7 +592,7 @@ curl --request GET \
   --output lumio-technologies-ltd-2026-11.pdf
 ```
 
-For someone else, change the last part of the address:
+For another applicant, change the last part of the address:
 
 | Applicant | Use |
 |---|---|
@@ -603,11 +603,11 @@ For someone else, change the last part of the address:
 
 ## Payroll providers
 
-The sandbox only has the providers with test sign-ins. [`GET /providers`](/api-reference/providers/list) lists them, and any other gives you `400`.
+The sandbox only has the providers with test sign-ins. [`GET /providers`](/api-reference/providers/list) lists them, and any other returns `400`.
 
 | `payroll_provider` | Name | Use it to test |
 |---|---|---|
-| `cgi` | CGI iPayView | Most things: pay, missing months and failures |
+| `cgi` | CGI iPayView | Most scenarios: pay, missing months and failures |
 | `adpihcm` | ADP - IHCM | A sign-in without a code, and failures |
 | `adpmyadp` | ADP - MyAdp | Failures |
 | `adpglobalview` | ADP - GlobalView | Failures |
@@ -628,4 +628,4 @@ curl --request DELETE \
   --header 'X-API-KEY: <api-key>'
 ```
 
-You get `204`, with no body.
+The response is `204`, with no body.

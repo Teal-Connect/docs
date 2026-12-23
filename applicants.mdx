@@ -3,36 +3,36 @@ title: "Applicants"
 description: "Add the person you want to check."
 ---
 
-An applicant is the person whose income you're checking. You add them once, and everything Teal finds is kept against them: their authorisation, pay, documents and HMRC record. The API calls them a **user**.
+An applicant is the person whose income and employment you're checking. You add them once, and Teal links everything to their record: their authorisation, pay, documents and HMRC data. The API calls them a **user**.
 
-Good details matter. They decide whether [Direct Connections](/direct-connections) can find the applicant without asking them for anything.
+Accurate details make it more likely that [Direct Connections](/direct-connections) finds a match.
 
 ## How it works
 
-1. **Add the applicant.** Use the Console or the API. Teal gives them an ID, which you use for everything else.
+1. **Add the applicant.** Use the Console or the API. Teal gives them an ID, which you use in every later step.
 2. **Teal copies your settings.** The applicant gets the products you have turned on at that moment. If you change your settings later, it only affects new applicants.
 3. **Run the check.** Send them a [hosted webapp](/hosted-webapp) link, or [use the API](/teal-api).
-4. **Delete them when you no longer need them.** Their data goes too.
+4. **Delete them when you no longer need them.** This also deletes their data.
 
 ### What to send
 
-| Detail | Needed? | Good to know |
+| Detail | Required | Notes |
 |---|---|---|
 | **First name and surname** | Yes | Use their legal name, as their employer would hold it |
 | **Date of birth** | Yes | |
 | **Postcode** | Yes | Add previous postcodes too. An employer may still hold an old one |
-| **Months of income** | Yes | From 1 to 120. Some sources hold less than you ask for |
+| **Months of income** | Yes | From 1 to 120. Some sources hold less than you request |
 | **NI number** | No | It makes a match more likely |
 | **Your own reference** | No | Called **External ID** in the Console and `ext_id` in the API. It must be different for each applicant |
-| **Email** | No | You need it if you want the Console to email their link |
+| **Email** | No | Only needed for the Console to email their link |
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **How many months?** | Ask only for what your decision needs. |
-| **Will you use your own reference?** | We recommend it. It connects the applicant to your records, and lets you add the same person again for a new application. |
-| **Same products for everyone?** | Usually yes. You can also choose different products for one applicant when you create them. |
+| **Period** | Request only the months your decision needs. |
+| **Your own reference** | Recommended. It connects the applicant to your records, and allows you to add the same person again for a new application. |
+| **Products** | Each applicant gets your default products. You can choose different ones for an applicant when you create them. |
 
 ## Try it in the sandbox
 
@@ -69,12 +69,12 @@ Keep the `user_id` from the response. Every other call needs it.
   </Tab>
 </Tabs>
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
   <Accordion title="Avoid duplicates">
 
-Teal refuses a duplicate with `409`:
+Teal rejects a duplicate with `409`:
 
 - **With an External ID:** when another applicant already has the same one.
 - **Without one:** when another applicant without one has the same name and date of birth, and shares a postcode.
@@ -86,7 +86,7 @@ Use [`PATCH /users/{user_id}`](/api-reference/users/update). Send the name, date
 
 <Warning>If you leave out `ni_number`, `ext_id` or `email`, Teal removes the value it had. Send them again to keep them.</Warning>
 
-Asking for more months later doesn't add older pay from an account that's already connected.
+Requesting more months later doesn't add older pay from an account that's already connected.
 
   </Accordion>
   <Accordion title="Delete an applicant">

@@ -3,27 +3,27 @@ title: "Recurring checks"
 description: "Keep an applicant's income and employment up to date, every week or month."
 ---
 
-With recurring checks, Teal looks for new income every week or month and adds it to the applicant's results. The applicant doesn't have to do anything after the first check.
+With recurring checks, Teal looks for new income every week or month and adds it to the applicant's results. No action is needed from the applicant after the first check.
 
 Use them when you need to know about changes after your first decision, such as during a loan. They work with Direct Connections, User Connections and Gov Connect. Uploaded documents can't be checked again.
 
 ## How it works
 
 1. **You turn on recurring checks** and choose how often.
-2. **The applicant gives a recurring authorisation.** The hosted webapp asks for the right one.
-3. **The first check finds their income.** There has to be something to check again.
+2. **The applicant gives a recurring authorisation.** The hosted webapp requests the correct type.
+3. **The first check finds their income.** Later checks use the account it connected.
 4. **Teal checks on schedule.** It only retrieves income that's newer than what you already have.
 5. **You get new results.** Teal sends the usual [webhook](/api-reference/webhooks), and the new income appears with the rest.
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **How often?** | **Weekly** runs every Monday. **Monthly** runs on the first day of the month. Both start at midnight UTC. |
-| **For how long?** | One year from when you create the applicant, unless you choose something else. |
-| **For everyone?** | Turn it on in your settings for all new applicants, or for one applicant when you create them. |
+| **Frequency** | **Weekly** runs every Monday. **Monthly** runs on the first day of the month. Both start at midnight UTC. |
+| **Duration** | One year from when you create the applicant, unless you set a different duration. |
+| **Availability** | Turn it on in your settings for all new applicants, or for one applicant when you create them. |
 
-### Turn it on
+### Enable it
 
 In the Console, open **Integration**, then **Configuration**. Under **Check again**, choose **Every week** or **Every month**, then click **Publish changes**. If you create applicants with the API, you also need to [send the frequency](#api-settings) for each one. You don't need to contact Teal.
 
@@ -31,29 +31,29 @@ In the Console, open **Integration**, then **Configuration**. Under **Check agai
 
 ## Try it in the sandbox
 
-The sandbox can also check every hour, so you don't have to wait a week. In the Console, choose **Every hour** under **Check again**. With the API, set the frequency to `HOURLY` in the [API settings](#api-settings). The new pay is test data.
+The sandbox can also check every hour, so you can test without waiting a week. In the Console, choose **Every hour** under **Check again**. With the API, set the frequency to `HOURLY` in the [API settings](#api-settings). The new pay is test data.
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
-  <Accordion title="Why an account might be skipped">
+  <Accordion title="When an account is skipped">
 
 Teal checks a payroll account again only when all of these are true:
 
-- It's still connected, and Teal can sign in without asking the applicant for anything.
+- It's still connected, and Teal can sign in without any input from the applicant.
 - It has recent pay.
 - The applicant has an active [recurring authorisation](/authorisations).
 
 If an applicant connected the same payroll login twice, Teal checks only one of them. If they have two jobs with different providers, it checks both.
 
-[`GET /users/recurring`](/api-reference/users/list-recurring) lists applicants with an account Teal can check without a code. It includes people with recurring checks turned off, so look at `recurring_checks_enabled` too. For one applicant's accounts, use [`GET /accounts/recurring`](/api-reference/accounts/list-recurring).
+[`GET /users/recurring`](/api-reference/users/list-recurring) lists applicants with an account Teal can check without a code. It includes applicants with recurring checks turned off, so check `recurring_checks_enabled` too. For one applicant's accounts, use [`GET /accounts/recurring`](/api-reference/accounts/list-recurring).
 
   </Accordion>
-  <Accordion title="If a repeat check doesn't work">
+  <Accordion title="When a recurring check fails">
 
-If a payroll provider is down, Teal tries again. If Teal can no longer sign in, the applicant needs to connect again.
+If a payroll provider is unavailable, Teal tries again. If Teal can no longer sign in, the applicant needs to connect again.
 
-Check your applicants' accounts regularly with [`GET /accounts`](/api-reference/accounts/list), and don't rely on webhooks for this. An account that needs connecting again usually has the status `Failed`, and its `latest_pay_date` stops moving.
+Check your applicants' accounts regularly with [`GET /accounts`](/api-reference/accounts/list), and don't rely on webhooks for this. An account that needs connecting again usually has the status `Failed`, and its `latest_pay_date` stops updating.
 
   </Accordion>
   <Accordion title="API settings">
@@ -66,7 +66,7 @@ Set these for all new applicants with [`PATCH /configuration`](/api-reference/co
 | `recurring_check_frequency` | `WEEKLY` or `MONTHLY`. The sandbox also accepts `HOURLY` |
 | `recurring_check_duration_days` | How many days checks run for after you create the applicant, up to 3,650. The default is 365 |
 
-<Warning>When you [create an applicant](/api-reference/users/create) with the API, always send `recurring_checks_enabled` and `recurring_check_frequency`. Teal doesn't copy the frequency from your settings. Without it, the applicant is never checked again, and you don't get an error.</Warning>
+<Warning>When you [create an applicant](/api-reference/users/create) with the API, always send `recurring_checks_enabled` and `recurring_check_frequency`. Teal doesn't copy the frequency from your settings. Without it, the applicant is never checked again, and no error is returned.</Warning>
 
 To stop on a different date for one applicant, send `recurring_check_end_date` too.
 

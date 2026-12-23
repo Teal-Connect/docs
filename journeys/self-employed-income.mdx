@@ -3,7 +3,7 @@ title: "Self-employed income"
 description: "The applicant shares their HMRC record, by tax year."
 ---
 
-Someone who's self-employed has no payslips to share. Instead, they sign in to HMRC and agree to share their tax record, and you get their income for each tax year.
+Self-employed applicants don't have payslips to share. Instead, they sign in to HMRC and agree to share their tax record, and you get their income for each tax year.
 
 HMRC gives yearly totals, not individual payments.
 
@@ -20,13 +20,13 @@ They choose **Self-employed** where others search for their employer. The sign-i
 
 ## Try it from the Console
 
-Meet **Nadia Holt**, who works for herself in this example. The NI number decides the result, so use it exactly.
+This example uses **Nadia Holt** as a self-employed applicant. The NI number determines the result, so enter it exactly.
 
 1. Sign in to the [sandbox Console](https://console.sandbox.goteal.co). Open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
 
    | Field | Value |
    |---|---|
-   | External ID | Anything, but different each time you test |
+   | External ID | Any unique value |
    | Forename | Nadia |
    | Surname | Holt |
    | NI number | QQ000002A |
@@ -38,9 +38,9 @@ Meet **Nadia Holt**, who works for herself in this example. The NI number decide
    | Bank statements | Disabled |
    | Gov Connect | Enabled |
 
-2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You now see the applicant's screens.
 3. Continue past the first screen and click **Connect your payroll**. Open the **Self-employed** tab and click **Connect with HMRC**.
-4. A test page stands in for HMRC. Click **Continue** there. You don't need an HMRC account, so don't enter real details.
+4. A test page replaces the HMRC sign-in. Click **Continue** there. You don't need an HMRC account, so don't enter real details.
 5. Click **Confirm and share** to finish.
 
 ## What you get
@@ -59,12 +59,12 @@ In the Console, open **Integration**, then **Configuration**. Tick **HMRC** and 
 
 You can also use HMRC without User Connections. Applicants then choose **I'm self-employed** on a different screen, and the rest is the same.
 
-<Accordion title="Do the same with the API">
+<Accordion title="Use the API instead">
 
 Follow the [Gov Connect steps](/gov-connect#try-it-in-the-sandbox). Use Nadia's details from this page, and send `"flow": "mtd"`, which is the self-employed route.
 
-Send the product settings when you [create the user](/api-reference/users/create), or once for everyone with [`PATCH /configuration`](/api-reference/configuration/update). The setting is `hmrc_enabled`.
+Send the product settings when you [create the user](/api-reference/users/create), or once for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update). The setting is `hmrc_enabled`.
 
 </Accordion>
 
-**Employed, but want to use HMRC?** See [the less common journeys](/journeys/overview#less-common-journeys).
+**To use HMRC for employed applicants,** see [the less common journeys](/journeys/overview#less-common-journeys).

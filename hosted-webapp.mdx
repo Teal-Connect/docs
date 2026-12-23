@@ -1,48 +1,48 @@
 ---
 title: "Hosted webapp"
-description: "Ready-made screens your applicants use to share their income and employment."
+description: "Pre-built screens where applicants share their income and employment."
 ---
 
-**For your applicants.** The hosted webapp is a set of screens that Teal builds and runs for you. You send each applicant their own link. They authorise the check, share their income and employment, and finish, on a phone or a computer.
+**For your applicants.** The hosted webapp is a set of screens that Teal builds and hosts for you. You send each applicant their own link. They authorise the check, share their income and employment, and finish, on a phone or a computer.
 
-It's the quickest way to offer every product. Teal handles the employer search, sign-ins, codes and uploads, so you don't have to build them. You can create links and see results in the [Teal Console](/teal-console), or do both through the [Teal API](/teal-api).
+It's the fastest way to offer every product. Teal handles the employer search, sign-ins, codes and uploads, so you don't need to build them. You can create links and see results in the [Teal Console](/teal-console), or do both through the [Teal API](/teal-api).
 
 ## How it works
 
 1. **Get a link** for the applicant, from the Console or the API.
-2. **Send it, or open it from your own site.** You can also show the screens [inside your page](#put-it-inside-your-page).
+2. **Send it, or open it from your own site.** You can also [embed the screens in your page](#embed-it-in-your-page).
 3. **The applicant shares their details.** Teal shows only the steps they need.
-4. **They finish.** They return to your site, or see a page that says they're done.
+4. **They finish.** They return to your site, or see a confirmation page.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**1. Authorise.** They see who is asking and what will be shared."><img src="/images/screens/share-your-income.webp" alt="Share your income with Northgate Loans: what is shared, who sees it and for how long" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**1. Authorise.** They see who is requesting the check and what will be shared."><img src="/images/screens/share-your-income.webp" alt="Share your income with Northgate Loans: what is shared, who sees it and for how long" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**2. Share their income.** Teal looks for a direct match first. If there is none, it offers your other products."><img src="/images/screens/no-match.webp" alt="We couldn't find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**3. Check and share.** They confirm before they finish."><img src="/images/screens/check-and-share.webp" alt="Check what you'll share: payroll from December 2025 to November 2026" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**4. Done.** Shown when you haven't set a return address."><img src="/images/screens/done.webp" alt="Done: your income has been shared with Northgate Loans" style={{ width: "220px" }} /></Frame></div>
 </div>
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **How will they get the link?** | Email it from the Console, send it yourself, or open it from your site. It lasts seven days. |
-| **Where do they go at the end?** | Set a **Return address** in **Configuration**, and they go back to your site. |
-| **What should it look like?** | Add your name and logo in **Organisation**, then **Company**. A small Teal logo appears at the bottom. |
-| **Which products?** | The applicant only sees the ones you've turned on. |
+| **Sending the link** | Email it from the Console, send it yourself, or open it from your site. It lasts seven days. |
+| **Return address** | Set a **Return address** in **Configuration** to send applicants back to your site when they finish. |
+| **Branding** | Add your name and logo in **Organisation**, then **Company**. A small Teal logo appears at the bottom. |
+| **Products** | The applicant only sees the ones you've turned on. |
 
-<Note>**One link, one browser.** Once the applicant starts, the link only works in that browser. They can close it and carry on later there. To use another device, they need a new link.</Note>
+<Note>**One link, one browser.** Once the applicant starts, the link only works in that browser. They can close it and continue later in the same browser. To use another device, they need a new link.</Note>
 
 ## Try it in the sandbox
 
 <Tabs>
   <Tab title="Console">
 
-Follow [Automatic match](/journeys/automatic-match#try-it-from-the-console). You'll create an applicant, copy their link and go through the screens yourself.
+Follow [Automatic match](/journeys/automatic-match#try-it-from-the-console). You'll create an applicant, copy their link and complete each screen yourself.
 
   </Tab>
   <Tab title="API">
 
-1. [Create the applicant](/applicants#try-it-in-the-sandbox), then ask for their link.
+1. [Create the applicant](/applicants#try-it-in-the-sandbox), then request their link.
 
    ```bash
    curl --request POST \
@@ -52,15 +52,15 @@ Follow [Automatic match](/journeys/automatic-match#try-it-from-the-console). You
      --data '{ "user_id": "<user_id>" }'
    ```
 
-2. Open the `webapp_link` from the response, exactly as it is. You don't need to add anything to it.
+2. Open the `webapp_link` from the response, exactly as it was returned.
 
 </Tab>
 </Tabs>
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
-  <Accordion title="Know when they've finished">
+  <Accordion title="Know when an applicant has finished">
 
 Use the `user-journey-confirmed` [webhook](/api-reference/webhooks). Teal sends it once for each applicant, when they click **Confirm and share**. If the same person applies again, create a new applicant. Its `outcome` is `verified` if income was found, or `no-income-found` if it wasn't.
 
@@ -78,14 +78,14 @@ Your return address must use `https`. Teal adds these to it:
 | `user_id` | Always |
 | `message=verified` | Income was found |
 | `error=no-income-found` | They finished without any income |
-| `error=connection-failed` | A connection didn't work |
+| `error=connection-failed` | A connection failed |
 | `error=user-cancelled` | They chose to leave |
 | `account_id`, `provider` | They signed in to a payroll provider or HMRC |
 
 Anyone can change a web address, so never make a decision from it. Check the result with the API first.
 
   </Accordion>
-  <Accordion title="Put it inside your page" id="put-it-inside-your-page">
+  <Accordion title="Embed it in your page" id="embed-it-in-your-page">
 
 You can show the hosted webapp in an iframe. Your page then has to pass the applicant's `token` to it.
 
@@ -100,7 +100,7 @@ You can show the hosted webapp in an iframe. Your page then has to pass the appl
    ></iframe>
    ```
 
-4. When the iframe asks for the token, send it. It asks again each time it loads.
+4. When the iframe requests the token, send it. It requests it again each time it loads.
 
    ```javascript
    const TEAL = 'https://app.sandbox.goteal.co';
@@ -122,7 +122,7 @@ You can show the hosted webapp in an iframe. Your page then has to pass the appl
 
 `token` is the one from step 2, and `showNextStep` is your own code. In production, use `https://app.goteal.co` in both places.
 
-The iframe doesn't redirect at the end, so use `teal:journey_outcome` to move the applicant on. HMRC can't open inside an iframe, so it opens in a new window.
+The iframe doesn't redirect at the end, so use `teal:journey_outcome` to take the applicant to your next step. HMRC can't open inside an iframe, so it opens in a new window.
 
   </Accordion>
   <Accordion title="API settings">

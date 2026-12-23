@@ -33,17 +33,17 @@ Before you add a line, row, note or link, ask: **would someone reading this page
 
 - A note about testing repeat checks doesn't belong on the go-live checklist. It belongs with recurring checks.
 - An optional feature doesn't need a row on every product page. Explain it once, on its own page.
-- "Go deeper" is for the next step on the same topic. It isn't a place for leftovers.
+- "Further details" is for the next step on the same topic. It isn't a place for leftovers.
 
 ## How every guide is built
 
 1. **In a nutshell.** What it is and when to use it, in about three sentences. No code or IDs.
 2. **How it works.** The main path in about five steps, and what the reader needs to decide.
-3. **Try it and go deeper.** Persona, API calls and edge cases, in tabs or collapsed.
+3. **Try it, then further details.** Persona, API calls and edge cases, in tabs or collapsed.
 
 Endpoint pages in the API reference don't need the three layers.
 
-**Journeys** follow one format, so people can compare them: what the applicant does, how to try it from the Console, what you get, and how to use it with your applicants. API calls are collapsed. Name each one after the route, in neutral words: "Payslips as a backup", not "They can't sign in".
+**Journeys** follow one format, so people can compare them: what the applicant does, how to test it from the Console, what you get, and how to use it with your applicants. API calls are collapsed. Name each one after the route, in neutral words: "Payslips as a backup", not "They can't sign in".
 
 Steps in the Console go in the journey. Steps with the API go on the product page. Each links to the other.
 
@@ -60,7 +60,7 @@ Developers and AI agents build from `api-reference/openapi.yaml`, so it has to b
 - **Errors:** every status it can return, what caused it and what to do next.
 - **Sending it twice:** say so if a second call isn't safe.
 - **Webhooks:** which event follows, if any, and an example of it.
-- **Examples:** realistic, made up, and the same as what the sandbox returns. NI numbers start with `QQ`.
+- **Examples:** realistic, fictional, and the same as what the sandbox returns. NI numbers start with `QQ`.
 
 Check each one against the code, not against the old docs.
 
@@ -92,7 +92,28 @@ Use the words our product and website use. Don't invent new names.
 
 Quote on-screen labels and API values exactly, even when they use another word.
 
-Write in UK English. Use short sentences and say "you". Say what the reader can do, not how the system works inside.
+Write in UK English. Say what the reader can do, not how the system works inside.
+
+## Tone
+
+Write like API documentation: professional, precise and neutral. Keep it plain too, with short sentences and "you". Contractions are fine. Don't write the way you'd chat, tell a story or sell.
+
+| Use | Not |
+|---|---|
+| fictional applicants, test data | made-up applicants, people who live in the sandbox |
+| production | the real Teal |
+| returns, retrieves | brings back, comes back |
+| request | ask for |
+| fails, is unavailable, is rejected | doesn't work, is down, is refused |
+| immediately, directly from | straight away, straight from |
+| no action is needed | they don't have to do anything |
+| review | have someone look at |
+| "This example uses **Hannah Price**, who has two jobs." | "Meet Hannah. She has two jobs." |
+
+- **Headings and labels:** name the topic: "Key decisions", "Period", "Fallback products", "Troubleshooting". Don't use a question or a chatty phrase, such as "How far back?" or "When something goes wrong".
+- **The same section has the same heading on every page:** "How it works", "Key decisions", "Try it in the sandbox", "Further details".
+- **Say it exactly:** "This check didn't find a match", not "It didn't find them this time".
+- **Applicants are people:** professional doesn't mean cold. Never imply that an applicant is at fault or suspected of something.
 
 ## Screenshots
 
@@ -110,9 +131,10 @@ Write in UK English. Use short sentences and say "you". Say what the reader can 
 ## Test personas
 
 - Lead with a few main examples. Put the full list below them, for people who need more.
-- Give each one a realistic name and a short story: "Nadia Holt, employed, one job". Never "Hmrc Persona01".
+- Give each one a realistic name and a short profile: "Nadia Holt, employed, one job". Never "Hmrc Persona01".
 - Lead with the name. Show an ID only where the reader has to type it.
-- Say which details decide the result: "Use this NI number exactly. The name doesn't affect the result."
+- Every name, date of birth, NI number, postcode and username must match the sandbox code. Check them again whenever you edit a persona.
+- Say which details determine the result: "Use this NI number exactly. The name doesn't affect the result."
 
 ## When something changes
 
@@ -128,7 +150,7 @@ Update the page that already covers it. Don't add a section just because somethi
 | Provider | The page for that product |
 | Test persona | The index on Test personas. It stays out until someone gives it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |
-| Edge case | "Go deeper" on that source's page, or When a check fails |
+| Edge case | "Further details" on that source's page, or When a check fails |
 | Something removed | Every page that mentions it, plus a redirect if a page goes |
 | Nothing the reader would notice | No change to the docs |
 
@@ -154,7 +176,7 @@ This repository is public, so the same applies to pull requests and comments.
 **Must pass**
 - [ ] The facts match the latest code, and the pull request says which commit you checked.
 - [ ] The change is on the right page, a reader of that page needs it there, and it doesn't explain something another page already covers.
-- [ ] Titles, length, words, screenshots and test personas follow this standard.
+- [ ] Titles, length, words, tone, screenshots and test personas follow this standard.
 - [ ] Every endpoint you changed has everything in "What every endpoint needs".
 - [ ] Nothing from "Never publish" is included.
 - [ ] `mint validate` and `mint broken-links` pass, and you've looked at the page in the preview.

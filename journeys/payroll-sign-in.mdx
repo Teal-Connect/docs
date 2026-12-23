@@ -3,9 +3,9 @@ title: "Payroll sign-in"
 description: "The applicant signs in to the account where they see their payslips."
 ---
 
-When there's no direct match, the applicant finds their employer and signs in to their payroll account. Teal brings back their pay history, so nobody has to send documents.
+When there's no direct match, the applicant finds their employer and signs in to their payroll account. Teal retrieves their pay history, so no documents are needed.
 
-It suits applicants who can see their payslips online and know their sign-in details.
+It suits applicants who have online access to their payslips and know their sign-in details.
 
 **It uses:** [User Connections](/user-connections).
 
@@ -24,13 +24,13 @@ They may also need to choose their provider and enter a code. [User Connections]
 
 ## Try it from the Console
 
-Meet **Sara Chen-Morgan**. She's employed and paid monthly, but there's no direct match for her.
+This example uses **Sara Chen-Morgan**, who is employed and paid monthly but has no direct match.
 
 1. Sign in to the [sandbox Console](https://console.sandbox.goteal.co). Open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
 
    | Field | Value |
    |---|---|
-   | External ID | Anything, but different each time you test |
+   | External ID | Any unique value |
    | Forename | Sara |
    | Surname | Chen-Morgan |
    | NI number | AB654321C |
@@ -42,10 +42,10 @@ Meet **Sara Chen-Morgan**. She's employed and paid monthly, but there's no direc
    | Bank statements | Disabled |
    | Gov Connect | Disabled |
 
-2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You now see the applicant's screens.
 3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
-4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**. Every test applicant uses this employer, whoever they work for.
-5. Sign in as `payroll-full-window` with any password, then enter the code `123`. The username decides which pay comes back.
+4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**. Every test applicant uses this employer, regardless of where they work.
+5. Sign in as `payroll-full-window` with any password, then enter the code `123`. The username determines which pay is returned.
 6. Click **Confirm and share** to finish.
 
 ## What you get
@@ -58,14 +58,14 @@ Her pay arrives as soon as she has signed in, even if she doesn't finish the las
 
 In the Console, open **Integration**, then **Configuration**. Tick **User Connections**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
 
-Tick **Payslips (Doc Scan)** too, so there's [a backup](/journeys/payslips-as-a-backup) if the sign-in doesn't work.
+Tick **Payslips (Doc Scan)** too, to offer [a backup](/journeys/payslips-as-a-backup) if the sign-in fails.
 
-<Accordion title="Do the same with the API">
+<Accordion title="Use the API instead">
 
-Follow the [User Connections steps](/user-connections#try-it-in-the-sandbox). They use Sara too, and cover the sign-in and the code.
+Follow the [User Connections steps](/user-connections#try-it-in-the-sandbox). They use the same applicant and cover the sign-in and the code.
 
-Send the product settings when you [create the user](/api-reference/users/create), or once for everyone with [`PATCH /configuration`](/api-reference/configuration/update). The setting is `payroll_connections_enabled`.
+Send the product settings when you [create the user](/api-reference/users/create), or once for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update). The setting is `payroll_connections_enabled`.
 
 </Accordion>
 
-**The sign-in doesn't work?** See [Payslips as a backup](/journeys/payslips-as-a-backup).
+**If the sign-in fails,** see [Payslips as a backup](/journeys/payslips-as-a-backup).

@@ -3,79 +3,79 @@ title: "Doc Scan"
 description: "Applicants upload documents, and Teal reads their income and employment from them."
 ---
 
-With Doc Scan, the applicant uploads a document and Teal reads the details from it, so your team doesn't have to type them in. Payslips come back in the same format as payroll data.
+With Doc Scan, the applicant uploads a document and Teal reads the details from it, which removes manual data entry. Payslips are returned in the same format as payroll data.
 
-Use it when the applicant can't sign in to their payroll, or when some months are missing. It works for any employer, but the applicant needs their documents to hand.
+Use it when the applicant can't sign in to their payroll, or when some months are missing. It works for any employer, but the applicant needs access to their documents.
 
 ## How it works
 
 1. **The applicant chooses to upload.** The hosted webapp offers it when there's no match or some months are missing.
 2. **They add their PDFs.** They can add several at once.
-3. **Teal reads each one.** If a file isn't a payslip or can't be read, they're told straight away and can add another.
+3. **Teal reads each one.** If a file isn't a payslip or can't be read, the applicant is told immediately and can add another.
 4. **They check and share.** If months are still missing, Teal lists them first.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose to upload.** Teal shows which months it still needs."><img src="/images/screens/missing-months.webp" alt="We're missing a few months: October and November 2026, with options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**2. Add payslips.** Only PDFs work, not photos or scans."><img src="/images/screens/add-payslips.webp" alt="Add your payslips: a box to choose PDFs of up to 1 MB each" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Add payslips.** PDFs only. Photos and scans aren't supported."><img src="/images/screens/add-payslips.webp" alt="Add your payslips: a box to choose PDFs of up to 1 MB each" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ### Which documents Teal reads
 
-| Document | What you get | When Teal asks for it |
+| Document | What you get | When Teal requests it |
 |---|---|---|
 | **Payslips** | Pay, employer and employment details | There's no match, or months are missing |
 | **P45** | Leaving date, pay and tax from a past job | A job ended during the period you're checking |
 | **P60** | Pay and tax for a full tax year | Last tax year isn't covered |
 | **Universal Credit statement** | The monthly amount | The applicant isn't working, and no income was found |
-| **Bank statements** | Balances and transactions | After income is found, for [Affordability](/affordability). If they're the only product you've turned on, Teal asks when there's no match |
+| **Bank statements** | Balances and transactions | After income is found, for [Affordability](/affordability). If they're the only product you've turned on, Teal requests them when there's no match |
 
 ### Trust scores
 
-Each document gets a **trust score** of High, Medium or Low. High means Teal found nothing to worry about. Use Medium and Low to decide which documents your team should look at.
+Each document gets a **trust score** of High, Medium or Low. High means Teal found no concerns. Use Medium and Low to decide which documents your team should review.
 
 A trust score is about the document. Also check that it belongs to your applicant. See [Before you decide](/data#before-you-decide).
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **Which documents will you accept?** | Payslips are on from the start. The rest are off until you turn them on. |
-| **What will you do with a Medium or Low score?** | Teal doesn't reject the document. Your team decides, and can open the original. |
+| **Accepted documents** | Payslips are on by default. All other documents are off until you turn them on. |
+| **Medium and Low scores** | Teal doesn't reject the document. Your team decides, and can open the original. |
 
-### Turn it on
+### Enable it
 
 In the Console, open **Integration**, then **Configuration**. Tick **Payslips (Doc Scan)**, plus any other documents you need, and click **Publish changes**.
 
 ## Try it in the sandbox
 
-Meet **Grace Okafor**: Direct Connections finds her pay, but her last two months are missing. Her payslips fill the gap.
+This example uses **Grace Okafor**. Direct Connections finds her pay except for the last two months, which she adds with payslips.
 
-**In the Console, without code:** follow [Completing missing months](/journeys/completing-missing-months#try-it-from-the-console) with Grace, or [Payslips only](/journeys/payslips-only#try-it-from-the-console) for someone with no match.
+**In the Console, without code:** follow [Completing missing months](/journeys/completing-missing-months#try-it-from-the-console) with Grace, or [Payslips only](/journeys/payslips-only#try-it-from-the-console) for an applicant with no match.
 
 <Accordion title="Try it with the API">
 
 1. Follow [Add the applicant](/test-with-the-api#add-the-applicant) to create Grace, get a user token and record her authorisation. Her details are in the [test personas](/journeys/personas) and in [her journey](/journeys/completing-missing-months#try-it-from-the-console).
-2. Upload and submit her payslips. [Doc Scan in Test with the API](/test-with-the-api#doc-scan) has each call to copy.
+2. Upload and submit her payslips. [Doc Scan in Test with the API](/test-with-the-api#doc-scan) lists each call.
 
-You get a `201` with one entry in `payroll_submissions` for each payslip. Teal doesn't send a webhook for payslips, because you already have the result.
+The response is `201` with one entry in `payroll_submissions` for each payslip. Teal doesn't send a webhook for payslips, because you already have the result.
 
 </Accordion>
 
-<Note>Only use the test payslips in the sandbox. Your own PDFs won't be read properly there.</Note>
+<Note>Only use the test payslips in the sandbox. Other PDFs aren't supported there.</Note>
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
-  <Accordion title="When something goes wrong">
+  <Accordion title="Troubleshooting">
 
 [When a check fails](/when-a-check-fails#failures-by-product) lists each problem, what the applicant sees and what the API returns.
 
-You get `201` if at least one file was read, and `200` if none were. Always check `payslip_errors`.
+The response is `201` if at least one file was read, and `200` if none were. Always check `payslip_errors`.
 
   </Accordion>
   <Accordion title="File limits">
 
-Files must be PDFs downloaded from the employer or bank, without a password. Scans and photos of payslips don't work. You can send up to 12 in one API request.
+Files must be PDFs downloaded from the employer or bank, without a password. Scans and photos of payslips aren't supported. You can send up to 12 in one API request.
 
 | Document | Hosted webapp | API |
 |---|---|---|
@@ -86,15 +86,15 @@ Files must be PDFs downloaded from the employer or bank, without a password. Sca
   </Accordion>
   <Accordion title="API calls and settings">
 
-Uploading takes three steps: ask for an upload address, send the file to it, then submit it. These calls need the applicant's `token` from [`POST /user-tokens`](/api-reference/users/tokens), not your API key.
+Uploading takes three steps: request an upload address, send the file to it, then submit it. These calls need the applicant's `token` from [`POST /user-tokens`](/api-reference/users/tokens), not your API key.
 
-| Document | Ask for an address | Submit | Read the result |
+| Document | Request an address | Submit | Read the result |
 |---|---|---|---|
 | Payslips | [Get payslip upload addresses](/api-reference/payroll/payslips-presign) | [Submit payslips](/api-reference/payroll/payslips-create) | [Get pay and employment](/api-reference/payroll/get) |
 | P45, P60, Universal Credit | [Get document upload addresses](/api-reference/documents/doc-scan-presign) | [Submit a P45, P60 or Universal Credit](/api-reference/documents/doc-scan-upload) | [P45](/api-reference/documents/doc-scan-p45), [P60](/api-reference/documents/doc-scan-p60), [Universal Credit](/api-reference/documents/doc-scan-universal-credit) |
 | Bank statements | [Get bank statement upload addresses](/api-reference/documents/bank-statements-presign) | [Submit bank statements](/api-reference/documents/bank-statements-upload) | [Get bank statement results](/api-reference/documents/bank-statements-get) |
 
-Some of these calls are `POST` and some are `PUT`, so check each one.
+Some of these calls are `POST` and some are `PUT`, so check the method for each one.
 
 Each document has its own setting, for all new applicants or for one:
 

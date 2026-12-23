@@ -1,38 +1,38 @@
 ---
 title: "Sandbox"
-description: "A safe copy of Teal, where you can try everything with made-up applicants."
+description: "Teal's test environment, with fictional applicants and payments."
 ---
 
-The sandbox works like the real Teal, but every applicant and payment in it is made up. Nothing you do there reaches a real payroll account or HMRC, so you can try anything.
+The sandbox works like production, but every applicant and payment in it is fictional. Checks in the sandbox never connect to a real payroll account or HMRC.
 
-You need a sandbox account. Email [hello@goteal.co](mailto:hello@goteal.co) if you don't have one.
+You need a sandbox account. Email [hello@goteal.co](mailto:hello@goteal.co) to request one.
 
 ## Choose how to test
 
 | You want to | Start with | You need |
 |---|---|---|
-| See what applicants and your team see | [Example journeys](/journeys/overview) | The Console, no code |
+| Follow a check in the Console and hosted webapp | [Example journeys](/journeys/overview) | A Console sign-in |
 | Get a first result from the API | [Quickstart](/api-reference/quickstart) | An API key |
-| Copy every call for a product | [Test with the API](/test-with-the-api) | An API key |
+| Test every API call for a product | [Test with the API](/test-with-the-api) | An API key |
 
-Whichever you choose, use the [test personas](/journeys/personas). They're made-up applicants who always give the same result.
+Each option uses the [test personas](/journeys/personas): fictional applicants that always return the same result.
 
-## What's different from production
+## Differences from production
 
 | | In the sandbox |
 |---|---|
 | **Applicants** | Only the test personas have income to find |
-| **Pay** | Dated from today, so it never goes out of date |
-| **Payroll sign-ins** | The username decides which pay comes back, and any password works |
-| **HMRC** | A Teal test page stands in for it |
-| **Payslips** | Only the test payslips can be read properly |
-| **Keys, settings and webhooks** | Separate from production. Nothing moves across |
+| **Pay** | Dated relative to today, so it stays current |
+| **Payroll sign-ins** | The username determines which pay is returned, and any password is accepted |
+| **HMRC** | A Teal test page replaces the HMRC sign-in |
+| **Payslips** | Only the test payslips are supported |
+| **Keys, settings and webhooks** | Separate from production, and not transferred to it |
 
 ## Before you start
 
-- **Never use real details.** That includes your own name, passwords and documents.
+- **Never use real details,** including your own name, passwords and documents.
 - **Open each applicant's link in a private browser window**, so one test doesn't affect the next.
-- **Give each applicant a different External ID** (`ext_id` in the API). Otherwise, Teal refuses the same persona a second time.
-- **Don't go further than "Reset your password".** In the hosted webapp, it opens the payroll provider's real website.
+- **Give each applicant a different External ID** (`ext_id` in the API). Otherwise, Teal rejects the same persona a second time.
+- **Don't use "Reset your password".** In the hosted webapp, it opens the payroll provider's live website.
 
-When your tests work, go through the [go-live checklist](/go-live-checklist).
+When testing is complete, follow the [go-live checklist](/go-live-checklist).

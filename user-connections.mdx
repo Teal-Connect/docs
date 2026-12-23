@@ -1,9 +1,9 @@
 ---
 title: "User Connections"
-description: "Applicants sign in to their payroll account, and Teal brings back their pay and job details."
+description: "Applicants sign in to their payroll account, and Teal retrieves their pay and employment details."
 ---
 
-With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal retrieves their pay and employment details from it, so nobody has to find, send or check documents.
+With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal retrieves their pay and employment details from it, so no documents are needed.
 
 Use it when [Direct Connections](/direct-connections) can't find the applicant, or finds only part of their history. The applicant needs their payroll username and password.
 
@@ -15,22 +15,22 @@ You send the applicant a link to the hosted webapp. They give their authorisatio
   <div style={{ width: "240px" }}><Frame caption="**1. Find your employer.** Most people know their employer, not their payroll provider."><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**2. Choose the payroll.** Teal shows the providers that employer uses."><img src="/images/screens/choose-payroll.webp" alt="Which payroll does the employer use: a list with one payroll provider" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** They use the same details as for their payslips."><img src="/images/screens/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
-  <div style={{ width: "240px" }}><Frame caption="**4. Enter a code.** Only if their payroll provider asks for one."><img src="/images/screens/enter-code.webp" alt="Code screen asking for three characters of the applicant's PIN" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Enter a code.** Only if their payroll provider requires one."><img src="/images/screens/enter-code.webp" alt="Code screen asking for three characters of the applicant's PIN" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 **5. Check and share.** The applicant checks their details and clicks **Confirm and share** to finish.
 
-Teal retrieves the pay as soon as the sign-in and any code are accepted, so you can see it before the applicant finishes step 5. You get their pay, employer and employment details in the [same format](/data) as Direct Connections. How much detail there is depends on the payroll provider.
+Teal retrieves the pay as soon as the sign-in and any code are accepted, so you can see it before the applicant finishes step 5. You get their pay, employer and employment details in the [same format](/data) as Direct Connections. The level of detail depends on the payroll provider.
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **Who builds the screens?** | With the hosted webapp, Teal handles the search, sign-in and codes, and you never see a payroll password. If you build your own screens, you ask for the sign-in details and send them to the API. |
-| **What if they can't sign in?** | Turn on **Payslips (Doc Scan)** too, so they can [upload payslips](/doc-scan) instead. |
-| **How far back?** | In the Console, set **Months of income to check** to the history you need. With the API, you choose it for each applicant. |
+| **Applicant screens** | With the hosted webapp, Teal handles the search, sign-in and codes, and you never see a payroll password. If you build your own screens, you request the sign-in details and send them to the API. |
+| **Fallback products** | Turn on **Payslips (Doc Scan)** too, so applicants who can't sign in can [upload payslips](/doc-scan) instead. |
+| **Period** | In the Console, set **Months of income to check** to the history you need. With the API, you set it for each applicant. |
 
-### Turn it on
+### Enable it
 
 In the Console, open **Integration**, then **Configuration**. Tick **User Connections** and click **Publish changes**. You need to be an admin, and the change applies to all new applicants.
 
@@ -40,11 +40,11 @@ In the Console, open **Integration**, then **Configuration**. Tick **User Connec
 
 ## Try it in the sandbox
 
-Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Connections.
+This example uses **Sara Chen-Morgan**, who is employed and paid monthly but has no direct match.
 
-<Note>Testing more than once? Give each new applicant a different **External ID** (`ext_id` in the API). Without one, Teal refuses a second applicant with the same name, date of birth and postcode.</Note>
+<Note>To test more than once, give each new applicant a different **External ID** (`ext_id` in the API). Without one, Teal rejects a second applicant with the same name, date of birth and postcode.</Note>
 
-**In the Console, without code:** follow [Payroll sign-in](/journeys/payroll-sign-in#try-it-from-the-console). It uses Sara, and shows her result.
+**In the Console, without code:** follow [Payroll sign-in](/journeys/payroll-sign-in#try-it-from-the-console). It uses the same applicant and shows the result.
 
 <Accordion title="Try it with the API">
 
@@ -62,7 +62,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
    }
    ```
 
-2. Connect her payroll. The username decides which pay comes back, and any password works.
+2. Connect her payroll. The username determines which pay is returned, and any password is accepted.
 
    ```bash
    curl --request POST \
@@ -77,7 +77,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
    }'
    ```
 
-   The response is `201` with `"status": "MfaRequired"`, because this provider asks for a code.
+   The response is `201` with `"status": "MfaRequired"`, because this provider requires a code.
 
 3. Send the code, using the `account_id` from the last response.
 
@@ -101,10 +101,10 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 
 </Accordion>
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
-  <Accordion title="When something goes wrong">
+  <Accordion title="Troubleshooting">
 
 [When a check fails](/when-a-check-fails#failures-by-product) lists each problem, what the applicant sees and what the API returns, with a test username for most of them.
 
@@ -114,11 +114,11 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 **List the options.** [`GET /providers`](/api-reference/providers/list) returns the employers and payroll providers to show.
 
 - `extra_login_params` lists anything a provider needs besides a username and password. Dayforce, for example, needs a company name.
-- If `is_oauth2` is true, the applicant signs in on the provider's own page. Follow the steps below instead of asking for a password.
+- If `is_oauth2` is true, the applicant signs in on the provider's own page. Follow the steps below instead of requesting a password.
 
-**Ask for the code.** When the status is `MfaRequired`, `mfa_method.type` tells you what to ask for:
+**Request the code.** When the status is `MfaRequired`, `mfa_method.type` shows what to request:
 
-| Type | Ask the applicant for |
+| Type | Request from the applicant |
 |---|---|
 | `Code` | A code from a text, an email or their authenticator app |
 | `PasswordWithPositions` | The characters at the listed positions, sent together, such as `123` |
@@ -131,10 +131,10 @@ Send the answer to [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mf
 
 1. Send [`POST /accounts`](/api-reference/accounts/create) without a username or password. The status is `Pending`.
 2. Send the applicant to the `authorization_url` in the response.
-3. They come back to your `client_callback_url`, with `user_id`, `account_id` and `provider` added. If it didn't work, `error` is added too.
-4. Wait for the `user-payroll-submitted` [webhook](/api-reference/webhooks). The account becomes `Authorised` a little before the pay is ready.
+3. They return to your `client_callback_url`, with `user_id`, `account_id` and `provider` added. If the sign-in failed, `error` is added too.
+4. Wait for the `user-payroll-submitted` [webhook](/api-reference/webhooks). The account becomes `Authorised` shortly before the pay is ready.
 
-If the sign-in works but there's no pay, you don't get a webhook. Decide how long you'll wait, then offer another product.
+If the sign-in succeeds but there's no pay, no webhook is sent. Set a time limit, then offer another product.
 
   </Accordion>
   <Accordion title="API settings">

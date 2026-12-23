@@ -3,16 +3,16 @@ title: "Gov Connect"
 description: "Applicants share their HMRC record: jobs, self-employment and other income."
 ---
 
-With Gov Connect, the applicant signs in to HMRC and agrees to share their tax record. You see their income for each tax year, straight from HMRC.
+With Gov Connect, the applicant signs in to HMRC and agrees to share their tax record. You see their income for each tax year, directly from HMRC.
 
-Use it for people who are self-employed, or whose income isn't only from a job, such as pensions, property or dividends. HMRC gives yearly totals. To see each payday, use [Direct Connections](/direct-connections) or [User Connections](/user-connections) as well.
+Use it for applicants who are self-employed, or whose income isn't only from employment, such as pensions, property or dividends. HMRC gives yearly totals. To see each payment, use [Direct Connections](/direct-connections) or [User Connections](/user-connections) as well.
 
 ## How it works
 
 1. **The applicant chooses HMRC.** They say whether they're employed or self-employed.
 2. **They enter their NI number**, if you haven't already sent it.
 3. **They sign in to HMRC** and agree to share. This happens on HMRC's own site, so neither you nor Teal sees their password.
-4. **Teal retrieves their record**, and they come back to check and share it.
+4. **Teal retrieves their record**, and they return to check and share it.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**1. Choose how you earn.** HMRC keeps these records separately, so this decides which one opens."><img src="/images/screens/how-you-earn.webp" alt="How do you earn your income: employed or self-employed" style={{ width: "220px" }} /></Frame></div>
@@ -27,27 +27,27 @@ If User Connections is on too, applicants start from the employer search instead
 |---|---|---|
 | **Income covered** | Jobs, self-employment, pensions, property, dividends and more | Jobs |
 | **Detail** | Totals for each tax year | Every payment |
-| **Period** | Every tax year HMRC returns, whatever number of months you asked for | The months you ask for |
-| **Good for** | Self-employed and mixed income | Recent pay from a job |
+| **Period** | Every tax year HMRC returns, regardless of the months you request | The months you request |
+| **Best for** | Self-employed and mixed income | Recent pay from a job |
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **Is it for everyone?** | You can turn it on for all applicants, or choose for one when you create them. |
-| **What if they can't sign in to HMRC?** | Turn on another product too, so they have a choice. |
+| **Availability** | You can turn it on for all applicants, or for one applicant when you create them. |
+| **Fallback products** | Turn on another product for applicants who can't sign in to HMRC. |
 
-### Turn it on
+### Enable it
 
 In the Console, open **Integration**, then **Configuration**. Tick **HMRC** and click **Publish changes**. It's off until you do this.
 
 ## Try it in the sandbox
 
-Meet **Nadia Holt**. Depending on the NI number you use, she's either employed or self-employed.
+This example uses **Nadia Holt**, who is either employed or self-employed, depending on the NI number you enter.
 
-<Note>The NI number alone decides the result, so use it exactly: `QQ000001A` for employed, `QQ000002A` for self-employed.</Note>
+<Note>The NI number alone determines the result, so enter it exactly: `QQ000001A` for employed, `QQ000002A` for self-employed.</Note>
 
-**In the Console, without code:** follow [Self-employed income](/journeys/self-employed-income#try-it-from-the-console). For someone employed, see [the less common journeys](/journeys/overview#less-common-journeys).
+**In the Console, without code:** follow [Self-employed income](/journeys/self-employed-income#try-it-from-the-console). For an employed applicant, see [the less common journeys](/journeys/overview#less-common-journeys).
 
 <Accordion title="Try it with the API">
 
@@ -66,7 +66,7 @@ Meet **Nadia Holt**. Depending on the NI number you use, she's either employed o
      }'
    ```
 
-   For someone self-employed, send `"flow": "mtd"`.
+   For a self-employed applicant, send `"flow": "mtd"`.
 
 3. Open the `authorization_url` from the response in a browser, and click **Continue** on the test page.
 4. Wait for the `user-gov-connect-data-submitted` [webhook](/api-reference/webhooks), then read the result.
@@ -79,33 +79,33 @@ Meet **Nadia Holt**. Depending on the NI number you use, she's either employed o
 
 </Accordion>
 
-You get one result for each tax year. The figures are always the same, and the tax years follow today's date:
+You get one result for each tax year. The figures are always the same, and the tax years are relative to today's date:
 
 | Applicant | Last full tax year | This tax year so far |
 |---|---|---|
 | Employed (`QQ000001A`) | £34,800 taxable pay, £4,870 tax | £17,400 taxable pay, £2,435 tax |
 | Self-employed (`QQ000002A`) | £41,200 turnover, £9,800 expenses | £20,600 turnover, £4,900 expenses |
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
-  <Accordion title="When something goes wrong">
+  <Accordion title="Troubleshooting">
 
 [When a check fails](/when-a-check-fails#failures-by-product) lists each problem, what the applicant sees and what the API returns, with a test NI number for most of them.
 
   </Accordion>
   <Accordion title="Missing months">
 
-HMRC doesn't show individual paydays. If you need every month, ask for payroll or payslips as well.
+HMRC doesn't provide individual payments. If you need every month, use payroll or payslips as well.
 
   </Accordion>
   <Accordion title="When figures change">
 
-HMRC figures can change during the year. Each time you ask for the latest figures, you get a new result for each tax year, even if nothing has changed, and the earlier ones stay in the list. Use the one with the latest `created_at` for each account and tax year. Don't add them together.
+HMRC figures can change during the year. Each time you request the latest figures, you get a new result for each tax year, even if nothing has changed, and the earlier ones stay in the list. Use the one with the latest `created_at` for each account and tax year. Don't add them together.
 
-If an applicant connects to HMRC again, you get a new `account_id` and the same tax years a second time. Keep only the latest. Someone who's both employed and self-employed connects once for each, so keep both of those.
+If an applicant connects to HMRC again, you get a new `account_id` and the same tax years a second time. Keep only the latest. An applicant who's both employed and self-employed connects once for each, so keep both of those.
 
-To ask for the latest figures, use [`POST /gov-connect/entries/connections`](/api-reference/gov-connect/connections-create) with the applicant's `token`.
+To request the latest figures, use [`POST /gov-connect/entries/connections`](/api-reference/gov-connect/connections-create) with the applicant's `token`.
 
   </Accordion>
   <Accordion title="API settings and redirects">
@@ -115,7 +115,7 @@ To ask for the latest figures, use [`POST /gov-connect/entries/connections`](/ap
 | `hmrc_enabled` | Turns Gov Connect on or off, for all new applicants or for one |
 | `extra_login_params.flow` | `non_mtd` for employed, `mtd` for self-employed |
 
-After signing in, an employed applicant sees a page that tells them to go back. A self-employed applicant returns to your `client_callback_url`, with `user_id`, `account_id` and `provider` added, plus `error` if it didn't work.
+After signing in, an employed applicant sees a page that tells them to go back. A self-employed applicant returns to your `client_callback_url`, with `user_id`, `account_id` and `provider` added, plus `error` if the sign-in failed.
 
   </Accordion>
 </AccordionGroup>

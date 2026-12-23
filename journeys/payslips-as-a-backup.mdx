@@ -1,13 +1,13 @@
 ---
 title: "Payslips as a backup"
-description: "If the payroll sign-in doesn't work, the applicant uploads payslips."
+description: "If the payroll sign-in fails, the applicant uploads payslips."
 ---
 
 import { TestPayslips } from '/snippets/payslips/index.jsx';
 
-Some applicants forget their password, or can't find their employer in the list. With payslips turned on as well, they can upload those and carry on in the same visit.
+Some applicants forget their password, or can't find their employer in the list. With payslips turned on as well, they can upload those instead and continue in the same session.
 
-It's a good choice alongside [Payroll sign-in](/journeys/payroll-sign-in), so that no one gets stuck.
+Use it alongside [Payroll sign-in](/journeys/payroll-sign-in), so that every applicant has an alternative.
 
 **It uses:** [User Connections](/user-connections), then [Doc Scan](/doc-scan).
 
@@ -22,7 +22,7 @@ They choose **Having trouble signing in?**, or **Upload payslips instead** if th
 
 ## Try it from the Console
 
-Meet **Sara Chen-Morgan** again. This time her payroll sign-in doesn't work, but she has her last three payslips.
+This example uses **Sara Chen-Morgan**. Her payroll sign-in fails, but she has her last three payslips.
 
 1. Download Sara's payslips:
 
@@ -32,7 +32,7 @@ Meet **Sara Chen-Morgan** again. This time her payroll sign-in doesn't work, but
 
    | Field | Value |
    |---|---|
-   | External ID | Anything, but different each time you test |
+   | External ID | Any unique value |
    | Forename | Sara |
    | Surname | Chen-Morgan |
    | NI number | AB654321C |
@@ -44,9 +44,9 @@ Meet **Sara Chen-Morgan** again. This time her payroll sign-in doesn't work, but
    | Bank statements | Disabled |
    | Gov Connect | Disabled |
 
-3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You're now the applicant.
-4. Continue past the first screen and click **Connect your payroll**. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**. Every test applicant uses this employer, whoever they work for.
-5. Sign in as `payroll-wrong-password` with any password. When it's refused, click **Having trouble signing in?**, then **Upload your payslips**.
+3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You now see the applicant's screens.
+4. Continue past the first screen and click **Connect your payroll**. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**. Every test applicant uses this employer, regardless of where they work.
+5. Sign in as `payroll-wrong-password` with any password. When it's rejected, click **Having trouble signing in?**, then **Upload your payslips**.
 6. Add the three payslips. Teal moves on when every month is covered.
 7. Click **Confirm and share** to finish.
 
@@ -58,18 +58,18 @@ Sara's page in the Console shows the three months she uploaded.
   <img src="/images/console/result-payslips.webp" alt="Sara's income of £37.2K a year from one job at Eastside Studio Ltd, with 3 of 3 months" style={{ width: "520px" }} />
 </Frame>
 
-Open **Payroll** to see each payslip and the original PDF. Payslips also get a [trust score](/doc-scan#trust-scores) of High, Medium or Low, so your team knows which ones to look at.
+Open **Payroll** to see each payslip and the original PDF. Payslips also get a [trust score](/doc-scan#trust-scores) of High, Medium or Low, so your team knows which ones to review.
 
 ## Use it with your applicants
 
 In the Console, open **Integration**, then **Configuration**. Tick **User Connections** and **Payslips (Doc Scan)**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
 
-<Accordion title="Do the same with the API">
+<Accordion title="Use the API instead">
 
-A refused sign-in returns `401` from [`POST /accounts`](/api-reference/accounts/create). Offer the upload next, and follow the [Doc Scan steps](/doc-scan#try-it-in-the-sandbox).
+A rejected sign-in returns `401` from [`POST /accounts`](/api-reference/accounts/create). Offer the upload next, and follow the [Doc Scan steps](/doc-scan#try-it-in-the-sandbox).
 
-Send the product settings when you [create the user](/api-reference/users/create), or once for everyone with [`PATCH /configuration`](/api-reference/configuration/update). The settings are `payroll_connections_enabled` and `payslip_upload_enabled`.
+Send the product settings when you [create the user](/api-reference/users/create), or once for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update). The settings are `payroll_connections_enabled` and `payslip_upload_enabled`.
 
 </Accordion>
 
-**Don't want to offer a sign-in at all?** See [Payslips only](/journeys/payslips-only).
+**To offer payslips without a sign-in,** see [Payslips only](/journeys/payslips-only).

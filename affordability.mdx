@@ -1,11 +1,11 @@
 ---
 title: "Affordability"
-description: "See what an applicant spends each month, next to what they earn."
+description: "Review an applicant's spending alongside their income."
 ---
 
-Income tells you what an applicant earns. Affordability helps you see what's left after their usual spending. Teal can ask the applicant for bank statements, once their income has been found.
+Affordability shows an applicant's spending alongside their income. Once their income has been found, Teal can request bank statements.
 
-This is an add-on. Teal gives you the figures, and you make the decision. Bank statements show spending, and don't verify income. Use them alongside your other products.
+This is an add-on. Teal provides the figures, and the decision is yours. Bank statements show spending, and don't verify income. Use them alongside your other products.
 
 ## How it works
 
@@ -15,17 +15,17 @@ This is an add-on. Teal gives you the figures, and you make the decision. Bank s
 4. **Teal reads them.** You get the account details, balances and transactions.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**Add bank statements.** The applicant can continue without them, so a check never gets stuck here."><img src="/images/screens/add-bank-statements.webp" alt="Add your bank statements: a box to choose PDFs of up to 5 MB each, and a button to continue without bank statements" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Add bank statements.** The applicant can continue without them, so this step never blocks a check."><img src="/images/screens/add-bank-statements.webp" alt="Add your bank statements: a box to choose PDFs of up to 5 MB each, and a button to continue without bank statements" style={{ width: "220px" }} /></Frame></div>
 </div>
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **Do you need spending data?** | It adds a step for the applicant. Skip it if income is enough for your decision. |
-| **What if they skip it?** | You still get their income. Decide whether your team will follow up. |
+| **Spending data** | It adds a step for the applicant. Leave it off if income is enough for your decision. |
+| **Skipped statements** | You still receive the applicant's income. Decide whether your team will follow up. |
 
-### Turn it on
+### Enable it
 
 In the Console, open **Integration**, then **Configuration**. Tick **Bank statements**, and choose **Bank statements** under **Affordability**. Then click **Publish changes**.
 
@@ -33,7 +33,7 @@ In the Console, open **Integration**, then **Configuration**. Tick **Bank statem
 
 Turn it on as above, then follow [Automatic match](/journeys/automatic-match#try-it-from-the-console) with a new applicant. You'll see the bank statement screen before they finish. There are no test statements to download yet, so continue without them.
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
   <Accordion title="Read the results">
@@ -58,11 +58,11 @@ To upload from your own screens, use [`PUT /documents/bank-statements`](/api-ref
   </Accordion>
   <Accordion title="ONS estimates (sandbox)">
 
-Instead of asking the applicant, you can estimate typical household spending from Office for National Statistics (ONS) figures. It uses the applicant's pay, date of birth and postcode, so they don't have to do anything.
+Instead of requesting bank statements, you can estimate typical household spending from Office for National Statistics (ONS) figures. It uses the applicant's pay, date of birth and postcode, so no action is needed from them.
 
-In the Console, this option is only available in the sandbox. Talk to us before you plan to use it with real applicants.
+In the Console, this option is only available in the sandbox. Contact us before you use it with real applicants.
 
-See [ONS expenditure](/api-reference/expenditure/ons) for the call and what comes back.
+See [ONS expenditure](/api-reference/expenditure/ons) for the request and response.
 
   </Accordion>
   <Accordion title="API settings">

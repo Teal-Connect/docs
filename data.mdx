@@ -1,34 +1,34 @@
 ---
 title: "Results"
-description: "What comes back from a check, and how to read it."
+description: "What a check returns, and how to interpret it."
 ---
 
 Every check gives you the applicant's income and employment. Pay has one format, whether it came from Direct Connections, User Connections or a payslip. Tax records from HMRC have their own, because each one covers a whole tax year.
 
-You can read results in the Console, or get them with the API. They stay available until you delete the applicant or their authorisation is revoked.
+You can view results in the Console, or retrieve them with the API. They stay available until you delete the applicant or their authorisation is revoked.
 
 ## What you get
 
 | | Pay | Tax records |
 |---|---|---|
-| **Comes from** | Direct Connections, User Connections, payslips | Gov Connect |
-| **One result is** | One payment | One tax year |
+| **Source** | Direct Connections, User Connections, payslips | Gov Connect |
+| **Each result covers** | One payment | One tax year |
 | **Includes** | Pay before and after deductions, employer, role, dates | Totals for jobs, self-employment, pensions, property, dividends and more |
 | **Read it with** | [`GET /payroll/{user_id}`](/api-reference/payroll/get) | [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
 
-Other documents, such as P45s and bank statements, have results of their own. See [Doc Scan](/doc-scan#go-deeper).
+Other documents, such as P45s and bank statements, have results of their own. See [Doc Scan](/doc-scan#further-details).
 
 ## Read a payment
 
 Each payment has three parts.
 
-| Part | What's in it |
+| Part | Contents |
 |---|---|
 | **Identity** | The name, date of birth, address and NI number the employer holds |
 | **Employment** | Employer, role, status, start date and leaving date |
 | **Income** | Pay date, how often they're paid, pay before and after deductions, tax, National Insurance and pension |
 
-The `source` tells you where it came from:
+The `source` field shows which product it came from:
 
 | Source | Product |
 |---|---|
@@ -36,25 +36,25 @@ The `source` tells you where it came from:
 | `Payroll (via User Connection)` | [User Connections](/user-connections) |
 | `Payslip (via Doc Scan)` | [Doc Scan](/doc-scan) |
 
-<Note>Not every payroll provider holds every detail. If something is missing, it's empty or left out, so don't build on a field always being there.</Note>
+<Note>Not every payroll provider holds every detail. A missing detail is either empty or left out, so don't assume that a field is always present.</Note>
 
 ## Before you decide
 
-Teal gives you the evidence, and you make the decision. Before you approve someone, check that:
+Teal provides the evidence, and the decision is yours. Before you approve an applicant, check that:
 
-- **It's the right person.** The name and date of birth in the result should match your applicant.
-- **You trust the documents.** Uploaded documents have a [trust score](/doc-scan#trust-scores). Have someone look at anything below High.
+- **The identity matches.** The name and date of birth in the result should match your applicant.
+- **The documents are reliable.** Uploaded documents have a [trust score](/doc-scan#trust-scores). Review anything below High manually.
 - **The sources agree.** If you use the API, [`GET /users/{user_id}/trust`](/api-reference/users/trust) compares what each source and your own details say, in one place.
 
-## What to keep in mind
+## Working with results
 
-- **One person can have several jobs.** Group payments by employer before you add them up.
-- **People are paid at different times.** Check how often they're paid before you compare amounts.
-- **The number of months can vary.** You may get fewer than you asked for.
-- **Two products can find the same payment.** Take your totals from the Console or [`GET /payroll/{user_id}`](/api-reference/payroll/get), which remove most repeats, and look for any that are left. Webhooks and the responses to other calls can repeat them.
-- **Don't add HMRC totals to pay.** They can cover the same job.
+- **An applicant can have several jobs.** Group payments by employer before you calculate totals.
+- **Pay frequency varies.** Check how often the applicant is paid before you compare amounts.
+- **The number of months can vary.** You may receive fewer than you requested.
+- **Two products can find the same payment.** Take your totals from the Console or [`GET /payroll/{user_id}`](/api-reference/payroll/get), which remove most duplicates, and check for any that remain. Webhooks and the responses to other calls can contain duplicates.
+- **HMRC totals and pay can overlap.** Don't add them together, because they can cover the same job.
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
   <Accordion title="Example: one payment">
@@ -113,21 +113,21 @@ This is one of Hannah Price's payments, shortened. The [API reference](/api-refe
 If there are two results for the same account and tax year, use the one with the latest `created_at`.
 
   </Accordion>
-  <Accordion title="Long lists">
+  <Accordion title="Pagination">
 
-Results come newest first, 100 at a time. Use `limit` for up to 1,000 payments, and `offset` to get the next ones. `total_count` in the response tells you how many there are. This covers the 1,000 payments Teal retrieved most recently for the applicant, which is more than enough for most people.
+Results are returned newest first, 100 at a time. Use `limit` for up to 1,000 payments, and `offset` to get the next ones. `total_count` in the response is the total number of payments. This covers the 1,000 payments Teal retrieved most recently for the applicant, which is enough for most applicants.
 
-You can also ask for one account, one retrieval, or what Teal retrieved between two dates. Those are the dates Teal retrieved the pay, not the pay dates. See the [API reference](/api-reference/payroll/get).
+You can also filter by account, by retrieval, or by the dates between which Teal retrieved the pay. These aren't the pay dates. See the [API reference](/api-reference/payroll/get).
 
   </Accordion>
-  <Accordion title="Ask for new pay now">
+  <Accordion title="Request new pay">
 
 To get new pay from a connected payroll account, use [`POST /payroll/entries/connections`](/api-reference/payroll/connections-create) with the applicant's token. To do it on a schedule, use [recurring checks](/recurring-checks).
 
   </Accordion>
   <Accordion title="Get the original document">
 
-If a payment came from a payslip, it includes the file name. Use [`GET /documents/{document_id}`](/api-reference/documents/get) to get the PDF. It comes back as Base64 text, which you turn back into a file.
+If a payment came from a payslip, it includes the file name. Use [`GET /documents/{document_id}`](/api-reference/documents/get) to get the PDF. It's returned as Base64 text, which you decode into a file.
 
   </Accordion>
   <Accordion title="Delete results">
@@ -138,7 +138,7 @@ If a payment came from a payslip, it includes the file name. Use [`GET /document
 | One payroll account and its pay | [`DELETE /accounts/{account_id}`](/api-reference/accounts/delete) |
 | One document | [`DELETE /documents/{document_id}`](/api-reference/documents/delete) |
 
-You can't undo any of these.
+These actions can't be undone.
 
   </Accordion>
 </AccordionGroup>

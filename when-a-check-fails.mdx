@@ -1,48 +1,48 @@
 ---
 title: "When a check fails"
-description: "What the applicant sees, what you get back, and what to do next."
+description: "What the applicant sees, what the API returns, and what to do next."
 ---
 
-Not every check finds income. Sometimes there's no match, a sign-in doesn't work, or a provider is down. This page shows what happens in each case, and what to do next.
+A check may not find income if there's no match, a sign-in fails or a provider is unavailable. This page explains each case and the next step.
 
-No income found doesn't mean the applicant has no income. It means Teal couldn't find it this time.
+No income found doesn't mean the applicant has no income. It means this check didn't find any.
 
 ## What to do first
 
 | What happened | What to do |
 |---|---|
 | **No match** | Offer another product |
-| **Some months are missing** | Offer another product, or decide with what you have |
-| **The sign-in didn't work** | Let the applicant try again, or upload payslips |
-| **They said no or stopped** | Ask if they'd like to finish. Send a new link if the old one has expired |
-| **A provider is down** | Try again later, or offer another product |
+| **Some months are missing** | Offer another product, or decide with the results you have |
+| **The sign-in failed** | Let the applicant try again, or upload payslips |
+| **The applicant declined or stopped** | Ask whether they want to continue. Send a new link if the old one has expired |
+| **A provider is unavailable** | Try again later, or offer another product |
 
-In the hosted webapp, Teal does most of this for you. It shows the applicant what went wrong and offers the products you've turned on.
+In the hosted webapp, Teal handles most of this. It explains the problem to the applicant and offers the products you've turned on.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**No match.** The applicant goes straight to another way to share."><img src="/images/screens/no-match.webp" alt="We couldn't find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**No match.** The applicant is offered another way to share."><img src="/images/screens/no-match.webp" alt="We couldn't find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
   <div style={{ width: "240px" }}><Frame caption="**Months missing.** They can add more, or finish without them."><img src="/images/screens/missing-months.webp" alt="We're missing a few months, with options to upload payslips or connect another payroll account" style={{ width: "220px" }} /></Frame></div>
 </div>
 
 ## Failures by product
 
-Most have a test persona, so you can see them for yourself in the sandbox. If you use the API, note that a failed connection doesn't send a [webhook](/api-reference/webhooks). Read the response to your call instead.
+Most failures have a test persona, so you can reproduce them in the sandbox. A failed connection doesn't send a [webhook](/api-reference/webhooks). If you use the API, read the response to your call instead.
 
 <AccordionGroup>
   <Accordion title="Direct Connections">
 
-| What happened | The applicant sees | The API returns | Try it with |
+| What happened | The applicant sees | The API returns | Test with |
 |---|---|---|---|
 | No match | "We couldn't find your payroll records." | `201`, with no pay | Sara Chen-Morgan |
 | Some months missing | "We're missing a few months." | `201`, with the months it found | Grace Okafor |
-| A payroll provider is down | The same as no match | `201`, with no pay | Sam Turner |
+| A payroll provider is unavailable | The same as no match | `201`, with no pay | Sam Turner |
 
-If you use the API, call it again later. A payroll provider that was down may have the applicant's pay.
+If you use the API, call it again later. A payroll provider that was unavailable may have the applicant's pay.
 
   </Accordion>
   <Accordion title="User Connections">
 
-Search for **Department for Environment, Food and Rural affairs**, choose **CGI iPayView** and sign in with the username shown. Any password works, and the code is `123`.
+Search for **Department for Environment, Food and Rural affairs**, choose **CGI iPayView** and sign in with the username shown. Any password is accepted, and the code is `123`.
 
 | What happened | The applicant sees | The API returns | Username |
 |---|---|---|---|
@@ -50,8 +50,8 @@ Search for **Department for Environment, Food and Rural affairs**, choose **CGI 
 | Account locked | The same as a wrong password | `401` | `payroll-locked` |
 | Wrong code | "That code didn't work. Check it and enter it again." | `401` | `payroll-wrong-code` |
 | Code entered too late, after about 10 minutes | They sign in again | `500` | |
-| Provider is down | "An unexpected error occurred. Please try again." | `500` | `payroll-outage` |
-| Too many requests to the provider | The same as when it's down | `500` | `payroll-rate-limited` |
+| Provider is unavailable | "An unexpected error occurred. Please try again." | `500` | `payroll-outage` |
+| Too many requests to the provider | The same as when it's unavailable | `500` | `payroll-rate-limited` |
 | Teal has switched the provider off | It isn't offered | `400` | |
 
 After a wrong password or a late code, send `POST /accounts` again. After a wrong code, the account stays open, so send the new code to the same account.
@@ -64,8 +64,8 @@ After a wrong password or a late code, send `POST /accounts` again. After a wron
 | It isn't a payslip | "This file isn't a payslip. Remove it and add your payslip as a PDF." | `200`, with the file in `payslip_errors` |
 | Teal can't read it | "We couldn't read that file. Download the payslip again as a PDF and try once more." | `200`, with the file in `payslip_errors` |
 | It has a password | The upload fails | `400` for the whole request |
-| It isn't a PDF, or it's too big | They're told before it uploads | `400` |
-| It's from the wrong month | It's accepted, and the month stays missing | It's accepted |
+| It isn't a PDF, or it's too large | The applicant is told before the upload | `400` |
+| It covers a different month | It's accepted, and the month stays missing | It's accepted |
 
 If at least one file in the request was read, you get `201` instead of `200`. Check `payslip_errors` either way.
 
@@ -91,29 +91,29 @@ Create an applicant born on 1 January 1990, with the postcode ZZ99 9ZZ and the N
 <AccordionGroup>
   <Accordion title="The authorisation isn't valid">
 
-You get `403` when the applicant hasn't authorised the check, or their authorisation has expired or been revoked. A one-time authorisation lasts one day. Ask them again, or send a new link. See [Authorisations](/authorisations).
+The response is `403` when the applicant hasn't authorised the check, or their authorisation has expired or been revoked. A one-time authorisation lasts one day. Request it again, or send a new link. See [Authorisations](/authorisations).
 
   </Accordion>
   <Accordion title="The product is turned off">
 
-You get `400` if you call a product that's off for that applicant. Applicants keep the settings they were created with, so turning a product on doesn't change the ones you already have.
+The response is `400` if you call a product that's off for that applicant. Applicants keep the settings they were created with, so turning a product on doesn't change the ones you already have.
 
   </Accordion>
-  <Accordion title="The link doesn't work">
+  <Accordion title="The link no longer works">
 
 A link lasts seven days and works in one browser. After that, or on another device, the applicant sees "This link has expired." Create a new one from the Console, or with [`POST /user-tokens`](/api-reference/users/tokens). What they've already shared is kept.
 
   </Accordion>
   <Accordion title="A page didn't load">
 
-The applicant sees "Something went wrong. We couldn't load the next step." **Try again** takes them back to where they were. Opening the same link again in the same browser works too, and what they've already shared is kept.
+The applicant sees "Something went wrong. We couldn't load the next step." **Try again** takes them back to where they were. They can also open the same link again in the same browser. What they've already shared is kept.
 
   </Accordion>
-  <Accordion title="Your webhook didn't arrive">
+  <Accordion title="A webhook didn't arrive">
 
-Teal sends each webhook once and doesn't try again. If you're expecting income and haven't heard, read the result with [`GET /payroll/{user_id}`](/api-reference/payroll/get) or [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get).
+Teal sends each webhook once and doesn't try again. If you're expecting income and haven't received a webhook, read the result with [`GET /payroll/{user_id}`](/api-reference/payroll/get) or [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get).
 
-You can't ask for a missed `user-journey-confirmed` again. If you send applicants back to your site, use their [return](/hosted-webapp#what-your-return-address-receives) as a second sign that they've finished.
+A missed `user-journey-confirmed` can't be sent again. If you send applicants back to your site, use their [return](/hosted-webapp#what-your-return-address-receives) as a second signal that they've finished.
 
   </Accordion>
 </AccordionGroup>

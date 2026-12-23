@@ -1,11 +1,11 @@
 ---
 title: "How to check an applicant"
-description: "The five steps, the products you can use, and what you get back."
+description: "The five steps, the products you can use, and what you get."
 ---
 
 Every check follows the same path. You add an applicant, they authorise you to see their income and employment, Teal retrieves the details, and you read the result.
 
-Most checks start with Direct Connections, because the applicant has nothing to look up or upload. If that isn't enough, they can use another product.
+Most checks start with Direct Connections, because the applicant only needs to authorise the check. If more information is needed, they can use another product.
 
 ## The five steps
 
@@ -14,16 +14,16 @@ Most checks start with Direct Connections, because the applicant has nothing to 
     Send their name, date of birth and postcode. Add their National Insurance (NI) number if you have it.
   </Step>
   <Step title="Get their authorisation">
-    Teal can't retrieve anything without it, whichever product you use. If you send them a [hosted webapp](/hosted-webapp) link, a set of ready-made screens, it asks for you. See [Authorisations](/authorisations).
+    Every product requires it. If you use the [hosted webapp](/hosted-webapp), Teal's pre-built screens, the authorisation is included. See [Authorisations](/authorisations).
   </Step>
   <Step title="Look for a direct match">
     [Direct Connections](/direct-connections) checks payroll providers for their pay.
   </Step>
-  <Step title="Fill in what's missing">
+  <Step title="Complete any missing income">
     If there's no match, or some months are missing, the applicant can use another product.
   </Step>
   <Step title="Read the result">
-    See it in the Console, or get it through the API. A [webhook](/api-reference/webhooks) can also send a message to your own system.
+    View it in the Console, or retrieve it through the API. A [webhook](/api-reference/webhooks) can also notify your own system.
   </Step>
 </Steps>
 
@@ -31,28 +31,28 @@ Most checks start with Direct Connections, because the applicant has nothing to 
 
 | Product | Where the income comes from | What the applicant does | Use it when |
 |---|---|---|---|
-| [**Direct Connections**](/direct-connections) | Payroll providers used by employers | Nothing, once they've authorised | They have a job. It's the best place to start |
+| [**Direct Connections**](/direct-connections) | Payroll providers used by employers | Nothing further, once they've authorised | They're employed. Start here for most checks |
 | [**User Connections**](/user-connections) | The applicant's own payroll account | Signs in to it | There's no direct match |
 | [**Doc Scan**](/doc-scan) | Documents, such as payslips | Uploads them | They can't sign in to their payroll |
 | [**Gov Connect**](/gov-connect) | Their HMRC record | Signs in to HMRC and agrees to share | They're self-employed, or you need totals by tax year |
 
-## See it as the applicant does
+## The applicant's experience
 
-Which products an applicant uses depends on their situation. The [example journeys](/journeys/overview) show the six main ones, with the screens they see and steps to try each one from the Console.
+Which products an applicant uses depends on their situation. The [example journeys](/journeys/overview) show the six main routes, with the screens applicants see and the steps to test each one from the Console.
 
 ## When income is missing
 
 The hosted webapp normally looks for a direct match first, then guides them through the other products you've turned on.
 
 - **Nothing found:** Teal offers the next product you've turned on.
-- **Some months missing:** Teal shows which months, and asks for another source. They can also finish without them.
-- **Nothing left to try:** the check ends, and your team decides what to do next.
+- **Some months missing:** Teal shows which months, and requests another source. The applicant can also finish without them.
+- **No products left:** the check ends, and your team decides the next step.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-  <div style={{ width: "240px" }}><Frame caption="**Fill in the missing months.** The applicant only sees the products you've turned on."><img src="/images/screens/missing-months.webp" alt="We're missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**Add the missing months.** The applicant only sees the products you've turned on."><img src="/images/screens/missing-months.webp" alt="We're missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
 </div>
 
-If you use the API without the hosted webapp, you decide the order. You can use just one product, or start with Gov Connect for someone who's self-employed.
+If you use the API without the hosted webapp, you decide the order. You can use a single product, or start with Gov Connect for self-employed applicants.
 
 ## What you can combine
 
@@ -60,13 +60,13 @@ If you use the API without the hosted webapp, you decide the order. You can use 
 |---|---|---|
 | **Products** | The four above | One or more |
 | **Ways to use Teal** | [Teal Console](/teal-console), [hosted webapp](/hosted-webapp), [Teal API](/teal-api) | One or more |
-| **Add-ons** | [Recurring checks](/recurring-checks) (look for new pay weekly or monthly), [affordability](/affordability) (estimate what they spend) | None, one or both |
+| **Add-ons** | [Recurring checks](/recurring-checks) (retrieve new pay weekly or monthly), [affordability](/affordability) (review their spending) | None, one or both |
 
-## What you get back
+## What you get
 
-- **Pay and employment:** Direct Connections, User Connections and payslips all return the [same format](/data), so you only build for it once.
+- **Pay and employment:** Direct Connections, User Connections and payslips all return the [same format](/data), so you only need to integrate it once.
 - **Tax records:** Gov Connect returns HMRC totals by tax year, in their own format. It doesn't show each payment.
 
 Every pay record says which product it came from.
 
-Next, try one: [Automatic match](/journeys/automatic-match) is the quickest to test.
+To run your first check, follow [Automatic match](/journeys/automatic-match).

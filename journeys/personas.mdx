@@ -1,25 +1,25 @@
 ---
 title: "Test personas"
-description: "Fictional applicants for the sandbox, and what each one shows you."
+description: "Fictional applicants for the sandbox, and the result each one returns."
 ---
 
 import { PERSONA_DATA } from '/snippets/personas/data.jsx';
 import { PersonaIndex } from '/snippets/personas/index.jsx';
 
-Test personas are made-up people who live in the sandbox. Each one always gives the same result, so you know what to expect before you start.
+Test personas are fictional applicants in the sandbox. Each one always returns the same result, so you know what to expect.
 
-These six cover most of what you'll want to see. Their pay is dated from today, so it never goes out of date.
+The six main personas cover the most common scenarios. Pay is dated relative to today, so it stays current.
 
-## Start with these six
+## Main personas
 
-| Persona | Their story | Good for testing |
+| Persona | Profile | Use to test |
 |---|---|---|
 | **Hannah Price** | Two jobs: monthly pay from Lumio Technologies, weekly pay from Tesco | [Automatic match](/journeys/automatic-match) |
-| **Daniel Moore** | Left his NHS job, now works at Riverside Care Group | Direct Connections finds the old job, and User Connections finds the new one |
-| **Priya Shah** | Two jobs, but three months of pay are missing from one | Adding the missing pay with the API, by payroll sign-in or payslips. Use the API for this one, not the hosted webapp |
+| **Daniel Moore** | Left an NHS job and now works at Riverside Care Group | Direct Connections finds the old job, and User Connections finds the new one |
+| **Priya Shah** | Two jobs, but three months of pay are missing from one | Adding the missing pay with the API, by payroll sign-in or payslips. Use the API for this persona, not the hosted webapp |
 | **Sara Chen-Morgan** | Employed, but not found by Direct Connections | [Payroll sign-in](/journeys/payroll-sign-in), [Payslips as a backup](/journeys/payslips-as-a-backup) and [Payslips only](/journeys/payslips-only) |
 | **Grace Okafor** | Three jobs, all missing the last two months | [Completing missing months](/journeys/completing-missing-months) |
-| **Nadia Holt** | Self-employed or employed, depending on the NI number | [Self-employed income](/journeys/self-employed-income), or HMRC for someone employed |
+| **Nadia Holt** | Self-employed or employed, depending on the NI number | [Self-employed income](/journeys/self-employed-income), or HMRC for employed applicants |
 
 ### What to enter
 
@@ -35,13 +35,13 @@ Create the applicant with these details exactly. A small difference can change t
 | **Nadia Holt**, self-employed | 1 January 1990 | `QQ000002A` | ZZ99 9ZZ |
 | **Nadia Holt**, employed | 1 January 1990 | `QQ000001A` | ZZ99 9ZZ |
 
-For Nadia, the NI number decides the result, so any name works.
+For Nadia, the NI number determines the result, so you can enter any name.
 
 ### Signing in to payroll
 
-When you test [User Connections](/user-connections), the username decides which pay comes back. In the hosted webapp, search for **Department for Environment, Food and Rural affairs**, whoever the persona works for, and choose **CGI iPayView**. Use any password, and enter the code `123`.
+When you test [User Connections](/user-connections), the username determines which pay is returned. In the hosted webapp, search for **Department for Environment, Food and Rural affairs**, regardless of the persona's employer, and choose **CGI iPayView**. Use any password, and enter the code `123`.
 
-| Persona | Username | What comes back |
+| Persona | Username | Result |
 |---|---|---|
 | **Daniel Moore** | `demo-daniel-riverside` | His new job at Riverside Care Group |
 | **Priya Shah** | `demo-priya-midland` | Her three missing months |
@@ -53,8 +53,8 @@ The journeys link to the payslips you need for Sara and Grace. Hannah, Daniel an
 
 ## Find another persona
 
-Use these when you need something specific, such as a wrong password or a job that has ended. Search, or open a product to see its personas.
+Use these for specific scenarios, such as a wrong password or a job that has ended. Search, or open a product to see its personas.
 
 <PersonaIndex data={PERSONA_DATA} exclude={["direct-gap-recent"]} />
 
-To follow one from start to finish, use the [example journeys](/journeys/overview).
+To complete a full check, follow the [example journeys](/journeys/overview).

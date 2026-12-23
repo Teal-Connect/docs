@@ -3,26 +3,26 @@ title: "Quickstart"
 description: "Get your first result from the API in four calls."
 ---
 
-You'll add a test applicant, record their authorisation, find their pay and read it back. It takes about ten minutes, and everything in it is test data.
+Add a test applicant, record their authorisation, retrieve their pay and read the result. This takes about ten minutes and uses test data only.
 
-You need a sandbox account. Email [hello@goteal.co](mailto:hello@goteal.co) if you don't have one. If you'd rather not use code, start with the [Teal Console](/teal-console).
+You need a sandbox account. Email [hello@goteal.co](mailto:hello@goteal.co) to request one. To test without code, start with the [Teal Console](/teal-console).
 
 ## Get an API key
 
 1. Sign in to the [sandbox Console](https://console.sandbox.goteal.co) as an admin.
 2. Open **Integration**, then **API keys**, and click **Create API key**.
-3. Copy the key. You only see it once.
+3. Copy the key. It's shown only once.
 
-Send it with every request, in a header called `X-API-KEY`.
+Send it with every request, in the `X-API-KEY` header.
 
-<Warning>Your API key can read all of your applicants' data. Keep it on your server, and never put it in a website or an app.</Warning>
+<Warning>Your API key can read all of your applicants' data. Keep it on your server, and never expose it in a website or an app.</Warning>
 
 ## Run your first check
 
 <Steps>
   <Step title="Add an applicant">
 
-This is Hannah Price, one of our [test personas](/journeys/personas). Enter her details exactly.
+This example uses Hannah Price, one of our [test personas](/journeys/personas). Enter her details exactly.
 
 ```bash
 curl --request POST \
@@ -45,7 +45,7 @@ Keep the `user_id` from the response. The next calls need it.
   </Step>
   <Step title="Record her authorisation">
 
-Teal won't look for anyone's income without it. In a real check, you'd show the applicant the wording first. See [Authorisations](/authorisations).
+Teal can't retrieve income without it. In a real check, show the applicant the wording first. See [Authorisations](/authorisations).
 
 ```bash
 curl --request POST \
@@ -56,7 +56,7 @@ curl --request POST \
 ```
 
   </Step>
-  <Step title="Find her pay">
+  <Step title="Retrieve her pay">
 
 ```bash
 curl --request POST \
@@ -66,12 +66,12 @@ curl --request POST \
   --data '{ "user_id": "<user_id>" }'
 ```
 
-The response already has her pay, from two jobs: monthly from Lumio Technologies, and weekly from Tesco.
+The response includes her pay from two jobs: monthly from Lumio Technologies, and weekly from Tesco.
 
   </Step>
-  <Step title="Read it again">
+  <Step title="Read the result">
 
-You can come back to the same results whenever you need them.
+You can retrieve the same results at any time.
 
 ```bash
 curl --request GET \
@@ -84,16 +84,16 @@ curl --request GET \
   </Step>
 </Steps>
 
-If you run this again, change the `ext_id`. Teal refuses a second applicant with the same one.
+To run this again, change the `ext_id`. Teal rejects a second applicant with the same one.
 
-## Where to go next
+## Next steps
 
-- **Find more people.** Hannah had a match, but not everyone will. Add [User Connections](/user-connections), [Doc Scan](/doc-scan) or [Gov Connect](/gov-connect).
-- **Skip building screens.** Send applicants to the [hosted webapp](/hosted-webapp).
-- **Hear about new results.** Set up [webhooks](/api-reference/webhooks).
-- **Get ready for real applicants.** Use the [go-live checklist](/go-live-checklist).
+- **Add fallback products.** Not every applicant has a direct match. Add [User Connections](/user-connections), [Doc Scan](/doc-scan) or [Gov Connect](/gov-connect).
+- **Use pre-built screens.** Send applicants to the [hosted webapp](/hosted-webapp).
+- **Receive notifications.** Set up [webhooks](/api-reference/webhooks).
+- **Prepare for production.** Use the [go-live checklist](/go-live-checklist).
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
   <Accordion title="Sandbox and production">
@@ -129,4 +129,4 @@ Dates use the ISO 8601 format, in UTC. For a pay date or a date of birth, use th
   </Accordion>
 </AccordionGroup>
 
-If a call doesn't work, see [Errors](/teal-api#errors).
+If a call fails, see [Errors](/teal-api#errors).

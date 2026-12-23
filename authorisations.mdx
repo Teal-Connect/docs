@@ -3,16 +3,16 @@ title: "Authorisations"
 description: "The applicant's permission for you to see their income and employment."
 ---
 
-An authorisation is the applicant's permission. It records what they agreed to and when. Teal can't retrieve anything without one, whichever product you use.
+An authorisation is the applicant's permission. It records what they agreed to and when. Every product requires one.
 
-If you use the hosted webapp, this is done for you: it's the first screen the applicant sees. If you build your own screens, you show the wording and tell Teal they agreed.
+If you use the hosted webapp, this is handled for you on the first screen the applicant sees. If you build your own screens, you show the wording and record the applicant's agreement through the API.
 
 ## How it works
 
 1. **The applicant reads the wording.** It says who will see their income and employment details, exactly what they'll see and for how long.
 2. **They agree.** Teal keeps the exact text, the time, and the device they used.
 3. **Teal retrieves their details** while the authorisation is valid.
-4. **It ends.** It expires, or the applicant changes their mind and you revoke it.
+4. **It ends** when it expires, or when you revoke it at the applicant's request.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
   <div style={{ width: "240px" }}><Frame caption="**The first screen in the hosted webapp.** It shows your name, and what the applicant is agreeing to."><img src="/images/screens/share-your-income.webp" alt="Share your income with Northgate Loans: what is shared, who sees it and for how long" style={{ width: "220px" }} /></Frame></div>
@@ -25,7 +25,7 @@ If you use the hosted webapp, this is done for you: it's the first screen the ap
 | **Use it for** | A single check | [Recurring checks](/recurring-checks) |
 | **Lasts** | One day | Until it's revoked |
 
-The type has to match the applicant's settings. If recurring checks are on for them, they need a recurring authorisation. If they're off, they need a one-time one. The hosted webapp always asks for the right one.
+The type must match the applicant's settings. If recurring checks are on for them, they need a recurring authorisation. If they're off, they need a one-time one. The hosted webapp always requests the correct type.
 
 ### When it ends
 
@@ -34,12 +34,12 @@ The type has to match the applicant's settings. If recurring checks are on for t
 | **Expired** | Teal can't retrieve it | You can still read it |
 | **Revoked** | Teal can't retrieve it | It's hidden, and you can't read it |
 
-## What you need to decide
+## Key decisions
 
-| Decision | What to know |
+| Decision | Guidance |
 |---|---|
-| **Whose wording?** | The hosted webapp uses Teal's. With your own screens, you can use Teal's or write your own. |
-| **How can applicants change their mind?** | Tell them how to contact you. You then revoke the authorisation with the API. |
+| **Wording** | The hosted webapp uses Teal's. With your own screens, you can use Teal's or write your own. |
+| **Withdrawal** | Tell applicants how to contact you if they want to withdraw their authorisation. You then revoke the authorisation with the API. |
 
 ## Try it in the sandbox
 
@@ -79,7 +79,7 @@ Follow [Automatic match](/journeys/automatic-match#try-it-from-the-console). The
   </Tab>
 </Tabs>
 
-## Go deeper
+## Further details
 
 <AccordionGroup>
   <Accordion title="What to send when you record one">
@@ -119,16 +119,16 @@ Use `one_time` or `recurring` as the category. If you offer both kinds of check,
 
 Create the new wording, and send `"deactivate_previous": true` to stop using the old one.
 
-<Warning>Everyone who agreed to the old wording then needs to agree again before Teal can retrieve more for them. Recurring checks stop until they do.</Warning>
+<Warning>Applicants who agreed to the old wording then need to agree again before Teal can retrieve more for them. Recurring checks stop until they do.</Warning>
 
-If you leave `deactivate_previous` out, the old wording keeps working for the people who agreed to it.
+If you leave `deactivate_previous` out, the old wording remains valid for applicants who agreed to it.
 
   </Accordion>
   <Accordion title="Check if an authorisation is valid">
 
-Use [`GET /authorisations?user_id=<user_id>`](/api-reference/authorisations/list) and look at `is_valid`. It's true when the authorisation hasn't expired or been revoked, and its wording is still in use.
+Use [`GET /authorisations?user_id=<user_id>`](/api-reference/authorisations/list) and check `is_valid`. It's true when the authorisation hasn't expired or been revoked, and its wording is still in use.
 
-It doesn't tell you if it's the right type. If a call returns `403` when `is_valid` is true, check that one-time or recurring matches the applicant's settings.
+It doesn't confirm that the type is correct. If a call returns `403` when `is_valid` is true, check that one-time or recurring matches the applicant's settings.
 
   </Accordion>
   <Accordion title="Revoke an authorisation">
