@@ -49,6 +49,7 @@ Teal provides the evidence, and the decision is yours. Before you approve an app
 ## Working with results
 
 - **An applicant can have several jobs.** Group payments by employer before you calculate totals.
+- **Pay dates are days, not times.** Ignore the time in a pay date. See **Dates** in the [Quickstart](/api-reference/quickstart#further-details).
 - **Pay frequency varies.** Check how often the applicant is paid before you compare amounts.
 - **The number of months can vary.** You may receive fewer than you requested.
 - **Two products can find the same payment.** Take your totals from the Console or [`GET /payroll/{user_id}`](/api-reference/payroll/get), which remove most duplicates, and check for any that remain. Webhooks and the responses to other calls can contain duplicates.

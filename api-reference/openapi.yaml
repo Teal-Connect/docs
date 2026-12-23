@@ -283,6 +283,8 @@ paths:
         - **Username and password:** the account is `Authorised`, or `MfaRequired` if the provider requires a code. Send the code with `PUT /accounts/{account_id}/mfa`.
         - **HMRC, and providers with `is_oauth2`:** don't send a password. The account is `Pending` until the applicant signs in at `authorization_url`.
 
+        When the income arrives, Teal sends the `user-payroll-submitted` [webhook](https://docs.goteal.co/api-reference/webhooks), or `user-gov-connect-data-submitted` for HMRC.
+
         Every successful call creates a new account. If a call times out, check `GET /accounts` before you send it again.
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
@@ -510,6 +512,7 @@ paths:
       operationId: submitSignInCode
       tags: ["User Connections"]
       summary: "Submit a sign-in code"
+      description: "Sends the code or answer the payroll provider asked for, to finish connecting the account. When the pay arrives, Teal sends the `user-payroll-submitted` [webhook](https://docs.goteal.co/api-reference/webhooks)."
       parameters:
         - in: path
           name: account_id
@@ -554,7 +557,7 @@ paths:
       summary: "Search for a direct match"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
-      description: Searches for the applicant's pay with payroll providers and returns it. No match is a `201` with an empty `payroll_submissions`. Each call that finds pay also sends the `user-payroll-submitted` webhook again.
+      description: Searches for the applicant's pay with payroll providers and returns it. No match is a `201` with an empty `payroll_submissions`. Each call that finds pay also sends the `user-payroll-submitted` [webhook](https://docs.goteal.co/api-reference/webhooks) again.
       requestBody:
         required: true
         content:
@@ -696,7 +699,7 @@ paths:
       operationId: refreshPayrollData
       tags: ["User Connections"]
       summary: "Refresh payroll data"
-      description: "Retrieves new pay from a payroll account that's already connected. To read the data Teal already has, use `GET /payroll/{user_id}`."
+      description: "Retrieves new pay from a payroll account that's already connected. To read the data Teal already has, use `GET /payroll/{user_id}`. If it finds pay, Teal sends the `user-payroll-submitted` [webhook](https://docs.goteal.co/api-reference/webhooks)."
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       security:
@@ -795,6 +798,8 @@ paths:
         The `path` values you submit must match the ones returned by the presign
         step. Any files that failed validation or upload are reported in the
         `payslip_errors` array.
+
+        This doesn't send a webhook. The response has the result.
       security:
         - BearerAuth: []
       requestBody:
@@ -1095,6 +1100,8 @@ paths:
         The `path` values you submit must match the ones returned by the presign
         step. Any files that failed validation or extraction are reported in the
         `bank_statement_errors` array.
+
+        If at least one statement is read, Teal sends the `user-bank-statement-submitted` [webhook](https://docs.goteal.co/api-reference/webhooks).
       security:
         - BearerAuth: []
       requestBody:
@@ -2047,7 +2054,7 @@ paths:
       operationId: refreshHmrcData
       tags: ["Gov Connect"]
       summary: "Refresh HMRC data"
-      description: "Requests new figures from an HMRC account that's already connected. To read the data Teal already has, use `GET /gov-connect/{user_id}`."
+      description: "Requests new figures from an HMRC account that's already connected. To read the data Teal already has, use `GET /gov-connect/{user_id}`. If HMRC returns income, Teal sends the `user-gov-connect-data-submitted` [webhook](https://docs.goteal.co/api-reference/webhooks), even if the figures are the same as before."
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       security:
