@@ -8,6 +8,12 @@
     "dark": "#0D9373"
   },
   "favicon": "/favicon.svg",
+  "redirects": [
+    {
+      "source": "/api-reference/expenditure/ons",
+      "destination": "/introduction"
+    }
+  ],
   "navigation": {
     "tabs": [
       {
@@ -110,12 +116,6 @@
               "api-reference/payroll/get",
               "api-reference/payroll/entries-list",
               "api-reference/payroll/entries-delete"
-            ]
-          },
-          {
-            "group": "Expenditure",
-            "pages": [
-              "api-reference/expenditure/ons"
             ]
           },
           {
