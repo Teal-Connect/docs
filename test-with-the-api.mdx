@@ -588,12 +588,12 @@ The response is a list. The names and dates are relative to today's date:
 }
 ```
 
-Then download each file from its `url`. Use the names from your own response, because they change every month:
+Then download each file from its `url`. Use the `url` and `file` from your own response, because they change every month:
 
 ```bash
 curl --request GET \
-  --url https://api.sandbox.goteal.co/qa/mocks/demo-payslips/demo-two-jobs/lumio-technologies-ltd-2026-11.pdf \
-  --output lumio-technologies-ltd-2026-11.pdf
+  --url 'https://api.sandbox.goteal.co<url>' \
+  --output '<file>'
 ```
 
 For another applicant, change the last part of the address:
