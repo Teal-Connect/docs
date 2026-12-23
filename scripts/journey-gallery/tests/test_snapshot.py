@@ -118,6 +118,16 @@ class Snapshot(unittest.TestCase):
             self.assertTrue((ROOT / f"journeys/guides/{jid}.mdx").exists(), jid)
         self.assertIn("Making Tax Digital", (ROOT / "journeys/guides/self-employed-hmrc.mdx").read_text())
 
+    def test_no_direct_connection_provider_in_a_persona_id(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts/journey-gallery/refresh.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.public_persona_id("sage-bei-only-employment"), "direct-bei-only-employment")
+        self.assertEqual(module.public_persona_id("scraper-locked.adpihcm"), "scraper-locked.adpihcm")
+        for p in PERSONAS["personas"]:
+            self.assertNotRegex(p["id"], r"(?i)^(iris|sage|bright)-")
+
     def test_no_demo_personas(self):
         text = (json.dumps(DATA) + json.dumps(PERSONAS)).lower()
         for name in DEMO:

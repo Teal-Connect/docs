@@ -19,7 +19,7 @@ Set these in the Console under **Settings**, then **Configuration**. Direct Conn
 
 ## Test persona
 
-<PersonaCard persona={{"status": "resolved", "identity": {"persona": "direct-mismatched-identity", "forename": "sarah", "surname": "Chen-Morgan", "date_of_birth": "1991-05-23", "post_code": "E1 6PG", "ni_number": "AB654321C"}, "others": [{"dependency": "user_connection", "persona": "scraper-full-window-nomfa", "inputs": [["Payroll provider", "BrightPayCloud"], ["Employer", "Accuride International"], ["Username", "scraper-full-window-nomfa"], ["Password", "any-password"]]}]}} />
+<PersonaCard persona={{"status": "resolved", "identity": {"persona": "direct-mismatched-identity", "forename": "sarah", "surname": "Chen-Morgan", "date_of_birth": "1991-05-23", "post_code": "E1 6PG", "ni_number": "AB654321C"}, "others": [{"dependency": "user_connection", "persona": "scraper-full-window-nomfa", "inputs": [["Payroll provider", "adpihcm"], ["Employer", "AO World"], ["Username", "scraper-full-window-nomfa"], ["Password", "any-password"]]}]}} />
 
 ## Start the journey
 
@@ -100,7 +100,7 @@ Open the `webapp_link` from the response in a private browser window. The applic
     <Frame><img src="/images/journeys/rejected-signin-retry/most-common--04-connect-filled.webp" alt={"Find your employer: \"Find your employer\": the applicant searches for their employer, or picks another way to share income (\"Can't find your employer? Add it\", the Self-employed tab, \"Upload payslips instead\"). When payroll sign-in is off it is \"Choose how to share your income\" with the methods that are on (Connect with HMRC, Upload your payslips, Share your bank statements). When only one method is on, it opens that method straight away."} loading="lazy" style={{ maxHeight: "560px", width: "auto" }} /></Frame>
     "Find your employer": the applicant searches for their employer, or picks another way to share income ("Can't find your employer? Add it", the Self-employed tab, "Upload payslips instead"). When payroll sign-in is off it is "Choose how to share your income" with the methods that are on (Connect with HMRC, Upload your payslips, Share your bank statements). When only one method is on, it opens that method straight away.
 
-    **Do:** Search for the persona's employer and pick it. Employer: **Accuride International**.
+    **Do:** Search for the persona's employer and pick it. Employer: **AO World**.
 
     **Next:** Payroll provider.
   </Step>
@@ -108,7 +108,7 @@ Open the `webapp_link` from the response in a private browser window. The applic
     <Frame><img src="/images/journeys/rejected-signin-retry/most-common--05-employerPayroll-empty.webp" alt={"Payroll provider: \"Which payroll does <employer> use?\": the payroll providers the chosen employer uses, and \"My payroll isn't listed\". Some providers then ask which of their products the applicant signs in to."} loading="lazy" style={{ maxHeight: "560px", width: "auto" }} /></Frame>
     "Which payroll does &lt;employer&gt; use?": the payroll providers the chosen employer uses, and "My payroll isn't listed". Some providers then ask which of their products the applicant signs in to.
 
-    **Do:** Pick the persona's payroll provider. Provider: **BrightPayCloud**.
+    **Do:** Pick the persona's payroll provider. Provider: **adpihcm**.
 
     **Next:** Payroll sign-in.
   </Step>

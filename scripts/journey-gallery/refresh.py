@@ -114,7 +114,10 @@ def public_text(text: str) -> str:
 INTERNAL = re.compile(r"\b[A-Za-z][\w.-]*#\d+\b|\b(user|owner|product) decision\b|\bexcluded_on\b|\bpersona removed\b|"
                       r"\bresolver\b|\bgap item\b|\bblocked_by\b|\bTD\d\b|"
                       r"\bstaging-\w+|\bdraft, needs review\b|\bgradlew\b|\blifetime_seconds|"
-                      r"\"(share|weight|product_commit|persona_env|screenshot_run|console_run)\":|\(\d+%\)", re.I)
+                      r"\"(share|weight|product_commit|persona_env|screenshot_run|console_run)\":|\(\d+%\)|"
+                      # Teal's other environments, and the Direct Connection providers: the docs say "the sandbox"
+                      # and "Direct Connections", never which ones.
+                      r"\bsandbox-(?:\d+|staging|production)\b|\bproduction-\d+\b|\b(?:iris|sage|bright)\b", re.I)
 
 
 def esc(text) -> str:
@@ -709,6 +712,14 @@ PUBLIC_SOURCES = {"Direct Connection", "Payroll sign-in", "OAuth", "Employer sea
 INTERNAL_INPUTS = {"Generator", "Document generator", "Document window", "HMRC flow", "Direct providers"}
 
 
+DIRECT_PROVIDER_ID = re.compile(r"^(iris|sage|bright)-", re.I)
+
+
+def public_persona_id(pid: str) -> str:
+    """A Direct Connection persona is entered by its details, never its id, so an id naming the provider is shown as direct-."""
+    return DIRECT_PROVIDER_ID.sub("direct-", pid)
+
+
 def public_outcome(outcome: str) -> str:
     """A persona with no plain outcome lists its graph traits (`trait.payroll.provider=none, ...`): say it in words."""
     return "not_listed" if "trait." in outcome else outcome
@@ -725,7 +736,7 @@ def persona_index(raw: dict, data: dict) -> dict:
         if name.strip().lower() in DEMO_PERSONAS:
             continue
         webapp = sorted({p["journey"] for p in e["journeys"].get("webapp", [])})
-        out.append({"id": e["id"], "source": e["source"], "outcome": public_outcome(e["outcome"]), "inputs": inputs,
+        out.append({"id": public_persona_id(e["id"]), "source": e["source"], "outcome": public_outcome(e["outcome"]), "inputs": inputs,
                     "description": public_text(e["description"]) if e.get("description") else None,
                     "journeys": [{"id": jid, "title": shown[jid]} for jid in webapp if jid in shown],
                     "api_journeys": len({p["journey"] for p in e["journeys"].get("api", [])})})

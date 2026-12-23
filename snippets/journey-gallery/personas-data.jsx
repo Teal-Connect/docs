@@ -1763,7 +1763,7 @@ export const PERSONA_DATA = {
    "api_journeys": 4
   },
   {
-   "id": "sage-bei-only-employment",
+   "id": "direct-bei-only-employment",
    "source": "Direct Connection",
    "outcome": "succeeded",
    "inputs": [
@@ -1905,11 +1905,11 @@ export const PERSONA_DATA = {
    "inputs": [
     [
      "Employer",
-     "Accuride International"
+     "AO World"
     ],
     [
      "Payroll provider",
-     "BrightPayCloud"
+     "adpihcm"
     ],
     [
      "Sign-in username",
@@ -2022,11 +2022,11 @@ export const PERSONA_DATA = {
    "inputs": [
     [
      "Employer",
-     "Accuride International"
+     "AO World"
     ],
     [
      "Payroll provider",
-     "BrightPayCloud"
+     "adpihcm"
     ],
     [
      "Sign-in username",
@@ -2112,37 +2112,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "scraper-locked"
-    ],
-    [
-     "Sign-in password",
-     "persona-password"
-    ]
-   ],
-   "description": null,
-   "journeys": [
-    {
-     "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
-    }
-   ],
-   "api_journeys": 1
-  },
-  {
-   "id": "scraper-locked.brightpaycloud",
-   "source": "Failures",
-   "outcome": "no_match (locked)",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
     ],
     [
      "Sign-in username",
@@ -2293,32 +2262,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "scraper-outage"
-    ],
-    [
-     "Sign-in password",
-     "persona-password"
-    ]
-   ],
-   "description": null,
-   "journeys": [],
-   "api_journeys": 0
-  },
-  {
-   "id": "scraper-outage.brightpaycloud",
-   "source": "Failures",
-   "outcome": "system_error (outage)",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
     ],
     [
      "Sign-in username",
@@ -2523,32 +2466,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "scraper-rate-limited"
-    ],
-    [
-     "Sign-in password",
-     "persona-password"
-    ]
-   ],
-   "description": null,
-   "journeys": [],
-   "api_journeys": 0
-  },
-  {
-   "id": "scraper-rate-limited.brightpaycloud",
-   "source": "Failures",
-   "outcome": "system_error (rate_limited)",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
     ],
     [
      "Sign-in username",
@@ -2775,53 +2692,6 @@ export const PERSONA_DATA = {
    "api_journeys": 4
   },
   {
-   "id": "scraper-slow.brightpaycloud",
-   "source": "Failures",
-   "outcome": "succeeded (slow)",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "scraper-slow"
-    ],
-    [
-     "Sign-in password",
-     "persona-password"
-    ]
-   ],
-   "description": null,
-   "journeys": [
-    {
-     "id": "password-reset",
-     "title": "The applicant resets their payroll password and signs in"
-    },
-    {
-     "id": "rejected-signin-retry",
-     "title": "Rejected sign-in: the applicant stays on sign-in, retries and connects"
-    },
-    {
-     "id": "uc-connect",
-     "title": "User Connection: the applicant connects their payroll account"
-    },
-    {
-     "id": "uc-gaps",
-     "title": "User Connection with missing pay periods: the applicant fills them or says there is no more"
-    },
-    {
-     "id": "unlisted-employer-payroll",
-     "title": "Employer not listed: the applicant adds it and connects payroll"
-    }
-   ],
-   "api_journeys": 4
-  },
-  {
    "id": "scraper-slow.cgi",
    "source": "Failures",
    "outcome": "succeeded (slow)",
@@ -2983,32 +2853,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "scraper-unknown-error"
-    ],
-    [
-     "Sign-in password",
-     "persona-password"
-    ]
-   ],
-   "description": null,
-   "journeys": [],
-   "api_journeys": 0
-  },
-  {
-   "id": "scraper-unknown-error.brightpaycloud",
-   "source": "Failures",
-   "outcome": "system_error (unknown_error)",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
     ],
     [
      "Sign-in username",
@@ -3342,41 +3186,6 @@ export const PERSONA_DATA = {
    "api_journeys": 2
   },
   {
-   "id": "scraper-wrong-password.brightpaycloud",
-   "source": "Failures",
-   "outcome": "no_match (wrong_password)",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "scraper-wrong-password"
-    ],
-    [
-     "Sign-in password",
-     "persona-password"
-    ]
-   ],
-   "description": null,
-   "journeys": [
-    {
-     "id": "uc-fail-hmrc",
-     "title": "User Connection unsuccessful: the applicant connects HMRC instead"
-    },
-    {
-     "id": "uc-fail-payslips",
-     "title": "User Connection unsuccessful: applicant uploads payslips"
-    }
-   ],
-   "api_journeys": 2
-  },
-  {
    "id": "scraper-wrong-password.cgi",
    "source": "Failures",
    "outcome": "no_match (wrong_password)",
@@ -3523,11 +3332,11 @@ export const PERSONA_DATA = {
    "inputs": [
     [
      "Employer",
-     "Accuride International"
+     "AO World"
     ],
     [
      "Payroll provider",
-     "BrightPayCloud"
+     "adpihcm"
     ],
     [
      "Sign-in username",

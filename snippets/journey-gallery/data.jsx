@@ -399,11 +399,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -573,11 +573,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -748,11 +748,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -924,11 +924,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -2382,11 +2382,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -2628,11 +2628,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -2713,11 +2713,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -3176,11 +3176,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -3907,11 +3907,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
@@ -4027,11 +4027,11 @@ export const GALLERY_DATA = {
         "inputs": [
          [
           "Payroll provider",
-          "BrightPayCloud"
+          "adpihcm"
          ],
          [
           "Employer",
-          "Accuride International"
+          "AO World"
          ],
          [
           "Username",
