@@ -21,7 +21,7 @@ To see what the applicant sees, follow the [example journeys](/journeys/overview
 You need:
 
 - **An API key.** An admin creates one in the sandbox Console, under **Integration**, then **API keys**.
-- **An address for webhooks.** You can get one from [webhook.site](https://webhook.site/). Only use it in the sandbox.
+- **An address for webhooks.** You can get one from [webhook.site](https://webhook.site/). Only use it in the sandbox, and [delete the webhook](#clean-up) when you finish: it receives messages about all of your sandbox applicants.
 
 ### Create a webhook
 
@@ -307,6 +307,8 @@ If the provider requires a code, as Daniel's does, the response is `401` and the
 
 Hannah Price uploads a payslip. [Add her](#add-the-applicant), [get her token](#get-their-token) and download her [test payslip](#test-payslips) first.
 
+The file name includes last month's date. In these steps, replace `lumio-technologies-ltd-2026-11.pdf` with the name of the file you downloaded.
+
 ### Request an upload address
 
 Name each PDF you want to upload.
@@ -586,7 +588,7 @@ The response is a list. The names and dates are relative to today's date:
 }
 ```
 
-Then download each file from its `url`:
+Then download each file from its `url`. Use the names from your own response, because they change every month:
 
 ```bash
 curl --request GET \
@@ -630,4 +632,12 @@ curl --request DELETE \
   --header 'X-API-KEY: <api-key>'
 ```
 
-The response is `204`, with no body.
+If you created a webhook, delete it too. Its `webhook_id` is in the response from when you created it, and in [`GET /webhooks`](/api-reference/webhooks/list).
+
+```bash
+curl --request DELETE \
+  --url https://api.sandbox.goteal.co/webhooks/<webhook_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+Both return `204`, with no body.

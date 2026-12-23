@@ -1,4 +1,5 @@
 """python3 -m unittest discover -s scripts/personas/tests"""
+import argparse
 import importlib.util
 import json
 import re
@@ -52,6 +53,12 @@ class Personas(unittest.TestCase):
 
 
 class OldJourneyAddresses(unittest.TestCase):
+    def test_refresh_only_accepts_a_full_commit(self):
+        self.assertEqual(refresh.full_commit("a" * 40), "a" * 40)
+        for value in ["origin/main", "main", "abc1234", "--force"]:
+            with self.assertRaises(argparse.ArgumentTypeError):
+                refresh.full_commit(value)
+
     def test_redirects_lead_to_a_page_that_exists(self):
         redirects = {r["source"]: r["destination"] for r in DOCS["redirects"]}
         self.assertIn("/journeys/gallery", redirects)
