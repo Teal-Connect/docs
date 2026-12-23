@@ -33,6 +33,8 @@ Use it when the applicant can't sign in to their payroll, or when some months ar
 
 Each document gets a **trust score** of High, Medium or Low. High means Teal found no concerns. Use Medium and Low to decide which documents your team should review. If a document has no score, review it manually.
 
+With the API, also read `trust_analysis_status`. If it's `limited` or missing, Teal may not have run every check, so review the document manually even if its score is High.
+
 A trust score is about the document. Also check that it belongs to your applicant. See [Before you decide](/data#before-you-decide).
 
 ## Key decisions

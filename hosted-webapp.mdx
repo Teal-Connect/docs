@@ -124,6 +124,8 @@ You can show the hosted webapp in an iframe. Your page then has to pass the appl
 
 The iframe doesn't redirect at the end, so use `teal:journey_outcome` to take the applicant to your next step. HMRC can't open inside an iframe, so it opens in a new window.
 
+**Testing on your own computer?** In the sandbox, you can embed it in a page on `localhost` without setting a return address. Set `allow_loopback_embed` to `true` with [`PATCH /configuration`](/api-reference/configuration/update), and leave `?callback_url=` out of the iframe address.
+
   </Accordion>
   <Accordion title="API settings">
 

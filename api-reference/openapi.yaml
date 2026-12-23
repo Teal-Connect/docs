@@ -2517,6 +2517,11 @@ components:
       description: The document's trust score. High is good. Pay that didn't come from a document doesn't have one.
       enum: [Low, Medium, High]
       example: High
+    TrustAnalysisStatus:
+      type: string
+      description: "Whether Teal could run every check. `completed` means it could. `limited` means it couldn't, so review the document manually, whatever its score. `verified_source` means the pay came from a payroll provider, so there's no document to check. Left out when Teal doesn't know. Treat that like `limited`."
+      enum: [completed, limited, verified_source]
+      example: completed
     PaginationWithOrderedBy:
       type: object
       allOf:
@@ -2721,6 +2726,11 @@ components:
           type: string
           description: Your callback URL. The applicant is redirected to it after they complete the hosted webapp
           example: https://app.client.com/callback
+        allow_loopback_embed:
+          type: boolean
+          default: false
+          description: "Sandbox only. Lets you embed the hosted webapp in a page on your own computer, such as `http://localhost:3000`, while you build. Setting it to `true` in production returns `400`."
+          example: false
         recurring_checks_enabled:
           type: boolean
           description: Determines if recurring checks are enabled client-wide
@@ -3005,6 +3015,10 @@ components:
           example: "payslip"
         uploaded_at:
           "$ref": "#/components/schemas/Date"
+        trust_score:
+          "$ref": "#/components/schemas/TrustScore"
+        trust_analysis_status:
+          "$ref": "#/components/schemas/TrustAnalysisStatus"
     EntriesPayslipsPresignRequest:
       type: object
       required: [files]
@@ -3236,6 +3250,10 @@ components:
           description: "Teal's confidence that this is a bank statement, from 0 to 1. It isn't a trust score, and doesn't mean the statement is genuine."
           nullable: true
           example: 0.95
+        trust_score:
+          "$ref": "#/components/schemas/TrustScore"
+        trust_analysis_status:
+          "$ref": "#/components/schemas/TrustAnalysisStatus"
     BankStatementAccountInformation:
       type: object
       description: Account holder and bank details extracted from the bank statement
@@ -3454,7 +3472,7 @@ components:
           type: object
           description: How the details were read, and the trust result for the PDF. Left out when there is nothing recorded.
           nullable: true
-          required: [source, trust_score]
+          required: [source]
           properties:
             source:
               type: string
@@ -3463,6 +3481,8 @@ components:
               example: DOC_SCAN
             trust_score:
               "$ref": "#/components/schemas/TrustScore"
+            trust_analysis_status:
+              "$ref": "#/components/schemas/TrustAnalysisStatus"
     DocScanError:
       type: object
       required: [error]
@@ -3753,6 +3773,8 @@ components:
         trust_score:
           "$ref": "#/components/schemas/TrustScore"
           nullable: true
+        trust_analysis_status:
+          "$ref": "#/components/schemas/TrustAnalysisStatus"
         source:
           type: string
           description: The source of the payroll data
@@ -3929,17 +3951,17 @@ components:
         pay_date:
           type: string
           nullable: true
-          description: The date the applicant was paid. An ISO 8601 date, sometimes with a time, so use the first 10 characters.
+          description: The date the applicant was paid. An ISO 8601 date, sometimes with a time, so use the first 10 characters. Null when an uploaded payslip has no pay date Teal can read.
           example: "2023-05-27"
         pay_interval_start:
           type: string
           nullable: true
-          description: The first day the payment covers. An ISO 8601 date, sometimes with a time, so use the first 10 characters.
+          description: The first day the payment covers. An ISO 8601 date, sometimes with a time, so use the first 10 characters. For an uploaded payslip, it's the date printed on it, so it may not be the first of the month.
           example: "2023-05-01"
         pay_interval_end:
           type: string
           nullable: true
-          description: The last day the payment covers. An ISO 8601 date, sometimes with a time, so use the first 10 characters.
+          description: The last day the payment covers. An ISO 8601 date, sometimes with a time, so use the first 10 characters. For an uploaded payslip, it's the date printed on it, so it may not be the last of the month.
           example: "2023-05-31"
         pay_frequency:
           type: string
@@ -3970,7 +3992,8 @@ components:
           example: "2500.00"
         base_salary:
           type: string
-          description: The base salary
+          nullable: true
+          description: The base salary. Null when an uploaded payslip doesn't show it separately.
           example: "3000.00"
         bonus:
           type: string
