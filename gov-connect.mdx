@@ -101,7 +101,7 @@ HMRC doesn't provide individual payments. If you need every month, use payroll o
   </Accordion>
   <Accordion title="When figures change">
 
-HMRC figures can change during the year. Each time you request the latest figures, you get a new result for each tax year, even if nothing has changed, and the earlier ones stay in the list. Use the one with the latest `created_at` for each account and tax year. Don't add them together.
+HMRC figures can change during the year. If a tax year's figures have changed when you request them again, you get another result for that year, and the earlier one stays in the list. A year that hasn't changed still has one result, with a new `created_at`. Use the one with the latest `created_at` for each account and tax year. Don't add them together.
 
 If an applicant connects to HMRC again, you get a new `account_id` and the same tax years a second time. Keep only the latest. An applicant who's both employed and self-employed connects once for each, so keep both of those.
 

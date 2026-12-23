@@ -2042,7 +2042,7 @@ paths:
               schema:
                 "$ref": "#/components/schemas/GovConnectResult"
         "201":
-          description: HMRC returned income, even if it's the same as before. Each call adds another result for each tax year. Read them with `GET /gov-connect/{user_id}`.
+          description: HMRC returned income, even if it's the same as before. A tax year whose figures have changed gets another result. Read them with `GET /gov-connect/{user_id}`.
           content:
             application/json:
               schema:

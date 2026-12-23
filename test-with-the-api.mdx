@@ -506,7 +506,7 @@ curl --request POST \
   --data '{ "account_id": "<account_id>" }'
 ```
 
-The response is `201` if HMRC returned any income, even if nothing has changed, or `200` if it returned none. Each `201` adds another result for each tax year. The response only has a count, `income_submissions_count`, so read the income again and use the latest.
+The response is `201` if HMRC returned any income, even if nothing has changed, or `200` if it returned none. If a tax year's figures have changed, you get another result for that year. The response only has a count, `income_submissions_count`, so read the income again and use the latest.
 
 ## Read the pay
 
