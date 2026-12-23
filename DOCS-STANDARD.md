@@ -84,6 +84,7 @@ Use the words our product and website use. Don't invent new names.
 | check | verification, unless you're quoting the API or a screen |
 | direct match | instant match, background match |
 | trust score (High is good) | fraud score, risk score |
+| tax records (what Gov Connect returns, next to pay and employment) | HMRC income, as a label |
 | hosted webapp | WebUI, modal, hosted flow |
 | authorisation | consent |
 | infrastructure, API | platform |

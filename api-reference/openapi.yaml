@@ -2061,9 +2061,8 @@ paths:
     description:
       For a Gov Connect (HMRC) account, a call to the `/gov-connect/entries/connections`
       endpoint gets the latest income data from HMRC for that account and saves it.
-      Read it with
-      `GET /gov-connect/{user_id}` endpoint; the response only reports how many income
-      submissions were retrieved. The account must have been established via a
+      Read it with `GET /gov-connect/{user_id}`. The response only reports how many
+      income submissions were retrieved. The account must have been established via a
       Gov Connect connection (the `hmrc_untied` provider) and the user must have HMRC
       enabled and a valid authorisation.
     post:
