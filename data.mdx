@@ -38,11 +38,20 @@ The `source` tells you where it came from:
 
 <Note>Not every payroll provider holds every detail. If something is missing, it's empty or left out, so don't build on a field always being there.</Note>
 
+## Before you decide
+
+Teal gives you the evidence, and you make the decision. Before you approve someone, check that:
+
+- **It's the right person.** The name and date of birth in the result should match your applicant.
+- **You trust the documents.** Uploaded documents have a [trust score](/doc-scan#trust-scores). Have someone look at anything below High.
+- **The sources agree.** If you use the API, [`GET /users/{user_id}/trust`](/api-reference/users/trust) compares what each source and your own details say, in one place.
+
 ## What to keep in mind
 
 - **One person can have several jobs.** Group payments by employer before you add them up.
 - **People are paid at different times.** Check how often they're paid before you compare amounts.
 - **The number of months can vary.** You may get fewer than you asked for.
+- **Two products can find the same payment.** The Console and [`GET /payroll/{user_id}`](/api-reference/payroll/get) show exact matches once, so take your totals from there. Webhooks and the responses to other calls can repeat them.
 - **Don't add HMRC totals to pay.** They can cover the same job.
 
 ## Go deeper
@@ -106,7 +115,7 @@ If there are two results for the same account and tax year, use the one with the
   </Accordion>
   <Accordion title="Long lists">
 
-Results come newest first, 100 at a time. Use `limit` for up to 1,000 payments, and `offset` to get the next ones. `total_count` in the response tells you how many there are.
+Results come newest first, 100 at a time. Use `limit` for up to 1,000 payments, and `offset` to get the next ones. `total_count` in the response tells you how many there are. This covers the 1,000 payments Teal retrieved most recently for the applicant, which is more than enough for most people.
 
 You can also ask for one account, one retrieval, or what Teal retrieved between two dates. Those are the dates Teal retrieved the pay, not the pay dates. See the [API reference](/api-reference/payroll/get).
 

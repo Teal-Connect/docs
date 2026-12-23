@@ -1,14 +1,15 @@
 # Docs standard
 
-Our docs are for people. Follow this page whether you're a person, an agent or a script.
+Our docs are for people first, and clear enough for a client's AI agent to build from. Follow this page whether you're a person, an agent or a script.
 
 ## Who we write for
 
 - **Business:** wants to know what Teal does and what they'd need to do.
 - **PM and operations:** choose a setup and try it out.
-- **Developers:** integrate, test and go live.
+- **Developers:** understand how it fits together, integrate, test and go live.
+- **AI agents working for a client:** build the whole integration without having to guess.
 
-A business reader should be able to stop after the first few lines. A developer should be able to jump straight to the detail.
+A business reader should be able to stop after the first few lines. A developer should be able to jump straight to the detail. Agents need exact detail more than extra pages, so put it in the API reference and the developer pages, and keep the guides short.
 
 ## Where things go
 
@@ -16,17 +17,23 @@ The menu follows how Teal works, not who's reading.
 
 | Group | What belongs there |
 |---|---|
-| Get started | What Teal is, how a check works, and a first request |
-| Journeys | The main routes an applicant can take, each one started from the Console. Less common routes go in the list on Choose a journey |
-| Products | One page for each: Direct Connections, User Connections, Doc Scan, Gov Connect |
-| Ways to use Teal | Teal Console, hosted webapp, API |
-| In every check | What every product needs or returns: applicants, authorisations, results, webhooks |
-| Optional extras | What you can add to a check: recurring checks, affordability |
-| Test and go live | Sandbox, test personas, failures, go-live checklist |
+| Get started | What Teal is, and how a check works |
+| Products | One page for each: Direct Connections, User Connections, Doc Scan, Gov Connect. Add-ons (recurring checks, affordability) are in a submenu |
+| Ways to use Teal | Teal Console, hosted webapp, API. The Quickstart and Test with the API are in a submenu under Build with the API |
+| Run a check | What every check needs or returns: applicants, authorisations, results, webhooks, failures |
+| Test and go live | Sandbox, example journeys (in a submenu), test personas, go-live checklist |
 
-The API reference uses the same names for the groups it needs: Products, In every check and Optional extras. It adds Settings.
+The API reference follows the order of a check: Start a check, Products (with Add-ons in a submenu), Read the result, Settings. Name each endpoint page after what it does, as a verb and a thing: "Send a sign-in code", not "MFA".
 
-Not sure where something goes? Ask: does it bring in income (Products), does every check need it (In every check), or can you do without it (Optional extras)?
+Someone new to Teal should be able to read the menu from top to bottom and learn a little more with each page.
+
+### Does it belong here?
+
+Before you add a line, row, note or link, ask: **would someone reading this page need this here?** If not, move it to the page where they would, or leave it out.
+
+- A note about testing repeat checks doesn't belong on the go-live checklist. It belongs with recurring checks.
+- An optional feature doesn't need a row on every product page. Explain it once, on its own page.
+- "Go deeper" is for the next step on the same topic. It isn't a place for leftovers.
 
 ## How every guide is built
 
@@ -42,20 +49,44 @@ Steps in the Console go in the journey. Steps with the API go on the product pag
 
 Use `user-connections.mdx` as the model for a product page.
 
+## What every endpoint needs
+
+Developers and AI agents build from `api-reference/openapi.yaml`, so it has to be complete without a guide next to it.
+
+- **A clear name:** the summary matches the page title, with its own `operationId` and a tag for its menu group.
+- **Every field:** what it means, whether it's required, and whether it can be empty.
+- **Allowed values:** list them all, spelled exactly as the API returns them.
+- **Lists:** the default and highest `limit`.
+- **Errors:** every status it can return, what caused it and what to do next.
+- **Sending it twice:** say so if a second call isn't safe.
+- **Webhooks:** which event follows, if any, and an example of it.
+- **Examples:** realistic, made up, and the same as what the sandbox returns. NI numbers start with `QQ`.
+
+Check each one against the code, not against the old docs.
+
 ## Limits
 
 - **Page titles:** six words or fewer, no colon.
-- **Length:** about 600 words before tabs or collapsed content. The Sandbox guide is the exception, because developers use it to copy each call.
+- **Length:** about 600 words before tabs or collapsed content. Test with the API is the exception, because developers copy each call from it.
 - **Facts:** explain each one on one page. Other pages link to it.
 - **New pages:** only when no existing page fits, and a person agrees.
 
 ## Words
 
+Use the words our product and website use. Don't invent new names.
+
 | Use | Not |
 |---|---|
 | applicant | end user, borrower |
+| income and employment, wherever a page introduces what Teal does | income on its own |
+| Teal retrieves, gets or finds | Teal collects data |
+| payroll provider | payroll system |
+| check | verification, unless you're quoting the API or a screen |
+| direct match | instant match, background match |
+| trust score (High is good) | fraud score, risk score |
 | hosted webapp | WebUI, modal, hosted flow |
 | authorisation | consent |
+| infrastructure, API | platform |
 | Direct Connections, User Connections, Doc Scan, Gov Connect | other names for the sources |
 
 Quote on-screen labels and API values exactly, even when they use another word.
@@ -90,9 +121,9 @@ Update the page that already covers it. Don't add a section just because somethi
 |---|---|
 | Endpoint, field or error | API reference. Change a guide only if the reader must do something differently. |
 | Webhook event | Webhooks and the API reference |
-| Setting | The page for the product or extra it controls, and the API reference |
+| Setting | The page for the product or add-on it controls, and the API reference |
 | Recommended settings in the Console | The table on Teal Console |
-| Applicant journey | Its page in Journeys if it's one of the six. If not, the list of less common ones on Choose a journey |
+| Applicant journey | Its page in Example journeys if it's one of the six. If not, the list of less common ones on the Example journeys page |
 | Provider | The page for that product |
 | Test persona | The index on Test personas. Give it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |
@@ -106,7 +137,10 @@ Scripts write to the API reference and the test persona index only. A person wri
 
 - Draft notices, internal environment names, or links to private repositories.
 - Real customer data, credentials or working API keys.
-- How our checks detect fraud.
+- How our checks detect fraud: what they look for, their names, or what sets a score.
+- How Teal connects to a payroll provider, or which ones it connects to directly.
+- Percentages for coverage or match rates.
+- Anything that would help someone fake a check or attack Teal. If you're not sure, ask before it goes in a pull request.
 
 This repository is public, so the same applies to pull requests and comments.
 
@@ -114,8 +148,9 @@ This repository is public, so the same applies to pull requests and comments.
 
 **Must pass**
 - [ ] The facts match the latest code, and the pull request says which commit you checked.
-- [ ] The change is on the right page and doesn't explain something another page already covers.
+- [ ] The change is on the right page, a reader of that page needs it there, and it doesn't explain something another page already covers.
 - [ ] Titles, length, words, screenshots and test personas follow this standard.
+- [ ] Every endpoint you changed has everything in "What every endpoint needs".
 - [ ] Nothing from "Never publish" is included.
 - [ ] `mint validate` and `mint broken-links` pass, and you've looked at the page in the preview.
 

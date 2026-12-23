@@ -114,7 +114,7 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 **List the options.** [`GET /providers`](/api-reference/providers/list) returns the employers and payroll providers to show.
 
 - `extra_login_params` lists anything a provider needs besides a username and password. Dayforce, for example, needs a company name.
-- If `is_oauth2` is true, the applicant signs in on the provider's own page. Send them to the `authorization_url` you get from [`POST /accounts`](/api-reference/accounts/create).
+- If `is_oauth2` is true, the applicant signs in on the provider's own page. Follow the steps below instead of asking for a password.
 
 **Ask for the code.** When the status is `MfaRequired`, `mfa_method.type` tells you what to ask for:
 
@@ -126,6 +126,15 @@ Meet **Sara Chen-Morgan**: employed and paid monthly, but not found by Direct Co
 | `Text` | The answer to the question in `message` |
 
 Send the answer to [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mfa).
+
+**Use the provider's own page.** When `is_oauth2` is true:
+
+1. Send [`POST /accounts`](/api-reference/accounts/create) without a username or password. The status is `Pending`.
+2. Send the applicant to the `authorization_url` in the response.
+3. They come back to your `client_callback_url`, with `user_id`, `account_id` and `provider` added. If it didn't work, `error` is added too.
+4. Wait for the `user-payroll-submitted` [webhook](/api-reference/webhooks). The account becomes `Authorised` a little before the pay is ready.
+
+If the sign-in works but there's no pay, you don't get a webhook. Decide how long you'll wait, then offer another product.
 
   </Accordion>
   <Accordion title="API settings">
@@ -142,4 +151,4 @@ Send `payroll_period_months` every time you create a user, because it's required
   </Accordion>
 </AccordionGroup>
 
-For more test applicants, see the [test personas](/journeys/personas). To use it with other products, [choose a journey](/journeys/overview).
+For more test applicants, see the [test personas](/journeys/personas). To use it with other products, see the [example journeys](/journeys/overview).

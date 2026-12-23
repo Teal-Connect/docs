@@ -116,6 +116,25 @@ With your own screens, you decide when a check is complete, because only you kno
 If you use the hosted webapp, see [Know when they've finished](/hosted-webapp#know-when-they-ve-finished).
 
   </Accordion>
+  <Accordion title="Timeouts and trying again">
+
+Some calls wait for a payroll provider or HMRC. Allow at least two minutes for `POST /accounts`, the sign-in code and a direct match before you give up. Most other calls answer much faster.
+
+If a call times out, it may still have worked. Here's what happens if you send it again:
+
+| Call | The second time |
+|---|---|
+| Any `GET` | Safe |
+| `POST /users` | `409` if the first call worked. You can find the applicant with [`GET /users`](/api-reference/users/list) |
+| `POST /accounts/direct-connections` | Safe. It searches again, and sends the webhook again if it finds pay |
+| `POST /accounts` | A second account if the first call worked. Look at [`GET /accounts`](/api-reference/accounts/list) first. Too many wrong passwords can also lock the applicant's payroll account |
+| `PUT /accounts/{account_id}/mfa` | Codes usually work once. Look at the account's status first |
+| `PUT /authorisations/{authorisation_id}/revoke` | `400`, because it's already revoked |
+| Any `DELETE` | `404`, because it's already gone |
+
+So you may get more than one webhook about the same pay. Use the `user_id` to find the applicant, then read the latest result.
+
+  </Accordion>
   <Accordion title="Errors">
 
 Every error has the same shape. `errors` lists everything that was wrong, so you can fix it in one go.
@@ -132,10 +151,10 @@ Some errors also have a `code`, such as `hmrc_nino_dob_invalid`. If you contact 
 | Status | What it means | What to do |
 |---|---|---|
 | `400` | Something in the request is wrong, or the product is turned off | Read `errors` and fix the request |
-| `401` | The payroll sign-in or code was refused, if you were sending one. Otherwise, the API key or token is missing or wrong | Ask the applicant to try again, or check the key |
+| `401` | The payroll sign-in or code was refused, if you were sending one. Otherwise, the API key or token is missing or wrong | If you were sending a sign-in, test your key with [`GET /configuration`](/api-reference/configuration/get). If the key works, ask the applicant to try again |
 | `403` | The applicant hasn't given a valid authorisation | Ask for it again |
 | `404` | It doesn't exist | Check the ID |
-| `409` | It already exists | Use the existing one, or change your reference |
+| `409` | It already exists | Use the existing one, or change your reference. The response doesn't include the existing one, so always save the `user_id` |
 | `422` | The details are valid but couldn't be matched | Ask the applicant to check them |
 | `500`, `502`, `503` | Teal or a provider has a problem | Try again later, or offer another product. If you were sending a code, it may have been too late, so start the sign-in again |
 

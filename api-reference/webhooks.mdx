@@ -14,15 +14,15 @@ You need a developer to receive them. If your team only uses the Console, you do
 | `user-payroll-submitted` | New pay arrives from Direct Connections or User Connections, including recurring checks |
 | `user-gov-connect-data-submitted` | New HMRC income arrives |
 | `user-bank-statement-submitted` | At least one bank statement has been read |
-| `user-journey-confirmed` | The applicant clicks **Confirm and share** in the hosted webapp. Sent once |
+| `user-journey-confirmed` | The applicant clicks **Confirm and share** in the hosted webapp. Sent once for each applicant |
 | `user-verification-state-changed` | The applicant moves to a different stage of the hosted webapp |
 
-**To know when an applicant has finished,** use `user-journey-confirmed`. Pay can arrive before they finish, and more than once.
+**To know when an applicant has finished,** use `user-journey-confirmed`. Pay can arrive before they finish, and more than once. If the same person applies again, create a new applicant, because this event isn't sent a second time.
 
 These don't send a webhook:
 
 - **Uploaded payslips, P45s, P60s and Universal Credit statements.** The response to the upload has the result. If the applicant uploads in the hosted webapp, wait for `user-journey-confirmed`, then read the result.
-- **A connection that finds nothing or doesn't work.** See [When a check fails](/when-a-check-fails). If the applicant still finishes in the hosted webapp, you get `user-journey-confirmed` with `no-income-found`.
+- **A connection that finds nothing or doesn't work.** This includes a [recurring check](/recurring-checks) that stops working. See [When a check fails](/when-a-check-fails). If the applicant still finishes in the hosted webapp, you get `user-journey-confirmed` with `no-income-found`.
 
 ## What you need to decide
 
@@ -72,7 +72,7 @@ curl --request POST \
   </Tab>
 </Tabs>
 
-Answer within 30 seconds, and do any slow work afterwards. Teal doesn't follow redirects.
+Answer with a `2xx` within 10 seconds, and do any slow work afterwards. Teal doesn't follow redirects.
 
 To test without building anything, use an address from [webhook.site](https://webhook.site/), then run a check with a [test persona](/journeys/personas). Only do this in the sandbox.
 
@@ -80,125 +80,78 @@ To test without building anything, use an address from [webhook.site](https://we
 
 If you set a `signing_secret`, each message has a signature in the `X-Teal-Signature` header. Work out the signature yourself, and only trust the message if they match.
 
-The signature is an HMAC-SHA512 of the message body, written as hex. Use the body exactly as it arrived, before you parse or decrypt it.
+The signature is an HMAC-SHA512 of the message body, written as hex. Three things to get right:
+
+- **Use the body exactly as it arrived,** before you parse or decrypt it.
+- **Ignore upper and lower case.** The header is in capital letters, and most libraries write hex in small ones.
+- **Use a comparison made for signatures,** like the ones in these examples. A plain `==` can leak information to an attacker.
 
 <CodeGroup>
 
 ```javascript JS
 const crypto = require('crypto');
 
-// The signature as "X-Teal-Signature" header
-const receivedTealSignature = '...'; 
-const client_secret = 'my little secret';
-const requestBody = '...'; // Your request body here
-
-// Make sure to use the raw requestBody when validating the signature.
-var signature = crypto
-  .createHmac('sha512', client_secret)
-  .update(requestBody)
-  .digest('hex');
-
-if (receivedTealSignature === signature) {
-    console.log('Signature is valid');
-} else {
-    console.log('Signature is invalid');
+// rawBody: the request body as a Buffer, before any JSON parsing
+function isFromTeal(rawBody, signatureHeader, signingSecret) {
+  if (!signatureHeader) return false;
+  const expected = crypto.createHmac('sha512', signingSecret).update(rawBody).digest();
+  const received = Buffer.from(signatureHeader, 'hex');
+  return received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
 ```
 
 ```python Python
-import hmac
 import hashlib
+import hmac
 
-receivedTealSignature = '...'  # The signature as "X-Teal-Signature" header
-client_secret = 'my little secret'
-requestBody = '...'  # Your request body here
-
-# Make sure to use the raw requestBody when validating the signature.
-signature = hmac.new(
-  client_secret.encode(),
-  msg=requestBody.encode(),
-  digestmod=hashlib.sha512
-).hexdigest()
-
-if receivedTealSignature == signature:
-    print('Signature is valid')
-else:
-    print('Signature is invalid')
+# raw_body: the request body as bytes, before any JSON parsing
+def is_from_teal(raw_body: bytes, signature_header: str, signing_secret: str) -> bool:
+    if not signature_header:
+        return False
+    expected = hmac.new(signing_secret.encode(), raw_body, hashlib.sha512).hexdigest()
+    return hmac.compare_digest(expected.encode(), signature_header.lower().encode())
 ```
 
 ```java Java
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
 
-public class Main {
-    public static void main(String[] args) throws Exception {
-
-        // The signature as "X-Teal-Signature" header
-        String receivedTealSignature = "...";
-        String client_secret = "my little secret";
-        String requestBody = "...";  // Your request body here
-
-        // Make sure to use the raw requestBody when validating the signature.
-        Mac sha512_HMAC = Mac.getInstance("HmacSHA512");
-        SecretKeySpec secret_key = new SecretKeySpec(
-          client_secret.getBytes(StandardCharsets.UTF_8),
-          "HmacSHA512"
+public class TealSignature {
+    // rawBody: the request body as bytes, before any JSON parsing
+    public static boolean isFromTeal(byte[] rawBody, String signatureHeader, String signingSecret) throws Exception {
+        if (signatureHeader == null) return false;
+        Mac mac = Mac.getInstance("HmacSHA512");
+        mac.init(new SecretKeySpec(signingSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA512"));
+        StringBuilder expected = new StringBuilder();
+        for (byte b : mac.doFinal(rawBody)) expected.append(String.format("%02x", b));
+        return MessageDigest.isEqual(
+            expected.toString().getBytes(StandardCharsets.UTF_8),
+            signatureHeader.toLowerCase().getBytes(StandardCharsets.UTF_8)
         );
-        sha512_HMAC.init(secret_key);
-
-        byte[] hash = sha512_HMAC
-        .doFinal(requestBody.getBytes(StandardCharsets.UTF_8));
-        StringBuilder sb = new StringBuilder(hash.length * 2);
-        for(byte b : hash) {
-            sb.append(String.format("%02x", b));
-        }
-        String signature = sb.toString();
-
-        if (receivedTealSignature.equals(signature)) {
-            System.out.println("Signature is valid");
-        } else {
-            System.out.println("Signature is invalid");
-        }
     }
 }
 ```
 
 ```kotlin Kotlin
+import java.security.MessageDigest
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
-import java.nio.charset.StandardCharsets
-import java.security.InvalidKeyException
-import java.security.NoSuchAlgorithmException
 
- // The signature as "X-Teal-Signature" header
-val receivedTealSignature = "..." 
-val client_secret = "my little secret"
-val requestBody = "..."  // Your request body here
-
-// Make sure to use the raw requestBody when validating the signature.
-val sha512_HMAC = Mac.getInstance("HmacSHA512")
-val secret_key = SecretKeySpec(
-  client_secret.toByteArray(StandardCharsets.UTF_8),
-  "HmacSHA512"
-)
-sha512_HMAC.init(secret_key)
-
-val hash = sha512_HMAC
-    .doFinal(requestBody.toByteArray(StandardCharsets.UTF_8))
-val signature = hash.joinToString("") { "%02x".format(it) }
-
-if (receivedTealSignature == signature) {
-    println("Signature is valid")
-} else {
-    println("Signature is invalid")
+// rawBody: the request body as bytes, before any JSON parsing
+fun isFromTeal(rawBody: ByteArray, signatureHeader: String?, signingSecret: String): Boolean {
+    if (signatureHeader == null) return false
+    val mac = Mac.getInstance("HmacSHA512")
+    mac.init(SecretKeySpec(signingSecret.toByteArray(), "HmacSHA512"))
+    val expected = mac.doFinal(rawBody).joinToString("") { "%02x".format(it) }
+    return MessageDigest.isEqual(expected.toByteArray(), signatureHeader.lowercase().toByteArray())
 }
-
 ```
 
 </CodeGroup>
+
+Once the signature matches, also check the `timestamp` in the message. Ignore messages that are more than a few minutes old, or that you've already handled, so nobody can send you an old one again.
 
 ## Go deeper
 
@@ -238,7 +191,7 @@ Without the data, you get the fields above `payload`. This example has `include_
           },
           "email": "jane.doe@example.com",
           "phone": "+1234567890",
-          "NI_number": "AB123456C"
+          "NI_number": "QQ123456C"
         },
         "employment_information": {
           "employer_name": "Acme Corp",
@@ -307,6 +260,40 @@ Without the data, you get the fields above `payload`. This example has `include_
 ```
 
   </Accordion>
+  <Accordion title="Example: new HMRC income">
+
+This example has `include_payload` on. It's shortened to one tax year. See [Results](/data) for the format.
+
+```json
+{
+  "event": "user-gov-connect-data-submitted",
+  "user_id": "e9b7676b-f107-429c-8d17-cf3fd1362fd3",
+  "entry_id": "1b2c3d4e-5f6a-7b8c-9d0e-1f2a3b4c5d6e",
+  "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+  "timestamp": "2026-12-07T16:34:29.353Z",
+  "payload": {
+    "entry_id": "1b2c3d4e-5f6a-7b8c-9d0e-1f2a3b4c5d6e",
+    "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+    "gov_connect_submissions": [
+      {
+        "tax_year": "2026-2027",
+        "employments": [
+          {
+            "employment": { "employer_name": "Northwind Test Logistics Ltd" },
+            "income": {
+              "tax_year": "2026-2027",
+              "taxable_income": "17400.00",
+              "tax_paid": "2435.00"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+  </Accordion>
   <Accordion title="Example: the applicant has finished">
 
 ```json
@@ -318,7 +305,7 @@ Without the data, you get the fields above `payload`. This example has `include_
 }
 ```
 
-`outcome` is `verified`, or `no-income-found` if they finished without any income. There's no message if they leave early or a connection fails.
+`outcome` is `verified` if income was found, or `no-income-found` if they finished without any. `verified` isn't an approval: [check the result](/data#before-you-decide) first. There's no message if they leave early or a connection fails.
 
   </Accordion>
   <Accordion title="Example: the applicant has moved on">
@@ -409,10 +396,10 @@ Use the `signing_secret` `mysecret` and this message. It's one line, with nothin
 {"event": "user-payroll-submitted", "user_id": "4708334c-70b3-437d-8e46-91ff5c9a8d7d", "timestamp": "2024-04-04T12:00:00.00Z"}
 ```
 
-The signature is:
+Teal would send this signature. In small letters, it's the same signature:
 
 ```
-a30540779107a19069257432b775b74b16b32214616638fae2e6027a41a3f2dfb08f44daf3862c335d08fb83501fc769f73d49a1cb137f96f31c6a7db412c197
+A30540779107A19069257432B775B74B16B32214616638FAE2E6027A41A3F2DFB08F44DAF3862C335D08FB83501FC769F73D49A1CB137F96F31C6A7DB412C197
 ```
 
   </Accordion>
@@ -485,7 +472,7 @@ println("Encryption Key: $encryptionKeyBase64")
 
 </CodeGroup>
 
-Teal encrypts with AES/GCM/NoPadding. The encrypted message is the request body, and the `X-Teal-Encryption-IV` header has the initialisation vector, in Base64. If you also use a signature, check it before you decrypt.
+Teal encrypts with AES/GCM/NoPadding. The encrypted message is the request body, and the `X-Teal-Encryption-IV` header has the initialisation vector, in Base64. If you also use a signature, check it before you decrypt. The decrypted message can contain personal details, so don't write it to your logs.
 
 <CodeGroup>
 
@@ -514,10 +501,9 @@ function decrypt(
             decrypted = Buffer.concat([decrypted, final]);
         }
 
-        const payload = JSON.parse(decrypted.toString('utf8'));
-        console.log('Decrypted payload:', payload);
+        return JSON.parse(decrypted.toString('utf8'));
     } catch (error) {
-        console.error('Decryption failed:', error);
+        throw new Error('Decryption failed');
     }
 }
 
@@ -539,26 +525,18 @@ def decrypt(
     encryption_key_base64: str
 ) -> dict:
     encryption_key = base64.b64decode(encryption_key_base64)
-    print(f"Key length: {len(encryption_key)} bytes")
     iv = base64.b64decode(iv_base64)
-    print(f"IV length: {len(iv)} bytes")
 
     encrypted_data = base64.b64decode(encrypted_base64)
-    print(f"Encrypted data length: {len(encrypted_data)} bytes")
 
     auth_tag = encrypted_data[-16:]
     ciphertext = encrypted_data[:-16]
-    print(f"Auth tag length: {len(auth_tag)} bytes")
-    print(f"Ciphertext length: {len(ciphertext)} bytes")
 
     cipher = AES.new(encryption_key, AES.MODE_GCM, nonce=iv)
 
     decrypted_data = cipher.decrypt_and_verify(ciphertext, auth_tag)
 
-    payload = json.loads(decrypted_data.decode('utf-8'))
-    print("Decryption successful!")
-    print(f"Decrypted payload: {payload}")
-    return payload
+    return json.loads(decrypted_data.decode('utf-8'))
 
 if __name__ == "__main__":
     decrypt(

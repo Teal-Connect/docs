@@ -113,6 +113,8 @@ The applicant sees "Something went wrong. We couldn't load the next step." **Try
 
 Teal sends each webhook once and doesn't try again. If you're expecting income and haven't heard, read the result with [`GET /payroll/{user_id}`](/api-reference/payroll/get) or [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get).
 
+You can't ask for a missed `user-journey-confirmed` again. If you send applicants back to your site, use their [return](/hosted-webapp#what-your-return-address-receives) as a second sign that they've finished.
+
   </Accordion>
 </AccordionGroup>
 

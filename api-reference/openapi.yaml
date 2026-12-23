@@ -1,8 +1,8 @@
 ---
 openapi: 3.0.1
 info:
-  title: Payroll API
-  description: A full flagged payroll api provided by Teal
+  title: Teal Income API
+  description: Verify an applicant's income and employment. Create a user, record their authorisation, use one or more products, then read the result. Guides are at https://docs.goteal.co
   version: 1.0.0
 servers:
   - url: https://api.sandbox.goteal.co
@@ -11,13 +11,14 @@ servers:
     description: Production server
 security:
   - ApiKeyAuth: []
-  - MemberBearerAuth: []
 paths:
   "/users":
     description: A User represents the applicants that
       give authorised access and/or upload their payslips to our API.
     post:
-      summary: Creates a user.
+      operationId: createUser
+      tags: ["Applicants"]
+      summary: "Create a user"
       requestBody:
         required: true
         content:
@@ -39,27 +40,29 @@ paths:
           "$ref": "#/components/responses/ConflictedResource"
 
     get:
-      summary: List all users.
+      operationId: listUsers
+      tags: ["Applicants"]
+      summary: "List users"
       parameters:
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
-            maximum: 100
-            default: 20
+            maximum: 500
+            default: 100
       responses:
         "200":
           description: OK
@@ -82,7 +85,9 @@ paths:
     description: A User represents the applicants that give
       authorised access and/or upload their payslips to our API.
     get:
-      summary: Returns a user.
+      operationId: getUser
+      tags: ["Applicants"]
+      summary: "Get a user"
       parameters:
         - in: path
           name: user_id
@@ -102,8 +107,10 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
     patch:
-      description: Update a user and its config. If a field is sent as null then it is considered an unset or removal.
-      summary: Updates a user.
+      operationId: updateUser
+      tags: ["Applicants"]
+      summary: "Update a user"
+      description: Send all the user's details, not only the ones that change. If you leave out `ni_number`, `ext_id` or `email`, it's removed. Products and recurring check settings stay as they are if you leave them out or send null.
       parameters:
         - in: path
           name: user_id
@@ -131,7 +138,9 @@ paths:
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
     delete:
-      summary: Deletes a user along with all the files, accounts, entries and payroll submission associated with it.
+      operationId: deleteUser
+      tags: ["Applicants"]
+      summary: "Delete a user"
       parameters:
         - in: path
           name: user_id
@@ -151,7 +160,9 @@ paths:
       It shows where facts agree or disagree across sources and the lender's own input,
       next to each document's trust score. It has no overall score; the lender decides.
     get:
-      summary: Returns a user's trust.
+      operationId: getUserTrust
+      tags: ["Income and employment"]
+      summary: "Get a user's trust analysis"
       description: Computed on every request from the user's latest data, edits and
         deletions; `generated_at` says when. Payroll, HMRC, P45, P60 and Universal Credit
         data behind a revoked authorisation is not used. New `category`, `fact` and source values may be added
@@ -178,44 +189,38 @@ paths:
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
   "/users/recurring":
-    description: List users that are either eligible or ineliegible for recurring paroll checks
+    description: Lists users by whether they will be checked again.
     get:
+      operationId: listRecurringUsers
+      tags: ["Add-ons"]
+      summary: "List users with recurring checks"
       parameters:
         - name: recurring_enabled
           in: query
-          description: Filter on users that are eligible for recurring checks, and those that are not
+          description: "`true` for users who will be checked again, `false` for those who won't"
           required: false
           schema:
             type: boolean
             default: true
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
             maximum: 500
-            default: 500
-        - name: type
-          in: query
-          description: Filter by document type
-          required: false
-          schema:
-            type: string
-            enum:
-              - Payslip
-              - Bank Statement
+            default: 100
       responses:
         "200":
           description: OK
@@ -236,7 +241,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/user-tokens":
     post:
-      summary: Generate a link token for authentication in subsequent steps to a unique user ID.
+      operationId: createUserToken
+      tags: ["Applicants"]
+      summary: "Create a link and token"
       requestBody:
         required: true
         content:
@@ -261,7 +268,16 @@ paths:
       Accounts are the payroll provider and HMRC connections that users link to Teal,
       providing a stream of income and employment data
     post:
-      summary: Creates an account for the user e.g. a Xero account
+      operationId: connectAccount
+      tags: ["User Connections"]
+      summary: "Connect a payroll or HMRC account"
+      description: |
+        Connects a user to a payroll provider or HMRC, and starts retrieving their income.
+
+        - **Username and password:** the account is `Authorised`, or `MfaRequired` if the provider wants a code. Send the code with `PUT /accounts/{account_id}/mfa`.
+        - **HMRC, and providers with `is_oauth2`:** don't send a password. The account is `Pending` until the user signs in at `authorization_url`.
+
+        Every successful call creates a new account. If a call times out, look at `GET /accounts` before you send it again.
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       requestBody:
@@ -300,7 +316,7 @@ paths:
                     properties:
                       authorization_url:
                         type: string
-                        description: Authrorization url for provider using OAUTH2
+                        description: Where to send the applicant to sign in, for HMRC and providers with `is_oauth2`
                         example: https://provider/authenticate?redirect_url=https://api.teal.com/auth&state=state&scope=read
                   - type: object
                     properties:
@@ -310,8 +326,18 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "422":
+          "$ref": "#/components/responses/DetailsNotMatched"
+        "500":
+          "$ref": "#/components/responses/ServerError"
+        "502":
+          "$ref": "#/components/responses/ProviderError"
     get:
-      summary: Returns all accounts for the user (e.g. Xero accounts)
+      operationId: listAccounts
+      tags: ["Accounts"]
+      summary: "List accounts"
       parameters:
         - in: query
           name: user_id
@@ -321,22 +347,22 @@ paths:
           description: ID of the user to get accounts for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
-            maximum: 1000
+            maximum: 500
             default: 500
       responses:
         "200":
@@ -360,7 +386,9 @@ paths:
     description:
       Return accounts that are applicable for recurring checks for a given user
     get:
-      summary: Returns all recurring accounts for the user
+      operationId: listRecurringAccounts
+      tags: ["Add-ons"]
+      summary: "List accounts with recurring checks"
       parameters:
         - in: query
           name: user_id
@@ -370,16 +398,16 @@ paths:
           description: ID of the user to get accounts for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -411,7 +439,9 @@ paths:
       Accounts are the payroll provider and HMRC connections that users link to Teal,
       providing a stream of income and employment data
     delete:
-      summary: Deletes an account for the user (e.g. a Xero account)
+      operationId: deleteAccount
+      tags: ["Accounts"]
+      summary: "Delete an account"
       parameters:
         - in: path
           name: account_id
@@ -435,7 +465,9 @@ paths:
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
     get:
-      summary: Retrieve an account with an account ID
+      operationId: getAccount
+      tags: ["Accounts"]
+      summary: "Get an account"
       parameters:
         - in: path
           name: account_id
@@ -445,7 +477,7 @@ paths:
           description: ID of the account to retrieve
       responses:
         "200":
-          description: Succesfully retrieved account
+          description: The account
           content:
             application/json:
               schema:
@@ -458,7 +490,9 @@ paths:
   "/accounts/{account_id}/mfa":
     description: Submit an MFA response to complete account authentication after an MFA challenge is returned during account creation.
     put:
-      summary: Submit an MFA response for an account
+      operationId: sendSignInCode
+      tags: ["User Connections"]
+      summary: "Send a sign-in code"
       parameters:
         - in: path
           name: account_id
@@ -489,14 +523,21 @@ paths:
         "400":
           "$ref": "#/components/responses/BadRequest"
         "401":
-          "$ref": "#/components/responses/UnauthorizedBearer"
+          "$ref": "#/components/responses/UnauthorizedApiKey"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/ServerError"
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
   "/accounts/direct-connections":
     post:
-      summary: Creates a direct connection for a user.
+      operationId: searchDirectMatch
+      tags: ["Direct Connections"]
+      summary: "Search for a direct match"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
+      description: Searches for the user's pay with payroll providers and returns it. No match is a `201` with an empty `payroll_submissions`. Each call that finds pay also sends the `user-payroll-submitted` webhook again.
       requestBody:
         required: true
         content:
@@ -509,6 +550,10 @@ paths:
                   type: string
                   description: The id of the user
                   example: 95a0e70b-fe02-4f47-aef9-2efff279df71
+                ni_number:
+                  type: string
+                  description: Optional. Adds an NI number if the user doesn't have one, and saves it. Returns `400` if asking for an NI number is turned off in your settings.
+                  example: QQ123456C
       responses:
         "201":
           description: Created
@@ -528,9 +573,13 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
   "/payroll/entries":
     get:
-      summary: Returns all entries for a user account sorted desc by created_at
+      operationId: listPayrollEntries
+      tags: ["Income and employment"]
+      summary: "List payroll entries"
       parameters:
         - in: query
           name: user_id
@@ -540,29 +589,29 @@ paths:
           description: ID of the user to get entries for
         - name: account_id
           in: query
-          description: The offset to start at
+          description: Only return entries from this account
           required: false
           schema:
             type: string
             format: uuid
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
-            maximum: 100
+            maximum: 500
             default: 20
       responses:
         "200":
@@ -584,7 +633,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/payroll/entries/{entry_id}":
     delete:
-      summary: Deletes an entry for the user
+      operationId: deletePayrollEntry
+      tags: ["Income and employment"]
+      summary: "Delete a payroll entry"
       parameters:
         - in: path
           name: entry_id
@@ -610,7 +661,7 @@ paths:
   "/payroll/entries/connections":
     description:
       For an account, a call to the `/payroll/entries/connections` endpoint will query the
-      connection for data. This endpoint is for adhoc data retrieval for an account;
+      connection for data. Use it when you want new pay straight away;
       Teal also retrieves the payroll data for users in the hosted webapp as soon
       as a valid connection is established. This endpoint can be applied to any
       account, it does not matter if it was established via your own call to
@@ -619,7 +670,9 @@ paths:
       the `/payroll/{user_id}` endpoint. The response only reports how many payroll
       submissions were retrieved; it does not contain the payroll data itself.
     post:
-      summary: Connects a user account to a payroll provider
+      operationId: fetchLatestPay
+      tags: ["User Connections"]
+      summary: "Get the latest pay from an account"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       security:
@@ -654,9 +707,15 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "500":
+          "$ref": "#/components/responses/ServerError"
   "/payroll/entries/payslips/presign":
     post:
-      summary: Generate presigned URLs for payslip uploads
+      operationId: getPayslipUploadAddresses
+      tags: ["Doc Scan"]
+      summary: "Get payslip upload addresses"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
@@ -682,9 +741,13 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
   "/payroll/entries/payslips":
     post:
-      summary: Submit previously uploaded payslips for processing
+      operationId: submitPayslips
+      tags: ["Doc Scan"]
+      summary: "Submit payslips"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
@@ -710,8 +773,28 @@ paths:
             schema:
               "$ref": "#/components/schemas/EntriesPayslipsJsonRequestFileRequest"
       responses:
+        "200":
+          description: None of the files could be read as a payslip. `payslip_errors` says why.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  payroll_submissions:
+                    type: array
+                    items:
+                      "$ref": "#/components/schemas/PayrollSubmission"
+                  payslip_errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        error:
+                          type: string
+                        file_name:
+                          type: string
         "201":
-          description: Created
+          description: At least one payslip was read. Check `payslip_errors` for any that weren't.
           content:
             application/json:
               schema:
@@ -719,7 +802,7 @@ paths:
                   - "$ref": "#/components/schemas/PayrollData"
                   - properties:
                       payslip_errors:
-                        description: List of errors for payslips that passed validation but failed to upload
+                        description: Files that couldn't be read as a payslip, and why
                         type: array
                         items:
                           type: object
@@ -732,9 +815,13 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
   "/payroll/{user_id}":
     get:
-      summary: Returns all payroll from the system that the user has access to
+      operationId: getPay
+      tags: ["Income and employment"]
+      summary: "Get pay and employment"
       description: >-
         `payroll_submissions` are ordered by pay date, newest first. When a
         payslip has no pay date, its pay interval end (then start) is used;
@@ -749,16 +836,16 @@ paths:
           description: ID of the user to get payroll for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -768,27 +855,27 @@ paths:
             default: 100
         - name: account_id
           in: query
-          description: The account_id to fileter on
+          description: Only return pay from this account
           required: false
           schema:
             type: string
             format: uuid
         - name: entry_id
           in: query
-          description: The account_id to fileter on
+          description: Only return pay from this entry, which is one retrieval
           required: false
           schema:
             type: string
             format: uuid
         - name: document_external_id
           in: query
-          description: The document_external_id to fileter on
+          description: Only return pay from documents with this external ID
           required: false
           schema:
             type: string
         - name: created_after
           in: query
-          description: Filter out payroll dated before the given date
+          description: Only return pay that Teal retrieved after this time. This isn't the pay date
           required: false
           schema:
             type: string
@@ -796,7 +883,7 @@ paths:
             example: 2019-05-17T00:00:00.000Z
         - name: created_before
           in: query
-          description: Filter out payroll dated after the given date
+          description: Only return pay that Teal retrieved before this time. This isn't the pay date
           required: false
           schema:
             type: string
@@ -804,7 +891,7 @@ paths:
             example: 2019-05-17T00:00:00.000Z
       responses:
         "200":
-          description: Plant response
+          description: The user's pay, newest first
           content:
             application/json:
               schema:
@@ -827,7 +914,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/expenditure/{user_id}/ons":
     get:
-      summary: Returns monthly ONS V3.0 affordability estimates for a user
+      operationId: getOnsEstimate
+      tags: ["Add-ons"]
+      summary: "Get an ONS spending estimate"
       description: |
         Estimates cost of living and housing from the user's payroll periods,
         date of birth, and postcode using the Teal V3.0 ONS Family Spending
@@ -890,7 +979,9 @@ paths:
                   - payroll periods are missing
   "/documents/{document_id}":
     get:
-      summary: Returns all documents for a user entry
+      operationId: getDocument
+      tags: ["Documents"]
+      summary: "Get a document"
       parameters:
         - in: path
           name: document_id
@@ -916,7 +1007,9 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
     delete:
-      summary: Deletes a document by id
+      operationId: deleteDocument
+      tags: ["Documents"]
+      summary: "Delete a document"
       description: Deletes the document and, for scanned documents (P45, P60 or Universal Credit), the linked scan extract.
       parameters:
         - in: path
@@ -942,7 +1035,9 @@ paths:
           "$ref": "#/components/responses/ResourceNotFound"
   "/documents":
     get:
-      summary: List all documents for a user.
+      operationId: listDocuments
+      tags: ["Documents"]
+      summary: "List documents"
       parameters:
         - in: query
           name: user_id
@@ -952,7 +1047,7 @@ paths:
           description: ID of the user to get documents for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -961,7 +1056,7 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -1006,7 +1101,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/documents/bank-statements":
     put:
-      summary: Submit previously uploaded bank statements for processing
+      operationId: submitBankStatements
+      tags: ["Doc Scan"]
+      summary: "Submit bank statements"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
@@ -1082,7 +1179,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedBearer"
   "/documents/bank-statements/presign":
     put:
-      summary: Generate presigned URLs for bank statement uploads
+      operationId: getBankStatementUploadAddresses
+      tags: ["Doc Scan"]
+      summary: "Get bank statement upload addresses"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
@@ -1110,7 +1209,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedBearer"
   "/bankstatements/{user_id}":
     get:
-      summary: Returns all bank statement submissions for a user
+      operationId: getBankStatementResults
+      tags: ["Documents"]
+      summary: "Get bank statement results"
       description: |
         Retrieve paginated bank statement submissions for a given user.
         Each submission includes the extracted data (account information,
@@ -1125,7 +1226,7 @@ paths:
           description: ID of the user to get bank statements for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -1134,7 +1235,7 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -1178,7 +1279,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/doc-scan/presign":
     put:
-      summary: Generate presigned URLs for document scan uploads
+      operationId: getDocumentUploadAddresses
+      tags: ["Doc Scan"]
+      summary: "Get document upload addresses"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
@@ -1219,7 +1322,9 @@ paths:
                 "$ref": "#/components/schemas/Error"
   "/doc-scan":
     post:
-      summary: Submit previously uploaded documents for scanning and extraction
+      operationId: submitDocuments
+      tags: ["Doc Scan"]
+      summary: "Submit a P45, P60 or Universal Credit"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
@@ -1276,7 +1381,9 @@ paths:
                 "$ref": "#/components/schemas/Error"
   "/p45/{user_id}":
     get:
-      summary: Returns all P45 extracts for a user
+      operationId: getP45Results
+      tags: ["Documents"]
+      summary: "Get P45 results"
       description: |
         Retrieve paginated P45 scan extracts for a given user. Each document
         includes the extracted P45 data, the extraction
@@ -1294,7 +1401,7 @@ paths:
           description: ID of the user to get P45 extracts for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -1303,7 +1410,7 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -1349,7 +1456,9 @@ paths:
           "$ref": "#/components/responses/ResourceNotFound"
   "/p60/{user_id}":
     get:
-      summary: Returns all P60 extracts for a user
+      operationId: getP60Results
+      tags: ["Documents"]
+      summary: "Get P60 results"
       description: |
         Retrieve paginated P60 scan extracts for a given user. Each document
         includes the extracted P60 data, the extraction
@@ -1367,7 +1476,7 @@ paths:
           description: ID of the user to get P60 extracts for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -1376,7 +1485,7 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -1422,7 +1531,9 @@ paths:
           "$ref": "#/components/responses/ResourceNotFound"
   "/universal-credit/{user_id}":
     get:
-      summary: Returns all Universal Credit extracts for a user
+      operationId: getUniversalCreditResults
+      tags: ["Documents"]
+      summary: "Get Universal Credit results"
       description: |
         Retrieve paginated Universal Credit scan extracts for a given user.
         Each document includes the extracted Universal Credit data, the
@@ -1441,7 +1552,7 @@ paths:
           description: ID of the user to get Universal Credit extracts for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -1450,7 +1561,7 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -1496,7 +1607,9 @@ paths:
           "$ref": "#/components/responses/ResourceNotFound"
   "/webhooks":
     post:
-      summary: Creates a webhook.
+      operationId: createWebhook
+      tags: ["Webhooks"]
+      summary: "Create a webhook"
       requestBody:
         required: true
         content:
@@ -1515,26 +1628,28 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
     get:
-      summary: Lists all the webhooks
+      operationId: listWebhooks
+      tags: ["Webhooks"]
+      summary: "List webhooks"
       parameters:
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
-            maximum: 100
+            maximum: 200
             default: 20
       responses:
         "200":
@@ -1556,7 +1671,9 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/webhooks/{webhook_id}":
     get:
-      summary: Returns a webhook.
+      operationId: getWebhook
+      tags: ["Webhooks"]
+      summary: "Get a webhook"
       parameters:
         - in: path
           name: webhook_id
@@ -1576,7 +1693,9 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
     delete:
-      summary: Deletes a webhook.
+      operationId: deleteWebhook
+      tags: ["Webhooks"]
+      summary: "Delete a webhook"
       parameters:
         - in: path
           name: webhook_id
@@ -1601,6 +1720,9 @@ paths:
           "$ref": "#/components/responses/ResourceNotFound"
   "/members":
     post:
+      security:
+        - ApiKeyAuth: []
+        - MemberBearerAuth: []
       summary: Invites a member to be part of the team. The member will need to create their account if they don't exist.
       requestBody:
         required: true
@@ -1620,20 +1742,23 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
     get:
+      security:
+        - ApiKeyAuth: []
+        - MemberBearerAuth: []
       summary: Lists all the team members including the Owner
       parameters:
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
             format: int32
-            minimum: 1
+            minimum: 0
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
@@ -1680,6 +1805,9 @@ paths:
           $ref: "#/components/responses/BadRequest"
   "/members/{member_id}":
     get:
+      security:
+        - ApiKeyAuth: []
+        - MemberBearerAuth: []
       summary: Returns a Member.
       parameters:
         - in: path
@@ -1700,6 +1828,9 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
     delete:
+      security:
+        - ApiKeyAuth: []
+        - MemberBearerAuth: []
       summary: Deletes a Member.
       parameters:
         - in: path
@@ -1726,6 +1857,9 @@ paths:
   "/api-keys":
     description: API keys provide programmatic access to the API. You can have up to 3 active API keys at any time.
     get:
+      security:
+        - ApiKeyAuth: []
+        - MemberBearerAuth: []
       summary: List all active API keys.
       responses:
         "200":
@@ -1739,7 +1873,10 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
     post:
+      security:
+        - MemberBearerAuth: []
       summary: Create a new API key.
+      description: Needs a Teal Console admin's sign-in. You can't create a key with another key. In the Console, open Integration, then API keys.
       requestBody:
         required: true
         content:
@@ -1766,6 +1903,9 @@ paths:
   "/api-keys/{api_key_id}":
     description: Manage individual API keys.
     delete:
+      security:
+        - ApiKeyAuth: []
+        - MemberBearerAuth: []
       summary: Revoke an API key.
       parameters:
         - in: path
@@ -1784,7 +1924,9 @@ paths:
           "$ref": "#/components/responses/ResourceNotFound"
   "/configuration":
     get:
-      summary: Returns the client configuration
+      operationId: getSettings
+      tags: ["Settings"]
+      summary: "Get your settings"
       responses:
         "200":
           description: OK
@@ -1797,7 +1939,9 @@ paths:
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
     patch:
-      summary: Updates the client configuration
+      operationId: updateSettings
+      tags: ["Settings"]
+      summary: "Update your settings"
       description: Partial updates supported; omitted fields preserve their existing values.
       requestBody:
         required: true
@@ -1819,7 +1963,9 @@ paths:
   "/authorisations/terms":
     description: Authorisation terms define the legal text and versions that users can accept. Lenders can create and manage authorisation terms.
     post:
-      summary: Creates a new authorisation term.
+      operationId: createAuthorisationWording
+      tags: ["Authorisations"]
+      summary: "Create authorisation wording"
       requestBody:
         required: true
         content:
@@ -1840,7 +1986,9 @@ paths:
         "409":
           "$ref": "#/components/responses/ConflictedResource"
     get:
-      summary: List all authorisation terms.
+      operationId: listAuthorisationWording
+      tags: ["Authorisations"]
+      summary: "List authorisation wording"
       parameters:
         - name: authorisation_category
           in: query
@@ -1862,7 +2010,7 @@ paths:
             type: boolean
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -1871,13 +2019,13 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
-            maximum: 100
+            maximum: 200
             default: 20
       responses:
         "200":
@@ -1922,7 +2070,9 @@ paths:
   "/authorisations/terms/{term_id}":
     description: Retrieve a specific authorisation term by ID.
     get:
-      summary: Returns a authorisation term.
+      operationId: getAuthorisationWording
+      tags: ["Authorisations"]
+      summary: "Get authorisation wording"
       parameters:
         - in: path
           name: term_id
@@ -1945,7 +2095,9 @@ paths:
   "/authorisations/terms/latest":
     description: Get the latest active authorisation term for a user based on their recurring check configuration.
     get:
-      summary: Returns the latest active authorisation term for a user.
+      operationId: getLatestAuthorisationWording
+      tags: ["Authorisations"]
+      summary: "Get the wording to show a user"
       parameters:
         - in: query
           name: user_id
@@ -1968,7 +2120,9 @@ paths:
   "/authorisations":
     description: User authorisation records track when users accept authorisation terms, including acceptance metadata for audit purposes.
     post:
-      summary: Records a user accepting a authorisation term.
+      operationId: recordAuthorisation
+      tags: ["Authorisations"]
+      summary: "Record an authorisation"
       requestBody:
         required: true
         content:
@@ -1991,9 +2145,11 @@ paths:
           content:
             application/json:
               schema:
-                "$ref": "#/components/schemas/NotFound"
+                "$ref": "#/components/schemas/Error"
     get:
-      summary: Returns all authorisation records for a user.
+      operationId: listUserAuthorisations
+      tags: ["Authorisations"]
+      summary: "List a user's authorisations"
       parameters:
         - in: query
           name: user_id
@@ -2017,7 +2173,7 @@ paths:
             format: uuid
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -2026,13 +2182,13 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
-            maximum: 100
+            maximum: 200
             default: 20
       responses:
         "200":
@@ -2055,7 +2211,9 @@ paths:
   "/authorisations/{authorisation_id}/revoke":
     description: Revoke a authorisation record. The record is preserved for audit purposes.
     put:
-      summary: Revokes an authorisation.
+      operationId: revokeAuthorisation
+      tags: ["Authorisations"]
+      summary: "Revoke an authorisation"
       parameters:
         - in: path
           name: authorisation_id
@@ -2080,7 +2238,9 @@ paths:
   "/providers":
     description: Returns the list of available payroll providers and their metadata
     get:
-      summary: List all available providers
+      operationId: listPayrollProviders
+      tags: ["User Connections"]
+      summary: "List payroll providers"
       responses:
         "200":
           description: OK
@@ -2100,7 +2260,9 @@ paths:
       Gov Connect connection (the `hmrc_untied` provider) and the user must have HMRC
       enabled and a valid authorisation.
     post:
-      summary: Fetch and store Gov Connect (HMRC) income data for an account
+      operationId: fetchLatestHmrcIncome
+      tags: ["Gov Connect"]
+      summary: "Get the latest income from HMRC"
       parameters:
         - "$ref": "#/components/parameters/XAuthorisationId"
       security:
@@ -2146,7 +2308,9 @@ paths:
       versions together. Submissions are ordered newest first, and the versions of a
       tax year can fall on different pages.
     get:
-      summary: Returns all Gov Connect (HMRC) income submissions for a user
+      operationId: getHmrcIncome
+      tags: ["Income and employment"]
+      summary: "Get HMRC income"
       parameters:
         - in: path
           name: user_id
@@ -2157,7 +2321,7 @@ paths:
           description: ID of the user to get Gov Connect income for
         - name: offset
           in: query
-          description: The offset to start at
+          description: How many to skip. The first page starts at 0
           required: false
           schema:
             type: integer
@@ -2166,12 +2330,13 @@ paths:
             default: 0
         - name: limit
           in: query
-          description: The number of items to return
+          description: How many to return. A higher number than the maximum is lowered to it, without an error
           required: false
           schema:
             type: integer
             format: int32
             minimum: 1
+            maximum: 100
             default: 100
         - name: account_id
           in: query
@@ -2219,41 +2384,94 @@ paths:
 components:
   responses:
     UnauthorizedApiKey:
-      description: Unauthorized if the X-API-KEY is not provided or is wrong
-      content:
-        application/json:
-          schema:
-            "$ref": "#/components/schemas/Unauthorized"
-    BadRequest:
-      description: Bad request if one of the required parameters is missing
+      description: "The API key is missing or wrong. On `POST /accounts` and `PUT /accounts/{account_id}/mfa`, it can also mean that the provider refused the sign-in or the code. There is no `code` to tell them apart, so check your key with another call, such as `GET /configuration`, before you tell the applicant."
       content:
         application/json:
           schema:
             "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["Unknown API Key value"]
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    BadRequest:
+      description: "Something in the request is wrong or missing, or the product is turned off for this user. `errors` lists everything to fix."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["The request is missing the required field `name`"]
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    Forbidden:
+      description: "The user has no valid authorisation. Ask for it again."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["User [95a0e70b-fe02-4f47-aef9-2efff279df71] does not have valid authorisation"]
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    DetailsNotMatched:
+      description: "HMRC could not match the user's NI number and date of birth. Ask them to check their details."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["HMRC could not match the National Insurance number and date of birth"]
+            code: hmrc_nino_dob_invalid
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    ServerError:
+      description: "Teal or the payroll provider had a problem. Try again later, or offer another product."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["Failed to process MFA"]
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
+    ProviderError:
+      description: "HMRC is not available. `code` is `hmrc_employed_unavailable` or `hmrc_self_employed_unavailable`. Try again later, or offer another product."
+      content:
+        application/json:
+          schema:
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["HMRC employment connection is currently unavailable"]
+            code: hmrc_employed_unavailable
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
     ConflictedResource:
-      description: Conflicted resource when creating if that resource already exists
+      description: "It already exists. The response does not include the existing one."
       content:
         application/json:
           schema:
-            "$ref": "#/components/schemas/Conflict"
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["User already exists."]
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
     UnauthorizedBearer:
-      description: Unauthorized if the X-API-KEY is not provided or is wrong
+      description: "The user's token is missing, wrong or has expired. Get a new one from `POST /user-tokens`."
       content:
         application/json:
           schema:
-            "$ref": "#/components/schemas/UnauthorizedBarer"
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["Bearer Token in Authorization header is not valid or has expired"]
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
     ResourceNotFound:
-      description: Resource not found
+      description: "It does not exist, or it belongs to another company."
       content:
-        applcation/json:
+        application/json:
           schema:
-            "$ref": "#/components/schemas/NotFound"
+            "$ref": "#/components/schemas/Error"
+          example:
+            errors: ["The resource with id [8be3bb60-5ab4-4bd2-90e6-3b015691a827] does not exist"]
+            trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
   parameters:
     XAuthorisationId:
       name: x-teal-authorisation-id
       in: header
       required: false
-      description: Optional authorisation ID to associate with this request. If not provided, the system will attempt to resolve a valid authorisation for the user automatically.
+      description: Optional. The authorisation to use. Leave it out and Teal uses the user's valid one.
       schema:
         type: string
         format: uuid
@@ -2432,6 +2650,11 @@ components:
           format: date-time
           description: When the API key was created
           example: "2019-05-17T00:00:00.000Z"
+        expires_at:
+          type: string
+          format: date-time
+          description: When the API key stops working
+          example: "2020-05-17T00:00:00.000Z"
     ApiKeyWithSecret:
       type: object
       required: [id, name, secret, created_at]
@@ -2454,6 +2677,11 @@ components:
           format: date-time
           description: When the API key was created
           example: "2019-05-17T00:00:00.000Z"
+        expires_at:
+          type: string
+          format: date-time
+          description: When the API key stops working
+          example: "2020-05-17T00:00:00.000Z"
     ApiKeyCreateRequest:
       type: object
       required: [name]
@@ -2562,6 +2790,10 @@ components:
               example: "7f3b8c2a-1d4e-4f6a-8b8c-9a0b1c2d3e4f"
             status:
               "$ref": "#/components/schemas/AuthorisationStatus"
+            accepted_text:
+              type: string
+              description: The exact wording the user agreed to
+              example: "<the wording they saw>"
             ip_address:
               type: string
               description: IP address of the user at time of acceptance (captured from request headers or provided in request)
@@ -2601,28 +2833,29 @@ components:
           example: created_at
     Pagination:
       type: object
-      required: [offset, limit, count]
+      required: [offset, limit, count, total_count]
       properties:
         offset:
-          description: The offset to start at - zero based
+          description: How many were skipped
           type: integer
           format: int32
-          minimum: 1
+          minimum: 0
           default: 0
           example: 75
         limit:
           type: integer
           format: int32
           minimum: 1
-          maximum: 100
-          default: 20
+          description: The most this page can hold
           example: 25
         count:
+          description: How many are in this page
           type: integer
           format: int32
           example: 14
           minimum: 0
         total_count:
+          description: How many there are in all. Keep asking for pages until you have this many.
           type: integer
           format: int32
           example: 89
@@ -2644,7 +2877,9 @@ components:
           example: "QQ123456C"
         date_of_birth:
           description: Date of birth of the user. Used for direct connections.
-          "$ref": "#/components/schemas/Date"
+          type: string
+          format: date-time
+          example: "1991-08-14T00:00:00.000Z"
         post_codes:
           description: One or more post codes of the user over the period of the check. Used for direct connections where we need to verify payroll data matches the user given current and past post codes.
           type: array
@@ -2656,46 +2891,52 @@ components:
           type: string
           nullable: true
           example: "ext-12345"
+        email:
+          description: Optional. The user's email address. Needed only if you want the Console to email their link.
+          type: string
+          format: email
+          nullable: true
+          example: john.smith@example.com
         recurring_checks_enabled:
-          description: Determines if recurring checks are enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Turns recurring checks on for this user. If you leave it out, your own setting is used. Always send `recurring_check_frequency` with it.
           type: boolean
         recurring_check_frequency:
-          description: Frequency of the recurring check for this user. Overrides the same setting if present in client level configuration. Available frequencies in production are [WEEKLY, MONTHLY]. Sandbox allows HOURLY frequency in addition.
+          description: "`WEEKLY` or `MONTHLY`. The sandbox also accepts `HOURLY`. This isn't copied from your own settings. If you leave it out, the user is never checked again, and you don't get an error."
           type: string
           example: WEEKLY
         recurring_check_end_date:
-          description: End date of the recurring check schedule. Overrides the same setting if present in client level configuration.
+          description: When to stop checking. If you leave it out, it's worked out from `recurring_check_duration_days` in your settings.
           type: string
           format: date-time
           nullable: true
           example: 2050-01-01T00:00:00.000Z
         payroll_period_months:
-          description: Lookback period of the payroll to search on account creation. Overrides the same setting if present in client level configuration.
+          description: How many months of income to look for. Required, because it isn't copied from your own settings.
           type: integer
           format: int32
           example: 36
         hmrc_enabled:
-          description: Determines if HMRC (Gov Connect) is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Determines if HMRC (Gov Connect) is enabled for this user. If you leave it out, your own setting is used when you create the user.
           type: boolean
           example: false
         payslip_upload_enabled:
           type: boolean
-          description: Determines if payslip upload is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Determines if payslip upload is enabled for this user. If you leave it out, your own setting is used when you create the user.
         payroll_connections_enabled:
           type: boolean
-          description: Determines if payroll connections feature is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Determines if payroll connections feature is enabled for this user. If you leave it out, your own setting is used when you create the user.
         bank_statement_enabled:
           type: boolean
-          description: Determines if bank statement upload is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Determines if bank statement upload is enabled for this user. If you leave it out, your own setting is used when you create the user.
         p45_scan_enabled:
           type: boolean
-          description: Determines if P45 document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Determines if P45 document scanning is enabled for this user. If you leave it out, your own setting is used when you create the user.
         p60_scan_enabled:
           type: boolean
-          description: Determines if P60 document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Determines if P60 document scanning is enabled for this user. If you leave it out, your own setting is used when you create the user.
         universal_credit_scan_enabled:
           type: boolean
-          description: Determines if Universal Credit document scanning is enabled for this user. Overrides the same setting if present in client level configuration.
+          description: Determines if Universal Credit document scanning is enabled for this user. If you leave it out, your own setting is used when you create the user.
     CreatedUser:
       allOf:
         - required: [user_id, created_at]
@@ -2707,7 +2948,34 @@ components:
             created_at:
               "$ref": "#/components/schemas/Date"
               description: Creation time in UTC of the user
+            warnings:
+              type: array
+              nullable: true
+              readOnly: true
+              description: Settings that don't work well together, if there are any. The user is still saved.
+              example: []
+              items:
+                "$ref": "#/components/schemas/SettingsWarning"
         - "$ref": "#/components/schemas/User"
+    SettingsWarning:
+      type: object
+      properties:
+        message:
+          type: string
+          description: What to look at, in words
+        path:
+          type: string
+          description: The setting to change
+          example: hmrc_enabled
+        code:
+          type: string
+          description: A fixed name for the warning
+        severity:
+          type: string
+          description: How serious it is
+        user_count:
+          type: integer
+          description: How many of your users it affects, when that's known
     ConnectionResult:
       type: object
       required: [payroll_submissions_count]
@@ -2730,12 +2998,12 @@ components:
       properties:
         token:
           type: string
-          description: The token to be used in subsequent requests
+          description: The user's token, for calls you make on their behalf. Send it as `Authorization` with `Bearer` in front. It lasts seven days.
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiOTVhMGU3MGItZmUwMi00ZjQ3LWFlZjktMmVmZmYyNzlkZjcxIiwiaWF0IjoxNTE2MjM5MDIyfQ.4S5J
         webapp_link:
           type: string
-          description: URL of the teal webapp with short version of token. Ignore if not utilising webapp.
-          example: https://app.sandbox.goteal.co/r/ZwgQkNEMZ4QDkQ
+          description: The user's link to the hosted webapp. Send it exactly as it is. It lasts seven days, and works in the first browser that opens it.
+          example: https://app.sandbox.goteal.co/r/EXAMPLE
         created_at:
           "$ref": "#/components/schemas/Date"
     ClientConfiguration:
@@ -2743,7 +3011,7 @@ components:
       properties:
         payslip_upload_enabled:
           type: boolean
-          description: Determines if payslip upload via documents is allowed as a fallback if there is not connection to payroll providers
+          description: Lets applicants upload payslips. Applies to new users.
           example: true
         payroll_period_months:
           type: integer
@@ -2802,8 +3070,15 @@ components:
         client_display_name:
           type: string
           nullable: true
-          description: Editable display name for the client. This can be customized and is separate from the internal client name.
-          example: "Acme Corporation"
+          description: The name applicants see
+          example: "Northgate Loans"
+        warnings:
+          type: array
+          readOnly: true
+          description: Settings that don't work well together, if there are any. Your changes are still saved.
+          example: []
+          items:
+            "$ref": "#/components/schemas/SettingsWarning"
     Accounts:
       type: object
       required: [payroll_provider]
@@ -2831,7 +3106,7 @@ components:
             company_name: "ACME Corp"
     AccountsResult:
       type: object
-      required: [payroll_provider, user_name, created_at, account_id]
+      required: [payroll_provider, created_at, account_id]
       properties:
         account_id:
           type: string
@@ -2843,12 +3118,19 @@ components:
           example: quickbooks
         user_name:
           type: string
-          description: The login of the user
+          nullable: true
+          description: The username they signed in with. Empty for HMRC, and for providers with their own sign-in page
           example: john.smith@company.com
         status:
           type: string
-          description: Status of account
-          example: PENDING
+          description: |
+            - `Pending`: waiting for the user to sign in at HMRC or on the provider's own page
+            - `MfaRequired`: waiting for a sign-in code
+            - `Authorised`: connected
+            - `Failed`: the sign-in didn't work, or the connection has stopped working. The user needs to connect again
+            - `Complete`: the user no longer works for this employer, so Teal won't check it again
+          enum: [Pending, MfaRequired, Authorised, Failed, Complete]
+          example: Authorised
         created_at:
           "$ref": "#/components/schemas/Date"
         mfa_enabled:
@@ -2903,10 +3185,28 @@ components:
           Code: "#/components/schemas/CodeMfa"
           Date: "#/components/schemas/DateMfa"
           PasswordWithPositions: "#/components/schemas/PasswordWithPositions"
+          Text: "#/components/schemas/TextMfa"
       oneOf:
         - "$ref": "#/components/schemas/CodeMfa"
         - "$ref": "#/components/schemas/DateMfa"
         - "$ref": "#/components/schemas/PasswordWithPositions"
+        - "$ref": "#/components/schemas/TextMfa"
+    TextMfa:
+      type: object
+      required:
+        - type
+        - message
+      properties:
+        type:
+          type: string
+          enum: [ Text ]
+        message:
+          type: string
+          description: The question to show the user
+          example: "What is your employee number?"
+      example:
+        type: Text
+        message: "What is your employee number?"
     CodeMfa:
       type: object
       required:
@@ -3461,7 +3761,7 @@ components:
           example: 0.95
         provenance:
           type: object
-          description: Which pipeline produced the extract and the fraud-scan verdict on the source PDF. Omitted when no provenance was recorded.
+          description: How the details were read, and the trust result for the PDF. Left out when there is nothing recorded.
           nullable: true
           required: [source, trust_score]
           properties:
@@ -3624,6 +3924,12 @@ components:
           type: array
           items:
             type: string
+            enum:
+              - user-payroll-submitted
+              - user-gov-connect-data-submitted
+              - user-bank-statement-submitted
+              - user-journey-confirmed
+              - user-verification-state-changed
           example: ["user-payroll-submitted", "user-gov-connect-data-submitted", "user-bank-statement-submitted"]
         url:
           type: string
@@ -3755,8 +4061,20 @@ components:
           type: array
           items:
             type: string
-          description: An array of messages describing the errors
+          description: Everything that was wrong, in words. For people to read, so don't build on the exact text.
           example: ["The request is missing the required field `name`"]
+        code:
+          type: string
+          description: A fixed name for the error, which your code can rely on. Only some errors have one.
+          enum: [hmrc_nino_dob_invalid, hmrc_employed_unavailable, hmrc_self_employed_unavailable]
+          example: hmrc_nino_dob_invalid
+        provider_message:
+          type: string
+          description: The reason the provider gave, if there was one.
+        trace_id:
+          type: string
+          description: Include this if you contact support.
+          example: 4bf92f3577b34da6a3ce929d0e0e4736
     MemberSignInRequest:
       type: object
       required:
@@ -3816,44 +4134,6 @@ components:
           type: string
           description: Multi-factor authentication status of the member
           example: "sms"
-    Unauthorized:
-      type: object
-      properties:
-        errors:
-          type: string
-          description: An array of messages describing the errors
-          example: ["No X-API-KEY header provided or wrong value"]
-    UnauthorizedBarer:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            type: string
-          description: An array of messages describing the errors
-          example: ["Not Authorization: Bearer <token> provided or wrong value"]
-    Conflict:
-      type: object
-      properties:
-        errors:
-          type: array
-          items:
-            type: string
-          description: An array of messages describing the conflict errors
-          example:
-            [
-              "This user already exists. [name] and [email] must be a unique combination",
-            ]
-    NotFound:
-      type: object
-      properties:
-        errors:
-          type: string
-          description: An array of messages describing the not found errors
-          example:
-            [
-              "The resource with id [8be3bb60-5ab4-4bd2-90e6-3b015691a827] does not exist",
-            ]
     PayrollSubmission:
       type: object
       description: >-
@@ -3878,7 +4158,8 @@ components:
         account_id:
           type: string
           format: uuid
-          description: The id of the account
+          nullable: true
+          description: The account it came from. Empty for payslips
           example: 674744df-9626-47ef-ae2b-4a491be136b5
         entry_id:
           type: string
@@ -3887,8 +4168,14 @@ components:
           example: be770ba4-1362-46cd-8c1c-2330ce3a8b69
         created_at:
           "$ref": "#/components/schemas/Date"
-          description: The date the payroll was submitted
+          description: When Teal retrieved this payment. This isn't the pay date
           example: 2019-05-17T00:00:00.000Z
+        authorisation_id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The authorisation that allowed Teal to retrieve it
+          example: 7f3b8c2a-1d4e-4f6a-8b8c-9a0b1c2d3e4f
         document_id:
           type: string
           nullable: true
@@ -3955,7 +4242,7 @@ components:
         NI_number:
           type: string
           description: The national insurance number of the user
-          example: AB123456C
+          example: QQ123456C
     Address:
       type: object
       properties:
@@ -3993,21 +4280,26 @@ components:
         type:
           type: string
           description: The type of employment
-          example: Full-time
+          enum: [Full_Time, Part_Time, Contractor]
+          example: Full_Time
         status:
           type: string
           description: >
-            The status of the employment. Status `active` will be used when the user is employed in the company, 
-            alternatively `inactive` will be used when the user is not employed in the company anymore.
+            `Active` if the user still works for this employer, or `Inactive` if they don't.
           enum:
-            - active
-            - inactive
-          example: active
+            - Active
+            - Inactive
+          example: Active
         start_date:
-          "$ref": "#/components/schemas/Date"
-        leave_date:
-          "$ref": "#/components/schemas/Date"
+          type: string
           nullable: true
+          description: When the job started. An ISO 8601 date, sometimes with a time, so use the first 10 characters.
+          example: "2022-09-05"
+        leave_date:
+          type: string
+          nullable: true
+          description: When the job ended. Empty if they still work there. An ISO 8601 date, sometimes with a time.
+          example: null
         employer_tax_reference:
           type: string
           nullable: true
@@ -4096,23 +4388,24 @@ components:
       type: object
       properties:
         pay_date:
-          "$ref": "#/components/schemas/Date"
           type: string
-          description: The date the payroll was submitted
-          example: 2023-05-27
+          nullable: true
+          description: The date the user was paid. An ISO 8601 date, sometimes with a time, so use the first 10 characters.
+          example: "2023-05-27"
         pay_interval_start:
-          "$ref": "#/components/schemas/Date"
           type: string
-          description: The start date of the pay interval
-          example: 2023-05-01
+          nullable: true
+          description: The first day the payment covers. An ISO 8601 date, sometimes with a time, so use the first 10 characters.
+          example: "2023-05-01"
         pay_interval_end:
-          "$ref": "#/components/schemas/Date"
           type: string
-          description: The end date of the pay interval
-          example: 2023-05-31
+          nullable: true
+          description: The last day the payment covers. An ISO 8601 date, sometimes with a time, so use the first 10 characters.
+          example: "2023-05-31"
         pay_frequency:
           type: string
-          description: The frequency of the pay
+          description: How often the user is paid. `FourWeekly` and `Lunar` both mean every four weeks, so 13 times a year.
+          enum: [Daily, Weekly, Fortnightly, FourWeekly, Lunar, Monthly, Quarterly, HalfYearly, Annually]
           example: Monthly
         earnings:
           $ref: "#/components/schemas/Earnings"
@@ -5116,8 +5409,8 @@ components:
     MemberBearerAuth:
       type: http
       scheme: bearer
-      description: Bearer token for authentication. The token should be the one returned by the "/members/signin"
+      description: For Teal Console members. To call the API from your own system, use your API key instead.
     BearerAuth:
       type: http
       scheme: bearer
-      description: Bearer token for authentication. The token should be the one returned by the /user-tokens endpoint.
+      description: The user's own token, from `POST /user-tokens`. Send it without your API key, because a request with both is refused.

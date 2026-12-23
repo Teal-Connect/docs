@@ -103,6 +103,8 @@ HMRC doesn't show individual paydays. In the hosted webapp, the applicant goes s
 
 HMRC figures can change during the year. If they do, you get a new result and the earlier one stays in the list. Use the one with the latest `created_at` for each account and tax year. Don't add them together.
 
+If an applicant connects to HMRC again, you get a new `account_id` and the same tax years a second time. Keep only the latest. Someone who's both employed and self-employed connects once for each, so keep both of those.
+
 To ask for the latest figures, use [`POST /gov-connect/entries/connections`](/api-reference/gov-connect/connections-create) with the applicant's `token`.
 
   </Accordion>

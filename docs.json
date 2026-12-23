@@ -41,13 +41,19 @@
             "pages": [
               "teal-console",
               "hosted-webapp",
-              "build-with-the-api"
+              {
+                "group": "Build with the API",
+                "root": "build-with-the-api",
+                "pages": [
+                  "api-reference/quickstart",
+                  "test-with-the-api"
+                ]
+              }
             ]
           },
           {
             "group": "Run a check",
             "pages": [
-              "api-reference/quickstart",
               "applicants",
               "authorisations",
               "data",
@@ -72,7 +78,6 @@
                 ]
               },
               "journeys/personas",
-              "test-with-the-api",
               "go-live-checklist"
             ]
           }
