@@ -1091,7 +1091,7 @@ paths:
               "$ref": "#/components/schemas/BankStatementJsonRequestFileRequest"
       responses:
         "201":
-          description: Created. Bank statement(s) extracted and saved
+          description: At least one bank statement was read. Check `bank_statement_errors` for any that weren't.
           content:
             application/json:
               schema:
@@ -1113,7 +1113,7 @@ paths:
                         error:
                           type: string
         "200":
-          description: OK. All files successfully extracted
+          description: None of the files could be read as a bank statement. `bank_statement_errors` says why.
           content:
             application/json:
               schema:
@@ -1138,6 +1138,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
   "/documents/bank-statements/presign":
     put:
       operationId: getBankStatementUploadAddresses
@@ -1168,6 +1170,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
   "/bankstatements/{user_id}":
     get:
       operationId: getBankStatementData

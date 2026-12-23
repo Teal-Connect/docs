@@ -69,7 +69,7 @@ Developers and AI agents build from `api-reference/openapi.yaml`, so it has to b
 - **Errors:** every status it can return, what caused it and what to do next.
 - **Sending it twice:** say so if a second call isn't safe.
 - **Webhooks:** which event follows, if any, and an example of it.
-- **Examples:** realistic, fictional, and the same as what the sandbox returns. NI numbers start with `QQ`.
+- **Examples:** realistic, fictional, and the same as what the sandbox returns. NI numbers start with `QQ`, except a test persona's, which must be exactly what the sandbox expects.
 
 Check each one against the code, not against the old docs.
 
@@ -169,7 +169,7 @@ Scripts write to the API reference and the test persona index only. A person wri
 
 ## Never publish
 
-- Products, options or endpoints that aren't available to every client in production, even with a note. If it's only in the sandbox, leave it out.
+- Products, options or endpoints that aren't available to every client in production, even with a note. If it's only in the sandbox, leave it out, unless it's a setting that helps clients test their integration, such as `allow_loopback_embed`. Say that it's for the sandbox only.
 - Draft notices, internal environment names, or links to private repositories.
 - Real customer data, credentials or working API keys.
 - How our checks detect fraud: what they look for, their names, or what sets a score.

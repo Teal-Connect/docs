@@ -64,8 +64,10 @@ class OldJourneyAddresses(unittest.TestCase):
         def pages(node):
             if isinstance(node, str):
                 return [node]
-            return [p for v in (node.values() if isinstance(node, dict) else node) for p in (pages(v) if not isinstance(v, str) or "/" in v else [])]
-        menu = [p for t in DOCS["navigation"]["tabs"] for g in t["groups"] for p in pages(g["pages"])]
+            return ([node["root"]] if "root" in node else []) + [p for child in node.get("pages", []) for p in pages(child)]
+        menu = [p for t in DOCS["navigation"]["tabs"] for g in t["groups"] for p in pages(g) if not p.startswith(("GET ", "POST ", "PUT ", "PATCH ", "DELETE "))]
+        self.assertIn("hosted-webapp", menu)
+        self.assertIn("teal-api", menu)
         for page in {p.stem for p in (ROOT / "journeys").glob("*.mdx")}:
             self.assertIn(f"journeys/{page}", menu)
         for page in menu:
