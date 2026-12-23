@@ -80,9 +80,8 @@ export const journeyFilter = (() => {
 
   function matchingVariations(journey, cfg) {
     if (journey.outcome === "abandoned") return [];
-    return journey.variations
-      .filter((v) => v.built && satisfies(v.requires, cfg))
-      .sort((a, b) => b.weight - a.weight);
+    // The refresh writes the variations most common first.
+    return journey.variations.filter((v) => v.built && satisfies(v.requires, cfg));
   }
 
   function visibleJourneys(journeys, cfg) {

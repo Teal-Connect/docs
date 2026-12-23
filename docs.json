@@ -8,6 +8,12 @@
     "dark": "#0D9373"
   },
   "favicon": "/favicon.svg",
+  "redirects": [
+    {
+      "source": "/api-reference/expenditure/ons",
+      "destination": "/introduction"
+    }
+  ],
   "navigation": {
     "tabs": [
       {
@@ -51,7 +57,6 @@
                   "journeys/guides/uc-fail-hmrc",
                   "journeys/guides/unlisted-employer-payroll",
                   "journeys/guides/employed-hmrc-only",
-                  "journeys/guides/direct-identity-mismatch",
                   "journeys/guides/direct-identity-no-income",
                   "journeys/guides/hmrc-failure",
                   "journeys/guides/hmrc-window-blocked",
@@ -111,12 +116,6 @@
               "api-reference/payroll/get",
               "api-reference/payroll/entries-list",
               "api-reference/payroll/entries-delete"
-            ]
-          },
-          {
-            "group": "Expenditure",
-            "pages": [
-              "api-reference/expenditure/ons"
             ]
           },
           {
@@ -206,5 +205,11 @@
       "website": "https://goteal.co",
       "linkedin": "https://www.linkedin.com/company/goteal"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/journeys/guides/direct-identity-mismatch",
+      "destination": "/journeys/gallery"
+    }
+  ]
 }
