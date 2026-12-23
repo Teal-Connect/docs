@@ -2087,8 +2087,9 @@ paths:
       either through a connected Gov Connect account or fetched via
       `POST /gov-connect/entries/connections`. The response contains submissions in the
       Making Tax Digital (MTD) shape. A tax year is listed once for every version of
-      its data. Every later fetch adds a new version, even if the figures are the same, and the
-      earlier submissions stay in the list. The figures are running totals for the tax year. For each `account_id` and
+      its data. If the figures have changed at a later fetch, a new version is added and the
+      earlier one stays in the list. If they haven't, the tax year is still listed once, with a
+      newer `created_at`. The figures are running totals for the tax year. For each `account_id` and
       `tax_year`, use the submission with the latest `created_at` and do not add the
       versions together. Submissions are ordered newest first, and the versions of a
       tax year can fall on different pages.

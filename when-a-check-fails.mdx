@@ -44,6 +44,10 @@ If you use the API, call it again later. A payroll provider that was unavailable
 
 Search for **Department for Environment, Food and Rural affairs**, choose **CGI iPayView** and sign in with the username shown. Any password is accepted, and the code is `123`, with one character in each box.
 
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**Wrong password.** The applicant can try again."><img src="/images/screens/sign-in-failed.webp" alt="The payroll sign-in screen, with a message under the password: That didn't work. Check your password" style={{ width: "220px" }} /></Frame></div>
+</div>
+
 | What happened | The applicant sees | The API returns | Username |
 |---|---|---|---|
 | Wrong password | "That didn't work. Check your password; too many tries can lock your CGI iPayView account." | `401` | `payroll-wrong-password` |
@@ -74,6 +78,11 @@ If at least one file in the request was read, you get `201` instead of `200`. Ch
 
 Create an applicant born on 1 January 1990, with the postcode ZZ99 9ZZ and the NI number shown. Use a different External ID each time.
 
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "220px" }}><Frame caption="**Nothing shared.** They can try again, or choose another way."><img src="/images/screens/hmrc-failed.webp" alt="HMRC didn't share your records, with a button to try HMRC again and a link to choose another way" style={{ width: "200px" }} /></Frame></div>
+  <div style={{ width: "220px" }}><Frame caption="**Window blocked.** They open HMRC with the button."><img src="/images/screens/hmrc-window-blocked.webp" alt="Open HMRC sign-in: the browser stopped the window opening on its own, with a button to open it" style={{ width: "200px" }} /></Frame></div>
+</div>
+
 | What happened | The applicant sees | The API returns | NI number |
 |---|---|---|---|
 | They didn't agree to share | "HMRC didn't share your records." | The account becomes `Failed` | `QQ000003A` employed, `QQ000004A` self-employed |
@@ -102,6 +111,10 @@ The response is `400` if you call a product that's off for that applicant. Appli
   <Accordion title="The link no longer works">
 
 A link lasts seven days and works in one browser. After that, or on another device, the applicant sees "This link has expired." Create a new one from the Console, or with [`POST /user-tokens`](/api-reference/users/tokens). What they've already shared is kept.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**Link expired.** They need a new one from you."><img src="/images/screens/link-expired.webp" alt="This link has expired. Ask whoever sent it for a new one." style={{ width: "220px" }} /></Frame></div>
+</div>
 
   </Accordion>
   <Accordion title="A page didn't load">

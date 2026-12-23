@@ -124,7 +124,13 @@ Then set your API key and the sandbox address in the environment, at the top rig
   </Accordion>
   <Accordion title="Dates">
 
-Dates use the ISO 8601 format, in UTC. For a pay date or a date of birth, use the day and ignore the time.
+Dates use the ISO 8601 format. Teal always returns them in UTC, such as `2026-11-30T12:00:00Z`.
+
+**Dates you send.** Include the time and the time zone: `Z` for UTC, or an offset such as `+01:00`. Teal converts them to UTC. In a web address, write the `+` as `%2B`.
+
+**Pay dates and dates of birth.** Use the day and ignore the time. If a payroll provider gives a pay date without a time, Teal sets it to midday UTC, so that the day doesn't change between UK time and UTC.
+
+**Choosing a period.** When you send `from` and `to` with [`POST /accounts`](/api-reference/accounts/create), start at the beginning of the first day and finish at the end of the last one, so that both days are included.
 
   </Accordion>
 </AccordionGroup>

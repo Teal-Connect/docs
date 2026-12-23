@@ -131,6 +131,13 @@ Use [`GET /authorisations?user_id=<user_id>`](/api-reference/authorisations/list
 It doesn't confirm that the type is correct. If a call returns `403` when `is_valid` is true, check that one-time or recurring matches the applicant's settings.
 
   </Accordion>
+  <Accordion title="Choose which authorisation to use">
+
+Teal uses the applicant's valid authorisation automatically. To use a specific one, send its `id` in the `x-teal-authorisation-id` header.
+
+If that one isn't valid, you get a `403`, even if the applicant has another.
+
+  </Accordion>
   <Accordion title="Revoke an authorisation">
 
 ```bash

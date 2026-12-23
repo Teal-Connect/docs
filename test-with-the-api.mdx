@@ -612,15 +612,15 @@ The sandbox only has the providers with test sign-ins. [`GET /providers`](/api-r
 | `payroll_provider` | Name | Use it to test |
 |---|---|---|
 | `cgi` | CGI iPayView | Most scenarios: pay, missing months and failures |
-| `adpihcm` | ADP - IHCM | A sign-in without a code, and failures |
-| `adpmyadp` | ADP - MyAdp | Failures |
-| `adpglobalview` | ADP - GlobalView | Failures |
-| `hero` | Employment Hero | Failures |
-| `deel` | Deel | Failures |
+| `adpihcm` | ADP - IHCM | A sign-in without a code |
 | `newpayroll` | Newpayroll | Signing in on the provider's own page |
 | `hmrc_untied` | HMRC | Gov Connect |
 
-The [test personas](/journeys/personas) list the usernames for each one. Direct Connections doesn't use this list. One call searches every payroll provider Teal connects to directly.
+The list also includes ADP - MyAdp, ADP - GlobalView, Employment Hero and Deel. Use CGI iPayView to test failures instead, because it covers the same ones.
+
+The [test personas](/journeys/personas) list the usernames for each provider in the table. On Newpayroll's own page, you can also use `oauth-cancel` to test an applicant who cancels.
+
+Direct Connections doesn't use this list. One call searches every payroll provider Teal connects to directly.
 
 ## Clean up
 
