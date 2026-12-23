@@ -13,12 +13,23 @@ PERSONAS = json.loads(psrc[psrc.index("{"): psrc.rindex("}") + 1])
 DEMO = {"hannah price", "daniel moore", "priya shah"}
 
 
+def load_refresh():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("refresh", ROOT / "scripts/journey-gallery/refresh.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 class Snapshot(unittest.TestCase):
     def test_stamp(self):
+        # The public stamp names no environment or run; those are provenance in snapshot.json, which is not published.
         s = DATA["stamp"]
+        self.assertEqual(sorted(s), ["product_commit", "screenshot_date", "step_text"])
         self.assertRegex(s["product_commit"], r"^[0-9a-f]{40}$")
         self.assertRegex(s["screenshot_date"], r"^\d{4}-\d{2}-\d{2}$")
-        self.assertEqual(s["persona_env"], "staging-lucho")
+        self.assertTrue(SNAP["stamp"]["persona_env"])
+        self.assertTrue(SNAP["stamp"]["screenshot_run"])
 
     def test_no_abandoned_journey_anywhere(self):
         self.assertTrue(SNAP["gaps"]["abandoned_excluded"])
@@ -51,7 +62,7 @@ class Snapshot(unittest.TestCase):
             self.assertNotIn("Screenshot missing", (ROOT / f"journeys/guides/{jid}.mdx").read_text(), jid)
 
     def test_console_screens_in_every_journey(self):
-        self.assertTrue(DATA["stamp"].get("console_run"))
+        self.assertTrue(SNAP["stamp"].get("console_run"))
         for j in DATA["journeys"]:
             before = [c["node"] for c in j["console_before"]]
             self.assertEqual(before[0], "console:setup", j["id"])
@@ -108,6 +119,24 @@ class Snapshot(unittest.TestCase):
         nav = json.dumps(json.loads((ROOT / "docs.json").read_text()))
         for j in DATA["journeys"]:
             self.assertIn(f"journeys/guides/{j['id']}", nav)
+
+    def test_internal_text_refuses_environment_and_direct_provider_names(self):
+        refresh = load_refresh()
+        for leak in ["from the staging-lucho catalogue", "on sandbox-2", "sandbox-staging only", "production-2 lists",
+                     "found at IRIS", "a Sage employer", "Bright matches on"]:
+            self.assertRegex(leak, refresh.INTERNAL, leak)
+        for fine in ["the sandbox", "a staging environment", "production-ready", "Brightpay Cloud", "Sagebrush Ltd"]:
+            self.assertNotRegex(fine, refresh.INTERNAL, fine)
+
+    def test_public_persona_ids_name_no_direct_provider(self):
+        refresh = load_refresh()
+        self.assertEqual(refresh.public_persona_id("sage-bei-only-employment"), "direct-bei-only-employment")
+        self.assertEqual(refresh.public_persona_id("iris-x"), "direct-x")
+        self.assertEqual(refresh.public_persona_id("direct-monthly-covered"), "direct-monthly-covered")
+        for p in PERSONAS["personas"]:
+            self.assertNotRegex(p["id"], r"(?i)^(iris|sage|bright)-", p["id"])
+            self.assertNotIn("Direct providers", [k for k, _ in p["inputs"]], p["id"])
+        self.assertNotIn("environment", PERSONAS)
 
     def test_no_secrets_in_snapshot(self):
         text = json.dumps(DATA) + json.dumps(PERSONAS)

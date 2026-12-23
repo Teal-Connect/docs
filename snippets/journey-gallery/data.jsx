@@ -2,11 +2,7 @@
 export const GALLERY_DATA = {
  "stamp": {
   "product_commit": "2397019fdb979d50fb54775ed4034aca1fe874d6",
-  "persona_env": "staging-lucho",
-  "persona_resolved_at": null,
-  "screenshot_run": "20261202T171832Z-full-staging-lucho",
   "screenshot_date": "2026-12-02",
-  "console_run": "20261201T1300Z-console-staging-lucho+config-20261118",
   "step_text": "draft"
  },
  "journeys": [
