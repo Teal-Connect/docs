@@ -1,219 +1,145 @@
 ---
-title: 'Data'
-description: 'Manage your data easily and securely'
+title: "Results"
+description: "What a check returns, and how to interpret it."
 ---
-This documentation is designed to provide developers with detailed insights into our API's structure, focusing on the management, delivery, and security of financial data.
 
-For a step-by-step, runnable walkthrough of these endpoints, see the [Sandbox guide](/sandbox).
+Every check gives you the applicant's income and employment, as payroll data, HMRC data or both. Payroll data has one format, whether it came from Direct Connections, User Connections or a payslip. HMRC data has its own, because each result covers a whole tax year.
 
-## 1. Endpoints
+You can view results in the Console, or retrieve them with the API. They stay available until you delete the applicant or their authorisation is revoked.
 
-Our API organizes financial data into several key entities, each tailored for specific aspects of data handling and retrieval.
+## What you get
 
-### Users `/users`
+| | Payroll data | HMRC data |
+|---|---|---|
+| **Source** | Direct Connections, User Connections, payslips | Gov Connect |
+| **Each result covers** | One payment | One tax year |
+| **Includes** | Pay before and after deductions, employer, role, dates | Totals for jobs, self-employment, pensions, property, dividends and more |
+| **Read it with** | [`GET /payroll/{user_id}`](/api-reference/payroll/get) | [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
 
-Represents the borrowers and end-users that give authorised access and upload their payslips to our API.
+Other documents, such as P45s and bank statements, have results of their own. See [Doc Scan](/doc-scan#further-details).
 
-**Example:** Retrieve a new user
-```bash
-curl --request GET \
-  --url https://api.sandbox.goteal.co/users/{user_id} \
-  --header 'X-API-KEY: <api-key>'
-```
+## Read a payment
 
-A user is made up of their identity information only. 
+Each payment has three parts.
 
-### Accounts `/accounts`
+| Part | Contents |
+|---|---|
+| **Identity** | The name, date of birth, address and NI number the employer holds |
+| **Employment** | Employer, role, status, start date and leaving date |
+| **Income** | Pay date, how often they're paid, pay before and after deductions, tax, National Insurance and pension |
 
-Accounts represent user-linked connections to payroll and HR platforms, which provide Teal with a stream of income and employment data.
+The `source` field shows which product it came from:
 
-**Example:** Link a payroll account
-```bash
-curl --request POST \
-  --url https://api.sandbox.goteal.co/accounts \
-  --header 'Content-Type: application/json' \
-  --header 'X-API-KEY: <api-key>' \
-  --data '{
-  "user_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
-  "password": "very-secret-password",
-  "payroll_provider": "quickbooks",
-  "user_name": "john.smith@company.com",
-  "extra_login_params": {
-    "company_name": "ACME Corp"
+| Source | Product |
+|---|---|
+| `Payroll (via Direct Connection)` | [Direct Connections](/direct-connections) |
+| `Payroll (via User Connection)` | [User Connections](/user-connections) |
+| `Payslip (via Doc Scan)` | [Doc Scan](/doc-scan) |
+
+<Note>Not every payroll provider holds every detail. A missing detail is either empty or left out, so don't assume that a field is always present.</Note>
+
+## Before you decide
+
+Teal provides the evidence, and the decision is yours. Before you approve an applicant, check that:
+
+- **The identity matches.** The name and date of birth in the result should match your applicant.
+- **The documents are reliable.** Uploaded documents have a [trust score](/doc-scan#trust-scores). Review anything below High manually.
+- **The sources agree.** If you use the API, [`GET /users/{user_id}/trust`](/api-reference/users/trust) compares what each source and your own details say, in one place.
+
+## Working with results
+
+- **An applicant can have several jobs.** Group payments by employer before you calculate totals.
+- **Pay dates are days, not times.** Ignore the time in a pay date. See **Dates** in the [Quickstart](/api-reference/quickstart#further-details).
+- **Pay frequency varies.** Check how often the applicant is paid before you compare amounts.
+- **The number of months can vary.** You may receive fewer than you requested.
+- **Two products can find the same payment.** Take your totals from the Console or [`GET /payroll/{user_id}`](/api-reference/payroll/get), which remove most duplicates, and check for any that remain. Webhooks and the responses to other calls can contain duplicates.
+- **HMRC totals and pay can overlap.** Don't add them together, because they can cover the same job.
+
+## Further details
+
+<AccordionGroup>
+  <Accordion title="Example: one payment">
+
+This is one of Hannah Price's payments, shortened. The [API reference](/api-reference/payroll/get) lists every field.
+
+```json
+{
+  "id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+  "account_id": "0988b4bd-42dd-4556-95ae-27a906c066ec",
+  "created_at": "2026-12-02T10:31:12.804Z",
+  "source": "Payroll (via Direct Connection)",
+  "identity_information": {
+    "name": "Hannah Price",
+    "date_of_birth": "1991-08-14T00:00:00.000Z",
+    "NI_number": "QQ200001A"
+  },
+  "employment_information": {
+    "employer_name": "Tesco Stores Ltd",
+    "status": "Active"
+  },
+  "income_information": {
+    "pay_date": "2026-11-26T00:00:00.000Z",
+    "pay_frequency": "Weekly",
+    "earnings": {
+      "gross_pay": "249.00",
+      "net_pay": "192.19"
+    },
+    "tax_code": "BR"
   }
-}'
+}
 ```
 
-A user can have multiple accounts to the same provider depending on the type of connection. The `POST /accounts` endpoint is a way to initialize a connection to a provider for a given user; Teal offers a separate provider flow for users via the WebUI as documented in [Introduction](/introduction). 
-Alternatively, `POST /accounts/direct-connections` can be used to establish a connection directly by providing a user ID.
-The status of a account determines if it is able to recieve data, needs authorisation or if it is invalid or expired. An account connected via OAuth will not require credentials to be passed into the account creation request. Any credentials that are passed to Teal are encrypted securely. An account creation
-will do an initial payroll retrieval using the optional dates supplied; if none are sent with the request we then check for the client specific duration for which to lookback - if this is not configured, we take a default of 36 months.
+  </Accordion>
+  <Accordion title="Example: one HMRC tax year">
 
-- Use the optional `extra_login_params` object when a provider requires additional key/value pairs; otherwise omit it.
-#### Providers that require extra login parameters:
-  - Dayforce: <span style={{ color: '#f29fb3' }}>Required</span> `extra_login_params.company_name`
-
-### Entries `/payroll/entries`
-
-Entries log each data submission, tracking the origin (account connection or manual upload) and content type of the data.
-
-**Example:** Query and persist data for a valid account connection
-```bash
-curl --request POST \
-  --url https://api.sandbox.goteal.co/payroll/entries/connections \
-  --header 'Authorization: Bearer <token>' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71"
-  }'
+```json
+{
+  "id": "3f1c0b9a-1e2d-4a5b-9c8d-0e1f2a3b4c5d",
+  "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+  "created_at": "2026-12-07T16:34:29.353Z",
+  "tax_year": "2026-2027",
+  "employments": [
+    {
+      "employment": { "employer_name": "Northwind Test Logistics Ltd" },
+      "income": {
+        "tax_year": "2026-2027",
+        "taxable_income": "17400.00",
+        "tax_paid": "2435.00"
+      }
+    }
+  ]
+}
 ```
 
-For an account, a call to the `/payroll/entries/connections` endpoint will query the connection for data. This endpoint is for adhoc data retrieval for an account; Teal will also collect the payroll data for users via the WebUI as soon
-as a valid connection is established. This endpoint can be applied to any account, it does not matter if it was established via your own call to `POST /accounts` or via the Teal WebUI. Note that any new data retrieved via `/payroll/entries/connections` is persisted on Teal's storage and can be retrieved using the `/payroll/{user_id}` endpoint. 
-When querying a connection, new payroll will be fetched based on the initial period used in account creation; Teal uses the most recent `pay_date` of an account to update the connection with the latest payroll seen after this date.
+If there are two results for the same account and tax year, use the one with the latest `created_at`.
 
-A manual upload of payslip data using is not linked to an account, but the JSON response of `/payroll/entries/payslips` will be in the same format and the payroll data
-can be retrieved in the exact same way. The files for upload must be in PDF format.
+  </Accordion>
+  <Accordion title="Pagination">
 
-### Payroll `/payroll`
+Results are returned newest first, 100 at a time. Use `limit` for up to 1,000 payments, and `offset` to get the next ones. `total_count` in the response is the total number of payments. This covers the 1,000 payments Teal retrieved most recently for the applicant, which is enough for most applicants.
 
-Aggregates detailed payroll information obtained through account synchronization or document analysis, including comprehensive earnings and deductions data.
+You can also filter by account, by retrieval, or by the dates between which Teal retrieved the pay. These aren't the pay dates. See the [API reference](/api-reference/payroll/get).
 
-**Example:** Access payroll data
-```bash
-curl --request GET \
-  --url https://api.sandbox.goteal.co/payroll/{user_id} \
-  --header 'X-API-KEY: <api-key>'
-```
+  </Accordion>
+  <Accordion title="Refresh payroll data">
 
-The structure of the returned data will contain fields on employment, identity and income. Each payroll submission includes a `source` field indicating how the data was obtained:
+To get new pay from a connected payroll account, use [`POST /payroll/entries/connections`](/api-reference/payroll/connections-create) with the applicant's token. To do it on a schedule, use [recurring checks](/recurring-checks).
 
-- **Payroll (via Direct Connection)** – Data retrieved from direct API integrations with payroll providers
-- **Payroll (via User Connection)** – Data obtained through user-authenticated scraping of payroll accounts
-- **Payslip (via Doc Scan)** – Data extracted from uploaded payslip documents 
+  </Accordion>
+  <Accordion title="Get the original document">
 
-### Documents `/documents`
+If a payment came from a payslip, it includes the file name. Use [`GET /documents/{document_id}`](/api-reference/documents/get) to get the PDF. It's returned as Base64 text, which you decode into a file.
 
-Original documents (e.g., payslips) uploaded by users are stored securely, serving as the basis for data extraction and verification.
+  </Accordion>
+  <Accordion title="Delete results">
 
-**Example:** Retrieve a raw payslip
-```bash
-curl --request GET \
-  --url https://api.sandbox.goteal.co/documents/{document_id} \
-  --header 'X-API-KEY: <api-key>'
-```
+| What to delete | Call |
+|---|---|
+| An applicant and all their data | [`DELETE /users/{user_id}`](/api-reference/users/delete) |
+| One payroll account and its pay | [`DELETE /accounts/{account_id}`](/api-reference/accounts/delete) |
+| One document | [`DELETE /documents/{document_id}`](/api-reference/documents/delete) |
 
-The response data of the above document request will be JSON containing the Base-64 encoded file contents. This can be decoded and transformed back into PDF format.
+These actions can't be undone.
 
-### Configuration `/configuration`
-
-Configuration represents client-wide settings that control behavior across all users and accounts.
-
-**Example:** Update client configuration
-```bash
-curl --request PUT \
-  --url https://api.sandbox.goteal.co/configuration \
-  --header 'Content-Type: application/json' \
-  --header 'X-API-KEY: <api-key>' \
-  --data '{
-  "payslip_upload_enabled": true,
-  "payroll_period_months": 24,
-  "client_logo": "https://cdn.client.com/logo.png",
-  "client_callback_url": "https://app.client.com/callback",
-  "recurring_checks_enabled": true,
-  "recurring_check_frequency": "MONTHLY",
-  "recurring_check_end_date": "2025-01-10T00:00Z"
-}'
-```
-
-Use GET `/configuration` to retrieve the current client configuration. Use PUT `/configuration` to create or update configuration; updates are partial—omitted fields keep their existing values. Validation rules: `recurring_check_frequency` must be one of [WEEKLY, MONTHLY]; `recurring_check_end_date` must be a valid ISO8601 UTC datetime. Some user-level settings (see Users API) can override these client-level defaults.
-
-## 2. Authorisation-Protected Endpoints
-
-Certain endpoints that create or retrieve payroll data on behalf of a user require a valid authorisation record before they can be accessed. This applies to:
-
-- `POST /accounts` – creating a new account
-- `PUT /accounts/{account_id}/mfa` – submitting mfa for an account
-- `POST /accounts/direct-connections` – establishing a direct connection
-- `POST /payroll/entries/connections` – querying a connection for data
-- `POST /payroll/entries/payslips/presign` – generating presigned upload URLs
-- `POST /payroll/entries/payslips` – submitting payslips for processing
-
-If no active authorisation exists for the user, these endpoints will reject the request. You can optionally include the `x-teal-authorisation-id` header to specify which authorisation to use; otherwise the system will resolve a valid authorisation automatically. See [Authorisations](/authorisations) for full details on creating terms and recording user authorisation.
-
-## 3. Data Delivery
-
-Data delivery mechanisms are designed to ensure timely, secure, and efficient access to financial data, facilitating seamless integration and real-time processing.
-
-### Timing
-
-Data processing is immediate for connected accounts, with payroll information updated in real-time as new data becomes available. Manual uploads are processed within seconds of submission, ensuring prompt data availability.
-
-### Availability
-
-Our API provides round-the-clock access to processed data, supporting queries for real-time and historical financial information. Data is accessible through dedicated endpoints, with responses designed for easy integration into client applications.
-
-### Webhooks
-
-Webhooks offer a proactive approach to data delivery, notifying client applications of specific events, such as new data submissions or updates to existing entries, facilitating immediate action or processing.
-
-**Example:** Configure a webhook for new payroll data
-```bash
-curl --request POST \
-  --url https://api.sandbox.goteal.co/webhooks \
-  --header 'Content-Type: application/json' \
-  --header 'X-API-KEY: <api-key>' \
-  --data '{
-  "events": [
-    "user-payroll-submitted"
-  ],
-  "name": "user-payroll-submitted",
-  "signing_secret": "very-secret",
-  "url": "https://webhook.site/00000000-0000-4000-8000-000000000000"
-}'
-```
-
-## 4. Data Security
-
-Adhering to strict security protocols, our API ensures the integrity and confidentiality of sensitive financial data throughout its lifecycle.
-
-### Data Sharing
-
-Access to data through our API is regulated by user permissions alongside OAuth 2.0 protocols, allowing us to securely access user-authorized data. Upon obtaining this data, we then facilitate its secure transfer to the third party requesting this information. This process ensures that data sharing is both compliant with user authorisation and adheres to stringent privacy standards, safeguarding data integrity during transmission.
-
-### Data Deletion Requests
-
-In compliance with privacy laws, our API supports explicit requests for data deletion, allowing our clients to manage the data footprint of their customers if needed be.
-
-**Example:** Request data deletion
-```bash
-curl --request DELETE \
-  --url https://api.sandbox.goteal.co/users/{user_id} \
-  --header 'X-API-KEY: <api-key>'
-```
-
-A deletion of a user deletes all sub-resources that the user is linked to. This includes accounts, payroll and uploaded documents. Once deleted no data can be retreived for that user, nor can any new data be attributed. On an account level, any connection can be revoked by the user at any time. 
-A deletion of an account removes all entries and payroll associated with it. After deletion, this account can not be retireved nor any data queried from it.
-
-### Date handling
-
-All dates in our API are formatted according to [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601). 
-
-Response dates are always returned in UTC, representing the equivalent moment in time regardless of the original time zone offset. For example, 2PM in Berlin:
-`2024-02-17T14:00:00+02:00` is returned as `2024-02-17T12:00:00Z`
-
-When submitting dates to the API, you can include offsets, and these will be respected in all date calculations.
-
-When integrating with payroll providers that supply dates without time components (e.g., `2024-02-17`), we standardize these to noon UTC (`2024-02-17T12:00:00Z`) to avoid any ambiguity with date boundaries across time zones.
-This should be taken into consideration when submitting your own dates for filtering payroll (such as in `POST /accounts`).
-
-### Client callback
-
-You can configure a client callback that will be redirected to after the end user has completed their journey. This allows the user to finish their flow on your chosen domain. For successful account connections we will redirect with the 
-`account_id`, `user_id` and `provider` in the query parameters. For payslip uploads we will redirect with the `user_id` and a `message` parameter. On failure we'll attach an `error` parameter alongside the `user_id`.
-
-### Security and Compliance
-
-Our infrastructure employs advanced security measures, including data encryption, regular security audits, and compliance with global data protection standards (e.g., GDPR, CCPA), to safeguard user data against unauthorized access or breaches.
-
-This enhanced documentation provides a clearer, more detailed view of how our API manages, delivers, and secures financial data, emphasizing our commitment to data integrity, security, and user control.
+  </Accordion>
+</AccordionGroup>

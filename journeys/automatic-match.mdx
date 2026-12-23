@@ -1,0 +1,62 @@
+---
+title: "Automatic match"
+description: "Teal finds the applicant's pay without a sign-in or any documents."
+---
+
+The applicant authorises the check, and Teal finds their pay with their payroll provider. They review what will be shared and confirm. No other action is needed.
+
+Start here if your applicants are employed. Not every applicant has a match, so choose a second journey as a fallback.
+
+**It uses:** [Direct Connections](/direct-connections), which is always on.
+
+## What the applicant does
+
+The applicant completes two screens. Teal searches between them.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. Authorise.** They see what they're sharing, and with whom."><img src="/images/screens/share-your-income.webp" alt="Share your income: what Northgate Loans will see and for how long, with a button to continue" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** No sign-in or documents are needed."><img src="/images/screens/check-and-share.webp" alt="Check what you'll share: payroll from December 2025 to November 2026, with a button to confirm and share" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## Try it from the Console
+
+This example uses **Hannah Price**, who has a full-time job at Lumio Technologies and a part-time job at Tesco.
+
+1. Sign in to the [sandbox Console](https://console.sandbox.goteal.co). Open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | External ID | Any unique value |
+   | Forename | Hannah |
+   | Surname | Price |
+   | NI number | QQ200001A |
+   | Date of birth | 14 August 1991 |
+   | Postcodes | N16 0AS |
+   | Payroll months | 12 |
+   | Products | Leave them as they are |
+
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You now see the applicant's screens.
+3. Continue past the first screen. Teal finds Hannah's pay without asking for anything else.
+4. Click **Confirm and share** to finish. You see a confirmation page, or go to your account's [return address](/hosted-webapp#key-decisions) if it has one.
+
+## What you get
+
+Open Hannah's page in the Console. **Overview** shows her income and both jobs.
+
+<Frame caption="**Hannah's result.** The label under each job shows that it came from Direct Connections. December is lower because the month is incomplete.">
+  <img src="/images/console/result-automatic-match.webp" alt="Hannah's income of £57.9K a year from two jobs, Tesco Stores Ltd and Lumio Technologies Ltd, each with 12 of 12 months" style={{ width: "520px" }} />
+</Frame>
+
+For each payment, open **Payroll**. You see the pay date, gross and net pay, and deductions.
+
+## Use it with your applicants
+
+No setup is needed. Send each applicant's NI number if you have it, because it makes a match more likely.
+
+<Accordion title="Use the API instead">
+
+Follow the [Direct Connections steps](/direct-connections#try-it-in-the-sandbox). They use the same applicant and take three calls: create the applicant, record the authorisation and search.
+
+</Accordion>
+
+**If there's no match,** the applicant moves on to the next product you've turned on, such as [Payroll sign-in](/journeys/payroll-sign-in).

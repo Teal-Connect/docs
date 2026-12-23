@@ -1,11 +1,60 @@
 ---
-title: "Test persona index"
-description: "Every sandbox test persona, what to enter for it, and the journeys it plays."
+title: "Test personas"
+description: "Fictional applicants for the sandbox, and the result each one returns."
 ---
 
-import { PERSONA_DATA } from '/snippets/journey-gallery/personas-data.jsx';
-import { PersonaIndex } from '/snippets/journey-gallery/components.jsx';
+import { PERSONA_DATA } from '/snippets/personas/data.jsx';
+import { PersonaIndex } from '/snippets/personas/index.jsx';
 
-Search by name, NI number, employer, pay frequency or outcome, or filter by source and journey. All values are fictional test data. Each persona links to the [journey guides](/journeys/gallery) it plays.
+Test personas are fictional applicants in the sandbox. Each one always returns the same result, so you know what to expect.
 
-<PersonaIndex data={PERSONA_DATA} />
+The six main personas cover the most common scenarios. Pay is dated relative to today, so it stays current.
+
+## Main personas
+
+| Persona | Profile | Use to test |
+|---|---|---|
+| **Hannah Price** | Two jobs: monthly pay from Lumio Technologies, weekly pay from Tesco | [Automatic match](/journeys/automatic-match) |
+| **Daniel Moore** | Left an NHS job and now works at Riverside Care Group | Direct Connections finds the old job, and User Connections finds the new one |
+| **Priya Shah** | Two jobs, but three months of pay are missing from one | Adding the missing pay with the API, by payroll sign-in or payslips. Use the API for this persona, not the hosted webapp |
+| **Sara Chen-Morgan** | Employed, but not found by Direct Connections | [Payroll sign-in](/journeys/payroll-sign-in), [Payslips as a backup](/journeys/payslips-as-a-backup) and [Payslips only](/journeys/payslips-only) |
+| **Grace Okafor** | Three jobs, all missing the last two months | [Completing missing months](/journeys/completing-missing-months) |
+| **Nadia Holt** | Self-employed or employed, depending on the NI number | [Self-employed income](/journeys/self-employed-income), or HMRC for employed applicants |
+
+### What to enter
+
+Create the applicant with these details exactly. A small difference can change the result.
+
+| Persona | Date of birth | NI number | Postcode |
+|---|---|---|---|
+| **Hannah Price** | 14 August 1991 | `QQ200001A` | N16 0AS |
+| **Daniel Moore** | 27 May 1983 | `QQ200002A` | SE5 9RS |
+| **Priya Shah** | 9 February 1994 | `QQ200003A` | E17 4JH |
+| **Sara Chen-Morgan** | 23 May 1991 | `AB654321C` | E2 7DG |
+| **Grace Okafor** | 5 October 1993 | `QQ100007A` | SE15 4QL |
+| **Nadia Holt**, self-employed | 1 January 1990 | `QQ000002A` | ZZ99 9ZZ |
+| **Nadia Holt**, employed | 1 January 1990 | `QQ000001A` | ZZ99 9ZZ |
+
+For Nadia, the NI number determines the result, so you can enter any name.
+
+### Signing in to payroll
+
+When you test [User Connections](/user-connections), the username determines which pay is returned. In the hosted webapp, search for **Department for Environment, Food and Rural affairs**, regardless of the persona's employer, and choose **CGI iPayView**. A few personas in the [full list](#find-another-persona) use a different employer, which is shown there. Use any password, and enter the code `123`. If you're asked for characters from a PIN, enter `1`, `2` and `3`, one in each box.
+
+| Persona | Username | Result |
+|---|---|---|
+| **Daniel Moore** | `demo-daniel-riverside` | His new job at Riverside Care Group |
+| **Priya Shah** | `demo-priya-midland` | Her three missing months |
+| **Sara Chen-Morgan** | `payroll-full-window` | Monthly pay, with no months missing. The name, NI number and employer belong to the test username. |
+
+### Payslips to upload
+
+The journeys link to the payslips you need for Sara and Grace. Hannah, Daniel and Priya have payslips you can [download](/test-with-the-api#test-payslips) too.
+
+## Find another persona
+
+Use these for specific scenarios, such as a wrong password or a job that has ended. Search, or open a product to see its personas.
+
+<PersonaIndex data={PERSONA_DATA} exclude={["direct-gap-recent"]} />
+
+To complete a full check, follow the [example journeys](/journeys/overview).

@@ -1,12 +1,8 @@
 ---
-title: 'Query Gov Connection'
+title: "Refresh HMRC data"
 openapi: 'POST /gov-connect/entries/connections'
 ---
 
-Retrieves the most recent income data for the account's authorisation. May return an empty result if no new income is found.
+To connect HMRC for the first time, use [Connect an HMRC account](/api-reference/gov-connect/connect).
 
-<Info>
-This endpoint requires a valid authorisation for the user. If no active authorisation exists, the request will be rejected.
-You can optionally pass the `x-teal-authorisation-id` header to specify which authorisation to use; otherwise the system will resolve a valid authorisation automatically.
-See [Authorisations](/authorisations) for more details.
-</Info>
+<Info>The applicant needs a valid [authorisation](/authorisations), or you get a `403`.</Info>

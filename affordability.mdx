@@ -1,0 +1,71 @@
+---
+title: "Affordability"
+description: "Review an applicant's spending alongside their income."
+---
+
+Affordability shows an applicant's spending alongside their income. Once their income has been found, Teal can request bank statements.
+
+This is an add-on. Teal provides the figures, and the decision is yours. Bank statements show spending, and don't verify income. Use them alongside your other products.
+
+## How it works
+
+1. **You turn on bank statements.** It applies to new applicants.
+2. **Teal finds the applicant's income** in the usual way. See [How to check an applicant](/how-to-check-an-applicant).
+3. **The applicant adds their statements.** They upload PDFs from their bank, or continue without them.
+4. **Teal reads them.** You get the account details, balances and transactions.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**Add bank statements.** The applicant can continue without them, so this step never blocks a check."><img src="/images/screens/add-bank-statements.webp" alt="Add your bank statements: a box to choose PDFs of up to 5 MB each, and a button to continue without bank statements" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## Key decisions
+
+| Decision | Guidance |
+|---|---|
+| **Spending data** | It adds a step for the applicant. Leave it off if income is enough for your decision. |
+| **Skipped statements** | You still receive the applicant's income. Decide whether your team will follow up. |
+
+### Turn it on
+
+In the Console, open **Integration**, then **Configuration**. Tick **Bank statements**, and choose **Bank statements** under **Affordability**. Then click **Publish changes**.
+
+## Try it in the sandbox
+
+Turn it on as above, then follow [Automatic match](/journeys/automatic-match#try-it-from-the-console) with a new applicant. You'll see the bank statement screen before they finish. There are no test statements to download yet, so continue without them.
+
+## Further details
+
+<AccordionGroup>
+  <Accordion title="Read the results">
+
+When at least one statement has been read, Teal sends a `user-bank-statement-submitted` [webhook](/api-reference/webhooks). Then read them with [`GET /bankstatements/{user_id}`](/api-reference/documents/bank-statements-get):
+
+```bash
+curl --request GET \
+  --url https://api.sandbox.goteal.co/bankstatements/<user_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+  </Accordion>
+  <Accordion title="What the applicant can upload">
+
+- PDFs downloaded from their bank, up to 5 MB each and 12 at a time.
+- One statement or more for each bank account.
+- No password-protected files.
+
+To upload from your own screens, use [`PUT /documents/bank-statements`](/api-reference/documents/bank-statements-upload) with the applicant's token, not your API key.
+
+  </Accordion>
+  <Accordion title="API settings">
+
+Change these with [`PATCH /configuration`](/api-reference/configuration/update).
+
+| Setting | What it does |
+|---|---|
+| `bank_statement_enabled` | Lets applicants add bank statements. Turn this on first |
+| `affordability_mode` | `bank` to use bank statements for affordability, or `off`. With `off`, applicants can still add statements if `bank_statement_enabled` is on |
+
+If you set `affordability_mode` to `bank` while `bank_statement_enabled` is off, you get a `400`.
+
+  </Accordion>
+</AccordionGroup>

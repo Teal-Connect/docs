@@ -1,13 +1,9 @@
 ---
-title: 'Payslips upload'
+title: "Submit payslips"
 openapi: 'POST /payroll/entries/payslips'
 ---
 
-<Info>
-This endpoint requires a valid authorisation for the user. If no active authorisation exists, the request will be rejected.
-You can optionally pass the `x-teal-authorisation-id` header to specify which authorisation to use; otherwise the system will resolve a valid authorisation automatically.
-See [Authorisations](/authorisations) for more details.
-</Info>
+<Info>The applicant needs a valid [authorisation](/authorisations), or you get a `403`.</Info>
 
 ## End-to-end upload flow
 
@@ -53,8 +49,8 @@ curl --request POST \
   --header 'Content-Type: application/json' \
   --data '{
     "files": [
-      {"path": "client/acct123/users/user456/payslip1.pdf", "external_document_id": "ext-jan-2024"},
-      {"path": "client/acct123/users/user456/payslip2.pdf"}
+      {"path": "<path_1>", "external_document_id": "ext-jan-2024"},
+      {"path": "<path_2>"}
     ]
   }'
 ```
@@ -442,14 +438,14 @@ System.out.println(submitResponse.getBody());
           "post_code": "SW1A 1AA",
           "country": "United Kingdom"
         },
-        "email": "john.smith@company.com",
-        "phone": 447123456789,
-        "NI_number": "AB123456C"
+        "email": "john.smith@example.com",
+        "phone": "+447700900123",
+        "NI_number": "QQ123456C"
       },
       "employment_information": {
         "employer_name": "Acme Ltd",
         "role": "Software Engineer",
-        "type": "Full-time",
+        "type": "Full_Time",
         "status": "Active",
         "start_date": "2019-05-17T00:00:00.000Z",
         "leave_date": "2019-05-17T00:00:00.000Z"

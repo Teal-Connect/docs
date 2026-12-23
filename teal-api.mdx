@@ -1,0 +1,188 @@
+---
+title: "Teal API"
+description: "Use your own screens, or run checks from your backend."
+---
+
+**For your developers.** The Teal API lets your own system run checks and read results.
+
+You can use the [hosted webapp](/hosted-webapp) for the applicant's screens, or build your own. In both cases, your team can review the results in the [Teal Console](/teal-console).
+
+## How it works
+
+1. **Get an API key.** An admin creates it in the Console. Keep it on your server.
+2. **Add the applicant** and keep the `user_id`.
+3. **Get their authorisation.** Send them a hosted webapp link, or show the wording yourself and record that they agreed.
+4. **Get their income and employment** with one or more products.
+5. **Read the result.** A [webhook](/api-reference/webhooks) can notify you when it's ready.
+
+## How it fits together
+
+Your system integrates only with Teal, and Teal connects to the payroll providers and HMRC. This diagram shows a check with the hosted webapp. Your system's steps are in green:
+
+<div className="not-prose" style={{ margin: "20px 0" }}>
+  <div style={{ background: "rgba(13,147,115,0.10)", border: "1px solid rgba(13,147,115,0.45)", borderRadius: "12px", padding: "14px 18px" }}>
+    <div style={{ fontWeight: 600, fontSize: "14px" }}>Your system starts the check</div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>1. Add the applicant</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/users/create"><code>POST /users</code></a></div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>2. Create their link, and send it to them</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/users/tokens"><code>POST /user-tokens</code></a></div>
+    </div>
+  </div>
+  <div aria-hidden="true" style={{ textAlign: "center", opacity: 0.5, margin: "4px 0" }}>↓</div>
+  <div style={{ background: "rgba(128,128,128,0.07)", border: "1px solid rgba(128,128,128,0.28)", borderRadius: "12px", padding: "14px 18px" }}>
+    <div style={{ fontWeight: 600, fontSize: "14px" }}>The applicant and Teal, in the hosted webapp</div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>3. The applicant authorises the check</div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>4. Teal looks for a direct match with payroll providers</div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>5. If there's no match, or months are missing, the applicant uses another product: their payroll sign-in, documents or HMRC</div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>6. The applicant confirms and shares</div>
+    </div>
+  </div>
+  <div aria-hidden="true" style={{ textAlign: "center", opacity: 0.5, margin: "4px 0" }}>↓</div>
+  <div style={{ background: "rgba(13,147,115,0.10)", border: "1px solid rgba(13,147,115,0.45)", borderRadius: "12px", padding: "14px 18px" }}>
+    <div style={{ fontWeight: 600, fontSize: "14px" }}>Your system gets the result</div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>7. Teal sends a webhook when the applicant has finished</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/webhooks"><code>user-journey-confirmed</code></a></div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>8. Read their payroll data</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/payroll/get"><code>GET /payroll/&#123;user_id&#125;</code></a></div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>9. If they used HMRC, read their HMRC data</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/gov-connect/get"><code>GET /gov-connect/&#123;user_id&#125;</code></a></div>
+    </div>
+  </div>
+</div>
+
+With your own screens, your system handles the applicant's steps and sends their input to the API.
+
+### Core objects
+
+Every object belongs to a **user**, the API's name for an applicant. Keep the `user_id`, because most other calls need it.
+
+| Object | What it is |
+|---|---|
+| **User** | The applicant, with the products and settings they had when you created them |
+| **Authorisation** | What they agreed to, and when. Teal retrieves nothing without one |
+| **Account** | One connection to a payroll provider or HMRC. A direct match creates one for each payroll provider that has pay |
+| **Payroll submission** | One payment, in the same format from every product |
+| **Gov Connect submission** | One tax year from HMRC |
+| **Document** | A file the applicant uploaded |
+
+### When results arrive
+
+| Product | You get the result |
+|---|---|
+| **Direct Connections** | In the response to your call |
+| **User Connections** | Once the sign-in and any code are accepted. Then read it with [`GET /payroll/{user_id}`](/api-reference/payroll/get) |
+| **Doc Scan** | In the response when you submit the files |
+| **Gov Connect** | After the applicant finishes at HMRC. Wait for the [webhook](/api-reference/webhooks), then read it with [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
+
+[Webhooks](/api-reference/webhooks) lists what sends a message and what doesn't.
+
+## Key decisions
+
+### Applicant screens
+
+| | With the hosted webapp | With your own screens |
+|---|---|---|
+| **Authorisation** | Teal shows it and records it | You show the wording and record the answer |
+| **Employer search** | Included | You build it |
+| **Sign-in and codes** | Teal handles them | You request passwords and codes, and send them to the API |
+| **Uploads** | Included | You build them |
+| **Next product to offer** | Teal decides | You decide |
+| **Branding** | Your name and logo | Full control |
+
+If you only use Direct Connections, the only step for the applicant is the authorisation.
+
+<Warning>With your own screens, applicants enter their payroll password on your site. Never store it or write it to a log.</Warning>
+
+## Try it in the sandbox
+
+The [Quickstart](/api-reference/quickstart) takes you from an API key to a first result in four calls. [Test with the API](/test-with-the-api) lists every call for each product.
+
+## Further details
+
+<AccordionGroup>
+  <Accordion title="The calls for each product">
+
+Start every check with [`POST /users`](/api-reference/users/create) and [`POST /authorisations`](/api-reference/authorisations/create). Then:
+
+| Product | Calls | Authenticate with |
+|---|---|---|
+| **Direct Connections** | [`POST /accounts/direct-connections`](/api-reference/accounts/direct-connections-create) | API key |
+| **User Connections** | [`GET /providers`](/api-reference/providers/list), [`POST /accounts`](/api-reference/accounts/create), then [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mfa) if there's a code | API key |
+| **Gov Connect** | [`POST /accounts`](/api-reference/gov-connect/connect), then send the applicant to the `authorization_url` | API key |
+| **Doc Scan** | [`POST /payroll/entries/payslips/presign`](/api-reference/payroll/payslips-presign), upload the file, then [`POST /payroll/entries/payslips`](/api-reference/payroll/payslips-create) | Applicant's token |
+
+  </Accordion>
+  <Accordion title="API key and applicant's token">
+
+- **API key:** send it as `X-API-KEY`. It has access to all of your applicants, so use it only on your server.
+- **Applicant's token:** send it as `Authorization: Bearer <token>`. It only works for one applicant, for seven days. Get it from [`POST /user-tokens`](/api-reference/users/tokens).
+
+Send only one of them. A request with both is rejected.
+
+  </Accordion>
+  <Accordion title="Know when a check is complete">
+
+With your own screens, you decide when a check is complete, because you choose which products to offer. The response to each call shows what was found.
+
+If you use the hosted webapp, see [Know when an applicant has finished](/hosted-webapp#know-when-an-applicant-has-finished).
+
+  </Accordion>
+  <Accordion title="Timeouts and retries">
+
+Some calls wait for a payroll provider or HMRC. Allow at least two minutes for `POST /accounts`, the sign-in code and a direct match before your request times out. Most other calls respond much faster.
+
+If a call times out, it may still have succeeded. This table shows the effect of sending it again:
+
+| Call | Effect of a second call |
+|---|---|
+| Any `GET` | Safe |
+| `POST /users` | `409` if the first call succeeded. You can find the applicant with [`GET /users`](/api-reference/users/list) |
+| `POST /accounts/direct-connections` | Safe. It searches again, and sends the webhook again if it finds pay |
+| `POST /accounts` | A second account if the first call succeeded. Check [`GET /accounts`](/api-reference/accounts/list) first. Too many wrong passwords can also lock the applicant's payroll account |
+| `PUT /accounts/{account_id}/mfa` | A code can usually be used only once. Check the account's status first. If it's `Pending`, the sign-in was lost, so connect again |
+| `PUT /authorisations/{authorisation_id}/revoke` | `400`, because it's already revoked |
+| Any `DELETE` | `404`, because it's already deleted |
+
+You may therefore receive more than one webhook for the same pay. Use the `user_id` to find the applicant, then read the latest result.
+
+  </Accordion>
+  <Accordion title="Errors">
+
+Every error has the same format. `errors` lists every problem with the request.
+
+```json
+{
+  "errors": ["User [95a0e70b-fe02-4f47-aef9-2efff279df71] does not have valid authorisation"],
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736"
+}
+```
+
+Some errors also have a `code`, such as `hmrc_nino_dob_invalid`. If you contact support, include the `trace_id`.
+
+| Status | What it means | What to do |
+|---|---|---|
+| `400` | The request is invalid, or the product is turned off | Read `errors` and fix the request |
+| `401` | The payroll sign-in or code was rejected, if you were sending one. Otherwise, the API key or token is missing or incorrect | If you were sending a sign-in, test your key with [`GET /configuration`](/api-reference/configuration/get). If the key is valid, ask the applicant to try again |
+| `403` | The applicant hasn't given a valid authorisation | Request it again |
+| `404` | It doesn't exist | Check the ID |
+| `409` | It already exists | Use the existing one, or change your reference. The response doesn't include the existing one, so always save the `user_id` |
+| `422` | The details are valid but couldn't be matched | Ask the applicant to check them |
+| `500`, `502`, `503` | Teal or a provider had an error | Try again later, or offer another product. If you were sending a code, it may have expired, so start the sign-in again |
+
+  </Accordion>
+</AccordionGroup>

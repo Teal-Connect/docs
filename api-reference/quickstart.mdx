@@ -1,137 +1,138 @@
 ---
-title: 'Quickstart'
-description: 'Welcome to the comprehensive guide to use Teal API, a pivotal resource for accessing real-time payroll and employment verification data.'
+title: "Quickstart"
+description: "Get your first result from the API in four calls."
 ---
 
-## Overview
+Add a test applicant, record their authorisation, retrieve their pay and read the result. This takes about ten minutes and uses test data only.
 
-Teal is a payroll API platform, streamlining the entire income verification process by connecting you to data sourced from payroll and HR systems or analysing income documents, all with the user authorisation at the core.
+You need a sandbox account. Email [hello@goteal.co](mailto:hello@goteal.co) to request one. To test without code, start with the [Teal Console](/teal-console).
 
-Teal supports you during the underwriting process, increasing both speed and accuracy levels. With this information you can assess the level of affordability of a borrower, by verifying their level of income and their employment status.
+## Get an API key
 
+1. Sign in to the [sandbox Console](https://console.sandbox.goteal.co) as an admin.
+2. Open **Integration**, then **API keys**, and click **Create API key**.
+3. Copy the key. It's shown only once.
 
-# Authentication
+Send it with every request, in the `X-API-KEY` header.
 
-Authentication is a critical aspect of securing access to our API, ensuring that only authorized users can perform operations. We employ API key authentication, a method chosen for its simplicity and effectiveness in safeguarding our services. Upon registration or on request, users are provided with a unique API key via email, which must be included in all API requests.
+<Warning>Your API key can read all of your applicants' data. Keep it on your server, and never expose it in a website or an app.</Warning>
 
-## Acquiring an API Key
+## Run your first check
 
-Upon successful registration or request, an API key is issued to each client application through a secure email. This key is essential for accessing the API and must be safeguarded.
+<Steps>
+  <Step title="Add an applicant">
 
-### Key Features:
+This example uses Hannah Price, one of our [test personas](/journeys/personas). Enter her details exactly.
 
-- **Uniqueness**: Each API key is unique, tied to a client application.
-- **Revocable**: API keys can be revoked and regenerated for security.
-- **Confidentiality**: Keep your API key confidential to prevent unauthorized use.
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/users \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+    "forename": "Hannah",
+    "surname": "Price",
+    "date_of_birth": "1991-08-14T00:00:00.000Z",
+    "post_codes": ["N16 0AS"],
+    "ni_number": "QQ200001A",
+    "payroll_period_months": 12,
+    "ext_id": "quickstart-1"
+  }'
+```
 
-## Making Authorized Requests
+Keep the `user_id` from the response. The next calls need it.
 
-Include the API key in the request headers to make authorized calls to our API.
+  </Step>
+  <Step title="Record her authorisation">
 
-### Required Headers:
+Teal can't retrieve income without it. In a real check, show the applicant the wording first. See [Authorisations](/authorisations).
 
-- `Content-Type: application/json`: Indicates the request body is JSON formatted.
-- `X-API-KEY: <api-key>`: Your issued API key.
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/authorisations \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{ "user_id": "<user_id>", "user_agent": "quickstart" }'
+```
 
-### Example Request:
+  </Step>
+  <Step title="Retrieve her pay">
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/accounts/direct-connections \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{ "user_id": "<user_id>" }'
+```
+
+The response includes her pay from two jobs: monthly from Lumio Technologies, and weekly from Tesco.
+
+  </Step>
+  <Step title="Read the result">
+
+You can retrieve the same results at any time.
 
 ```bash
 curl --request GET \
-  --url https://api.sandbox.goteal.co/endpoint \
-  --header 'Content-Type: application/json' \
+  --url https://api.sandbox.goteal.co/payroll/<user_id> \
   --header 'X-API-KEY: <api-key>'
 ```
 
-Authorization via API key is essential for secure access to our API. Include the necessary headers in your requests to utilize our API's features safely.
+[Results](/data) explains what each part means.
 
-## Environments
+  </Step>
+</Steps>
 
-Our API offers two environments to cater to different stages of development and production:
+To run this again, change the `ext_id`. Teal rejects a second applicant with the same one.
 
-- **Production:** For real-world use. Base URL: `https://api.goteal.co`
-- **Sandbox:** For testing with simulated data. Base URL: `https://api.sandbox.goteal.co`
+## Next steps
 
-# Testing Tools and Execution Methods
+- **Add fallback products.** Not every applicant has a direct match. Add [User Connections](/user-connections), [Doc Scan](/doc-scan) or [Gov Connect](/gov-connect).
+- **Use pre-built screens.** Send applicants to the [hosted webapp](/hosted-webapp).
+- **Receive notifications.** Set up [webhooks](/api-reference/webhooks).
+- **Prepare for production.** Use the [go-live checklist](/go-live-checklist).
 
-Our API documentation supports various testing and execution methods to suit different development workflows, emphasizing flexibility and accessibility. We provide examples using cURL commands for their universality, but the principles apply across all execution methods.
+## Further details
 
+<AccordionGroup>
+  <Accordion title="Sandbox and production">
 
-## Execution Methods:
+| | Address | Data |
+|---|---|---|
+| **Sandbox** | `https://api.sandbox.goteal.co` | Test applicants only |
+| **Production** | `https://api.goteal.co` | Real applicants |
 
-### 1. Documentation Web Client
+Each one has its own API keys. A sandbox key doesn't work in production.
 
-- **Interactivity**: Execute API calls directly within the browser through our interactive documentation, ideal for immediate testing without setup.
-- **User-Friendly**: Pre-filled requests in a simple interface make it accessible for newcomers to explore API functionalities quickly.
+  </Accordion>
+  <Accordion title="Try calls from these docs">
 
-**How to use:**
+Open any page in the API reference, such as [Create an applicant](/api-reference/users/create). Add your sandbox key, fill in the fields and click **Send**.
 
-1. Navigate to an endpoint definition. Example: [Create a user](/api-reference/users/create)
-2. Fill in the required API key in the `X-API-KEY` field of the Authorization dropdown.
-3. Fill in the required parameters of the Body dropdown.
-4. Click "Send".
-5. The response will be displayed below the request form.
+  </Accordion>
+  <Accordion title="Use Postman">
 
-### 2. Postman
-
-Import our API collection into Postman by pasting this URL into **Import** → **Link**:
+In Postman, choose **Import**, then **Link**, and paste this address:
 
 ```
 https://docs.goteal.co/api-reference/openapi.yaml
 ```
 
-**Tip**:
+Then set your API key and the sandbox address in the environment, at the top right.
 
-Remember to set the environment variables in Postman. You can find the environment variables in the top right corner of the Postman interface.
+  </Accordion>
+  <Accordion title="Dates">
 
-<img src="/images/postman/guide-environment.jpg" alt="Postman Environment"/>
+Dates use the ISO 8601 format. Teal always returns them in UTC, such as `2026-11-30T12:00:00Z`.
 
+**Dates you send.** Include the time and the time zone: `Z` for UTC, or an offset such as `+01:00`. Teal converts them to UTC. In a web address, write the `+` as `%2B`.
 
-### 3. Terminal with cURL
+**Pay dates and dates of birth.** Use the day and ignore the time. If a payroll provider gives a pay date without a time, Teal sets it to midday UTC, so that the day doesn't change between UK time and UTC.
 
-- **Flexibility**: cURL commands, used for direct API interactions from the command line, support scripting and task automation.
-- **Compatibility**: With broad OS support, cURL is a reliable choice for endpoint testing, demonstrated by clear, adaptable examples in our documentation.
+**Choosing a period.** When you send `from` and `to` with [`POST /accounts`](/api-reference/accounts/create), start at the beginning of the first day and finish at the end of the last one, so that both days are included.
 
-### 4. Programmatically
+  </Accordion>
+</AccordionGroup>
 
-- **Integration-Ready**: Implement API calls in your application code for automated testing or development, facilitating continuous integration workflows.
-- **Language Agnostic**: Any programming language capable of making HTTP requests can interact with our API, enabling integration into diverse development environments.
-
-## Technical Considerations:
-
-- **HTTP Methods**: Understand the HTTP methods (GET, POST, DELETE, etc.) our API uses, as they dictate how to interact with each endpoint.
-- **Request Headers**: Pay close attention to required headers, especially `Content-Type` and `Authorization`, as they're crucial for successful API calls.
-- **Error Handling**: Familiarize yourself with our API's error responses to effectively handle and debug issues during development.
-
-In summary, whether you prefer testing APIs directly from our documentation, using command-line tools like cURL, or integrating API calls into your software, our documentation provides the necessary guidance. The provided cURL examples offer a solid foundation for understanding how to craft requests, applicable across different technologies and platforms.
-
-
-
-## Data
-
-After connecting a new account, data is retrieved in stages:
-
-- **Instant Data:** Quickly available post-connection, covering static information that changes infrequently.
-- **Event Data:** Compiled over time, providing a historical view that can extend back several years.
-
-We continuously update and enrich your data as new information becomes available.
-
-
-### Security
-
-To protect your API keys:
-
-- **HTTPS Security**: Always use HTTPS to ensure your API requests are encrypted, protecting your API key and data from eavesdropping.
-- **Key Management**: Treat your API key as a sensitive password—regenerate it periodically and immediately replace it if compromised.
-- **Secure API Key Storage**: Store your API key securely, avoiding exposure in client-side code or publicly accessible areas.
-
-### Handling Responses
-
-Our API uses standard HTTP status codes for feedback:
-
-- `200 OK`: Request successful.
-- `201 Created`: New resource created.
-- `204 No Content`: Successfully processed, no content to return.
-- `400 Bad Request`: Invalid request format.
-- `401 Unauthorized`: Authentication required.
-
-
+If a call fails, see [Errors](/teal-api#errors).

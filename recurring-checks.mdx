@@ -1,54 +1,74 @@
 ---
-title: 'Recurring Payroll'
-description: 'Learn about and configure recurring payroll'
+title: "Recurring checks"
+description: "Keep an applicant's income and employment up to date, every week or month."
 ---
 
-## Introduction
+With recurring checks, Teal looks for new income every week or month and adds it to the applicant's results. No action is needed from the applicant after the first check.
 
-To keep your users' payroll up to date without having to manually query each connection, Recurring Payroll can be enabled for your users. This allows you to specify a time frequency for automated payroll fetches. 
+Use them when you need to know about changes after your first decision, such as during a loan. They work with Direct Connections, User Connections and Gov Connect. Uploaded documents can't be checked again.
 
-The valid frequencies are:
-- `WEEKLY` - once a week on Monday 12AM UTC
-- `MONTHLY` - once a month on the first day of the month 12AM UTC
+## How it works
 
-## Execution
+1. **You turn on recurring checks** and choose how often.
+2. **The applicant gives a recurring authorisation.** The hosted webapp requests the correct type.
+3. **The first check finds their income.** Recurring checks need at least one connected account.
+4. **Teal checks on schedule.** It only retrieves income that's newer than what you already have.
+5. **You get new results.** Teal sends the usual [webhook](/api-reference/webhooks), and the new income appears with the rest.
 
-When a recurring check is executed, all of your eligible users will have their accounts updated with their latest payroll. The payroll is queried from the payroll provider by using the most recent `pay_date` of the account, 
-retrieving the new data that falls after this. Recurring checks can be enabled for all users or for individual users. This also applies to the recurring check configuration where the frequency and end date of the recurring
-check can be applied on the user level or to the client level. If a user has a configuration for a given field, it will always take precedence over the client level configuration. If the user has a partial configuration,
-then the fields that are not configured will be taken from the client configuration if present.
+## Key decisions
 
-## Eligibility
+| Decision | Guidance |
+|---|---|
+| **Frequency** | **Weekly** runs every Monday. **Monthly** runs on the first day of the month. Both start at midnight UTC. |
+| **Duration** | One year from when you create the applicant, unless you set a different duration. |
+| **Availability** | Turn it on in your settings for all new applicants, or for one applicant when you create them. |
 
-A users account is eligible for a recurring payroll check if the following are all true:
-- The account has `Authorised` status
-- Multi-factor authentication is disabled for the account
-- The account is active
-- The user has an active recurring authorisation
+### Turn it on
 
-<Warning>
-Users without an active recurring authorisation will have their accounts ignored during recurring checks, even if all other eligibility criteria are met. Ensure that each user has accepted a valid `recurring` authorisation term before relying on recurring payroll updates. See [Authorisations](/authorisations) for details on recording and managing authorisations.
-</Warning>
+In the Console, open **Integration**, then **Configuration**. Under **Check again**, choose **Every week** or **Every month**, then click **Publish changes**. If you create applicants with the API, you also need to [send the frequency](#api-settings) for each one. You don't need to contact Teal.
 
-To see which users are eligible for recurring checks you can call the `GET /users/recurring` endpoint. For a user to be eligible for the recurring check they need to have at least one account that matches 
-the above criteria. An account is considered active if the payroll provider has not marked it as inactive and the latest `pay_date` for the account is not older than 40 days.
+<Note>Your settings are copied to each applicant when you create them. Turning on recurring checks now doesn't change applicants you already have.</Note>
 
-A duplicate account is defined as multiple accounts with the same username and payroll provider combination for a given user. If there are duplicate accounts then Teal will take the one with the most recent activity (time of last fetch of payroll), or the
-by the creation time (most recently created). A user can have multiple active accounts with different providers and all of these accounts will be part of the recurring update.
+## Try it in the sandbox
 
-To see which accounts would be part of the recurring schedule for a given user you can call the `GET /accounts/recurring` endpoint.
+The sandbox can also check every hour, so you can test without waiting a week. In the Console, choose **Every hour** under **Check again**. With the API, set the frequency to `HOURLY` in the [API settings](#api-settings). The new pay is test data.
 
-## Failures
+## Further details
 
-If a fetch fails for an account during the recurring payroll check, then it will be placed on a daily retry schedule until it is successful. The daily retry runs at 3AM UTC. When the failure is due to invalid credentials, expired refresh token or a detection of Multi-Factor authentication, these accounts
-are excluded from future checks.
+<AccordionGroup>
+  <Accordion title="When an account is skipped">
 
-## Sandbox
+Teal checks a payroll account again only when all of these are true:
 
-In the sandbox environment, recurring checks can be enabled but all the data that is returned for the accounts is mocked up. For testing purposes, the frequency of the recurring payroll can be set to `HOURLY` in this environment if you choose.
+- It's still connected, and Teal can sign in without any input from the applicant.
+- Its latest pay date is less than 40 days ago, or it has no pay yet.
+- The applicant has an active [recurring authorisation](/authorisations).
 
-## Activation
+If an applicant connected the same payroll login twice, Teal checks only one of them. If they have two jobs with different providers, it checks both.
 
-To activate recurring payroll checks please contact Teal with the following information:
-- Your chosen frequency
-- An optional end date for when you want recurring checks to end. If omitted, the checks will run indefinitely.
+[`GET /users/recurring`](/api-reference/users/list-recurring) lists applicants with an account Teal can check without a code. It includes applicants with recurring checks turned off, so check `recurring_checks_enabled` too. For one applicant's accounts, use [`GET /accounts/recurring`](/api-reference/accounts/list-recurring).
+
+  </Accordion>
+  <Accordion title="When a recurring check fails">
+
+If a payroll provider is unavailable, Teal tries again every day, at about 3am UTC. If Teal can no longer sign in, it doesn't try again, and the applicant needs to connect again.
+
+Check your applicants' accounts regularly with [`GET /accounts`](/api-reference/accounts/list), and don't rely on webhooks for this. An account that needs connecting again usually has the status `Failed`, and its `latest_pay_date` stops updating.
+
+  </Accordion>
+  <Accordion title="API settings">
+
+Set these for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update):
+
+| Setting | What it does |
+|---|---|
+| `recurring_checks_enabled` | Turns recurring checks on or off |
+| `recurring_check_frequency` | `WEEKLY` or `MONTHLY`. The sandbox also accepts `HOURLY` |
+| `recurring_check_duration_days` | How many days checks run for after you create the applicant, up to 3,650. The default is 365 |
+
+<Warning>When you [create an applicant](/api-reference/users/create) with the API, always send `recurring_checks_enabled` and `recurring_check_frequency`. Teal doesn't copy the frequency from your settings. If you turn recurring checks on in the request without a frequency, you get a `400`. If they're only on in your settings, the applicant is created but never checked again, and no error is returned.</Warning>
+
+To stop on a different date for one applicant, send `recurring_check_end_date` too.
+
+  </Accordion>
+</AccordionGroup>

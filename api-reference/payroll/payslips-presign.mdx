@@ -1,15 +1,11 @@
 ---
-title: 'Generate presigned payslip URLs'
+title: "Get payslip upload addresses"
 openapi: 'POST /payroll/entries/payslips/presign'
 ---
 
-<Info>
-This endpoint requires a valid authorisation for the user. If no active authorisation exists, the request will be rejected.
-You can optionally pass the `x-teal-authorisation-id` header to specify which authorisation to use; otherwise the system will resolve a valid authorisation automatically.
-See [Authorisations](/authorisations) for more details.
-</Info>
+<Info>The applicant needs a valid [authorisation](/authorisations), or you get a `403`.</Info>
 
-Request short-lived URLs to upload payslip PDFs directly to Teal managed storage.
+Get short-lived addresses to upload payslip PDFs to.
 Use the returned `presigned_url` values with HTTP `PUT`, then call
 `POST /payroll/entries/payslips` to submit the uploaded documents for processing.
 
@@ -190,13 +186,13 @@ System.out.println(response.getBody());
     {
       "file_name": "payslip1.pdf",
       "external_id": "ext-jan-2024",
-      "presigned_url": "https://s3.amazonaws.com/bucket/presigned-uploads/payslip1.pdf?signature=abc123",
-      "path": "client/acct123/users/user456/payslip1.pdf"
+      "presigned_url": "<presigned_url_1>",
+      "path": "<path_1>"
     },
     {
       "file_name": "payslip2.pdf",
-      "presigned_url": "https://s3.amazonaws.com/bucket/presigned-uploads/payslip2.pdf?signature=def456",
-      "path": "client/acct123/users/user456/payslip2.pdf"
+      "presigned_url": "<presigned_url_2>",
+      "path": "<path_2>"
     }
   ]
 }

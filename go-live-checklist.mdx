@@ -1,0 +1,49 @@
+---
+title: "Go-live checklist"
+description: "What to have in place before you check real applicants."
+---
+
+When your checks work in the sandbox, complete this checklist. You can do most of it from the Console.
+
+The sandbox and production are completely separate. Nothing is transferred, so set up your products, keys and webhooks again in production.
+
+| | Sandbox | Production |
+|---|---|---|
+| **Console** | [console.sandbox.goteal.co](https://console.sandbox.goteal.co) | [console.goteal.co](https://console.goteal.co) |
+| **API** | `https://api.sandbox.goteal.co` | `https://api.goteal.co` |
+| **Hosted webapp** | `https://app.sandbox.goteal.co` | `https://app.goteal.co` |
+
+## For everyone
+
+1. **Sign in to the production Console.** If you don't have access yet, email [hello@goteal.co](mailto:hello@goteal.co).
+2. **Choose your products.** Open **Integration**, then **Configuration**. Turn on at least one product for when Direct Connections finds no match.
+3. **Set the months of income to check.** Request only the months your decision needs.
+4. **Add your name and logo.** Open **Organisation**, then **Company**. This is what applicants see.
+5. **Read the authorisation wording.** It's on the first screen of the hosted webapp, which always uses Teal's wording. To use your own, you need [your own screens](/authorisations#write-your-own-wording).
+6. **Preview the journey.** Click **Preview the journey** in **Configuration** to review the applicant's steps.
+7. **Invite your team.** Open **Organisation**, then **Teams**.
+8. **Define your approval checks.** Finding income isn't an approval. See [Before you decide](/data#before-you-decide).
+9. **Define your process for when no income is found.** See [When a check fails](/when-a-check-fails).
+
+## If you use the API
+
+1. **Create a production API key.** An admin does this in **Integration**, then **API keys**. It's shown once, so store it securely.
+2. **Keep the key on your server.** Never expose it in a website or an app.
+3. **Note when the key expires.** It lasts up to a year. You can [replace it without downtime](/teal-console#create-an-api-key).
+4. **Limit access to your own servers**, if you can. Teal can accept calls from the IP addresses you choose only. Email [hello@goteal.co](mailto:hello@goteal.co) to set this up.
+5. **Create your webhooks again**, with the API rather than the Console, so you can add a `signing_secret`. Then [verify the signature](/api-reference/webhooks#verify-the-signature) on each message.
+6. **Don't rely only on webhooks.** Teal sends each one once. Make sure you can also read results with the API.
+7. **Set your return address**, if applicants return to your site. It must use `https`.
+8. **Handle the failures.** Test no match, a wrong password and a wrong code, using the [test personas](/journeys/personas).
+
+## Run a final check
+
+Add yourself or a colleague in production, with their agreement, and complete the check as an applicant. Check that:
+
+- your name and logo are correct
+- you're returned to the correct page when you finish
+- the result appears in the Console, and in your system if you use the API
+
+Then [delete the applicant](/applicants#delete-an-applicant).
+
+<Warning>Never use real people's details in the sandbox, or test personas in production.</Warning>

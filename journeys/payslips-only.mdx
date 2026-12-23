@@ -1,0 +1,74 @@
+---
+title: "Payslips only"
+description: "The applicant uploads payslips, and isn't offered a payroll sign-in."
+---
+
+import { TestPayslips } from '/snippets/payslips/index.jsx';
+
+Teal still looks for a direct match. If there isn't one, the applicant is taken directly to the payslip upload.
+
+It suits teams that don't want applicants to sign in to payroll. It works for any employer, but the applicant needs access to their payslips.
+
+**It uses:** [Doc Scan](/doc-scan).
+
+## What the applicant does
+
+Without a match, uploading is the only step:
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. No match.** They're taken directly to the upload."><img src="/images/screens/no-match-payslips.webp" alt="We couldn't find your payroll records, with a button to upload your payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Check and share.** After uploading, they see which months are covered."><img src="/images/screens/check-and-share-payslips.webp" alt="Check what you'll share: payslips from September to November 2026" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+## Try it from the Console
+
+This example uses **Sara Chen-Morgan**, who has no direct match but has her last three payslips.
+
+1. Download Sara's payslips:
+
+   <TestPayslips persona="direct-mismatched-identity" employer="eastside-studio-ltd" months={3} />
+
+2. Sign in to the [sandbox Console](https://console.sandbox.goteal.co). Open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | External ID | Any unique value |
+   | Forename | Sara |
+   | Surname | Chen-Morgan |
+   | NI number | AB654321C |
+   | Date of birth | 23 May 1991 |
+   | Postcodes | E2 7DG |
+   | Payroll months | 3 |
+   | User Connections | Disabled |
+   | Doc Scan | Enabled |
+   | Bank statements | Disabled |
+   | Gov Connect | Disabled |
+
+3. Click **Create user**, then **Copy link**. Open the link in a private browser window. You now see the applicant's screens.
+4. Continue past the first screen. When Teal can't find any payroll records, click **Upload your payslips**.
+5. Add all three payslips at once. Teal moves on when every month is covered.
+6. Click **Confirm and share** to finish. You see a confirmation page, or go to your account's [return address](/hosted-webapp#key-decisions) if it has one.
+
+## What you get
+
+Sara's page in the Console shows the three months she uploaded.
+
+<Frame caption="**Sara's result.** The label under the job shows that it came from Doc Scan.">
+  <img src="/images/console/result-payslips.webp" alt="Sara's income of £37.2K a year from one job at Eastside Studio Ltd, with 3 of 3 months" style={{ width: "520px" }} />
+</Frame>
+
+Open **Payroll** to see each payslip and the original PDF. Payslips also get a [trust score](/doc-scan#trust-scores). A Medium or Low score replaces the **View PDF** link, so your team knows which ones to review. A High score isn't shown.
+
+## Use it with your applicants
+
+In the Console, open **Integration**, then **Configuration**. Tick **Payslips (Doc Scan)**, and untick **User Connections** and **HMRC**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+
+<Accordion title="Use the API instead">
+
+Follow the [Doc Scan steps](/doc-scan#try-it-in-the-sandbox).
+
+Send the product settings when you [create the applicant](/api-reference/users/create), or once for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update). Set `payslip_upload_enabled` to `true`, and `payroll_connections_enabled` and `hmrc_enabled` to `false`.
+
+</Accordion>
+
+**To offer a sign-in first,** see [Payslips as a backup](/journeys/payslips-as-a-backup).

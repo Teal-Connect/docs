@@ -1,0 +1,72 @@
+---
+title: "How to check an applicant"
+description: "The five steps, the products you can use, and what you get."
+---
+
+Every check follows the same path. You add an applicant, they authorise you to see their income and employment, Teal retrieves the details, and you read the result.
+
+Most checks start with Direct Connections, because the applicant only needs to authorise the check. If more information is needed, they can use another product.
+
+## The five steps
+
+<Steps>
+  <Step title="Add the applicant">
+    Send their name, date of birth and postcode. Add their National Insurance (NI) number if you have it.
+  </Step>
+  <Step title="Get their authorisation">
+    Every product requires it. If you use the [hosted webapp](/hosted-webapp), Teal's pre-built screens, the first screen requests it for you. See [Authorisations](/authorisations).
+  </Step>
+  <Step title="Look for a direct match">
+    [Direct Connections](/direct-connections) checks payroll providers for their pay.
+  </Step>
+  <Step title="Complete any missing income">
+    If there's no match, or some months are missing, the applicant can use another product.
+  </Step>
+  <Step title="Read the result">
+    View it in the Console, or retrieve it through the API. A [webhook](/api-reference/webhooks) can also notify your own system.
+  </Step>
+</Steps>
+
+## Choose your products
+
+| Product | Where the income comes from | What the applicant does | Use it when |
+|---|---|---|---|
+| [**Direct Connections**](/direct-connections) | Payroll providers used by employers | Nothing further, once they've authorised | They're employed. Start here for most checks |
+| [**User Connections**](/user-connections) | The applicant's own payroll account | Signs in to it | There's no direct match |
+| [**Doc Scan**](/doc-scan) | Documents, such as payslips | Uploads them | They can't sign in to their payroll |
+| [**Gov Connect**](/gov-connect) | Their HMRC tax records | Signs in to HMRC and agrees to share | They're self-employed, or you need totals by tax year |
+
+## The applicant's experience
+
+Which products an applicant uses depends on their situation. The [example journeys](/journeys/overview) show the six main routes, with the screens applicants see and the steps to test each one from the Console.
+
+## When income is missing
+
+The hosted webapp normally looks for a direct match first, then guides them through the other products you've turned on.
+
+- **Nothing found:** Teal offers the next product you've turned on.
+- **Some months missing:** Teal shows which months, and requests another source. The applicant can also finish without them.
+- **No products left:** the check ends, and your team decides the next step.
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**Add the missing months.** The applicant only sees the products you've turned on."><img src="/images/screens/missing-months.webp" alt="We're missing a few months: options to upload payslips, connect another payroll account, or finish without them" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+If you use the API without the hosted webapp, you decide the order. You can use a single product, or start with Gov Connect for self-employed applicants.
+
+## What you can combine
+
+| You choose | Options | How many |
+|---|---|---|
+| **Products** | The four above | One or more |
+| **Ways to use Teal** | [Teal Console](/teal-console), [hosted webapp](/hosted-webapp), [Teal API](/teal-api) | One or more |
+| **Add-ons** | [Recurring checks](/recurring-checks) (retrieve new pay weekly or monthly), [affordability](/affordability) (review their spending) | None, one or both |
+
+## What you get
+
+- **Payroll data:** pay and job details. Direct Connections, User Connections and payslips all return the [same format](/data), so you only need to integrate it once.
+- **HMRC data:** tax records from Gov Connect, with totals by tax year in their own format. They don't show each payment.
+
+Every pay record says which product it came from.
+
+To run your first check, follow [Automatic match](/journeys/automatic-match).

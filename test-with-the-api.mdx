@@ -1,0 +1,643 @@
+---
+title: "Test with the API"
+description: "Every request and response for the four products."
+---
+
+This guide is for developers. It runs a test applicant through each product and shows each response. For a first result only, start with the [Quickstart](/api-reference/quickstart).
+
+Each product uses a [test persona](/journeys/personas): a fictional applicant who always returns the same result. Pay is dated relative to today, so it stays current.
+
+| Product | Applicant | Result | Webhook |
+|---|---|---|---|
+| [Direct Connections](#direct-connections) | Hannah Price | Two jobs, with 12 months of pay from each | `user-payroll-submitted` |
+| [User Connections](#user-connections) | Daniel Moore | Three months of pay from his new job | `user-payroll-submitted` |
+| [Doc Scan](#doc-scan) | Hannah Price | One payment for each payslip | None |
+| [Gov Connect](#gov-connect) | Nadia Holt | Her HMRC data for two tax years | `user-gov-connect-data-submitted` |
+
+To see what the applicant sees, follow the [example journeys](/journeys/overview) instead.
+
+## Before you start
+
+You need:
+
+- **An API key.** An admin creates one in the sandbox Console, under **Integration**, then **API keys**.
+- **An address for webhooks.** You can get one from [webhook.site](https://webhook.site/). Only use it in the sandbox, and [delete the webhook](#clean-up) when you finish: it receives messages about all of your sandbox applicants.
+
+### Create a webhook
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/webhooks \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+  "name": "sandbox-test",
+  "url": "<your-webhook-address>",
+  "events": [
+    "user-payroll-submitted",
+    "user-gov-connect-data-submitted"
+  ]
+}'
+```
+
+The address must start with `https` and be reachable from the internet. Each webhook needs a different name. The response is `201` with a `webhook_id`. See [Webhooks](/api-reference/webhooks) for how to sign them or include the data.
+
+### Turn on the products
+
+Direct Connections is always on. This turns on the other three. `PATCH` only changes the fields you send.
+
+```bash
+curl --request PATCH \
+  --url https://api.sandbox.goteal.co/configuration \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+  "payroll_connections_enabled": true,
+  "payslip_upload_enabled": true,
+  "hmrc_enabled": true
+}'
+```
+
+The response is `200` with all of your settings. They apply to applicants you create from now on.
+
+## Add the applicant
+
+Every product starts with these three calls. Use a different applicant for each product, with the details shown.
+
+### Create the applicant
+
+Use the details exactly as they are. Each persona's result depends on them. This is Hannah Price:
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/users \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+  "forename": "Hannah",
+  "surname": "Price",
+  "ni_number": "QQ200001A",
+  "date_of_birth": "1991-08-14T00:00:00.000Z",
+  "post_codes": ["N16 0AS"],
+  "payroll_period_months": 12,
+  "ext_id": "hannah-1"
+}'
+```
+
+The response is `201`. Keep the `user_id`, because every other call needs it:
+
+```json
+{
+  "user_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+  "forename": "Hannah",
+  "surname": "Price",
+  "ni_number": "QQ200001A",
+  "date_of_birth": "1991-08-14T00:00:00.000Z",
+  "post_codes": ["N16 0AS"],
+  "ext_id": "hannah-1",
+  "payroll_period_months": 12,
+  "created_at": "2026-12-02T00:00:00.000Z"
+}
+```
+
+`payroll_period_months` is how many months of income to look for. To add the same person again, change the `ext_id`, or you get `409`.
+
+### Record their authorisation
+
+Teal can't retrieve anything until the applicant has authorised it. This call records that they have. See [Authorisations](/authorisations).
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/authorisations \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+  "user_id": "<user_id>",
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+}'
+```
+
+The response is `201`, with `"status": "active"` and `"is_valid": true`. It lasts one day, so record a new one if you continue the next day.
+
+### Get their token
+
+You only need this for [Doc Scan](#doc-scan), and to refresh [payroll data](#refresh-payroll-data) or [HMRC data](#refresh-hmrc-data). The other calls use your API key.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/user-tokens \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{ "user_id": "<user_id>" }'
+```
+
+The response is `201`. The `webapp_link` opens the hosted webapp for this applicant:
+
+```json
+{
+  "token": "<token>",
+  "webapp_link": "https://app.sandbox.goteal.co/r/EXAMPLE",
+  "created_at": "2026-12-02T10:30:00.000Z"
+}
+```
+
+## Direct Connections
+
+Hannah Price has two jobs, and Teal finds both. [Add her](#add-the-applicant) first.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/accounts/direct-connections \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{ "user_id": "<user_id>" }'
+```
+
+The response is `201` with every payment. This one is shortened to a single payment:
+
+```json
+{
+  "pagination": {
+    "offset": 0,
+    "limit": 64,
+    "count": 64,
+    "total_count": 64
+  },
+  "payroll_submissions": [
+    {
+      "id": "0187c66e-e7e5-811c-b006-2232f00f426a",
+      "account_id": "6d3c1f5e-8a47-4f6b-b2f4-1d7a9c0e5b21",
+      "entry_id": "ddbb2453-1202-4ae8-9024-4365a223e548",
+      "created_at": "2026-12-02T10:31:12.804Z",
+      "authorisation_id": "5a299940-9753-4f36-8611-9aa02ba457f6",
+      "identity_information": {
+        "name": "Hannah Price",
+        "date_of_birth": "1991-08-14T00:00:00.000Z",
+        "NI_number": "QQ200001A"
+      },
+      "employment_information": {
+        "employer_name": "Lumio Technologies Ltd",
+        "role": "Product Designer",
+        "type": "Full_Time",
+        "status": "Active",
+        "start_date": "2022-09-05",
+        "is_director": false
+      },
+      "income_information": {
+        "pay_date": "2026-11-30",
+        "pay_interval_start": "2026-11-01",
+        "pay_interval_end": "2026-11-30",
+        "pay_frequency": "Monthly",
+        "earnings": {
+          "gross_pay": "3750.00",
+          "net_pay": "2805.84"
+        },
+        "deductions": {
+          "income_tax": "540.50",
+          "employee_ni": "216.16",
+          "employee_pension": "187.50",
+          "total_deductions": "944.16"
+        },
+        "tax_code": "1257L"
+      }
+    }
+  ]
+}
+```
+
+| Employer | Paid | Payments in 12 months | Gross pay each time |
+|---|---|---|---|
+| Lumio Technologies Ltd | Monthly | About 12 | £3,750.00 |
+| Tesco Stores Ltd | Weekly | About 52 | £249.00 |
+
+You also get a `user-payroll-submitted` webhook for each job. To read the same pay later, see [Read the pay](#read-the-pay).
+
+If there's no match, you get `201` with an empty `payroll_submissions`, and no webhook. Sara Chen-Morgan, one of the [test personas](/journeys/personas), always returns this result.
+
+## User Connections
+
+Daniel Moore has recently changed jobs. Direct Connections finds only his previous job, so he signs in to his new employer's payroll.
+
+[Add him](#add-the-applicant) with these details: Daniel Moore, born 1983-05-27, NI number `QQ200002A`, postcode `SE5 9RS`.
+
+### Sign in to payroll
+
+In the sandbox, the username determines which pay is returned. Any password is accepted.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/accounts \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+  "user_id": "<user_id>",
+  "payroll_provider": "cgi",
+  "user_name": "demo-daniel-riverside",
+  "password": "any-password"
+}'
+```
+
+The response is `201`. This provider requires a code, so the status is `MfaRequired`, and `mfa_method` shows what to request:
+
+```json
+{
+  "account_id": "7a2e9b14-0c58-4d36-8f61-2b9d3e5a1c47",
+  "payroll_provider": "cgi",
+  "user_name": "demo-daniel-riverside",
+  "created_at": "2026-12-02T10:33:00.000Z",
+  "status": "MfaRequired",
+  "mfa_method": {
+    "type": "PasswordWithPositions",
+    "positions": [2, 4, 6],
+    "message": "Pin Code"
+  }
+}
+```
+
+### Send the code
+
+The code is always `123`.
+
+```bash
+curl --request PUT \
+  --url https://api.sandbox.goteal.co/accounts/<account_id>/mfa \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{ "mfa": "123" }'
+```
+
+The response is `200` with `"status": "Authorised"`, and then a `user-payroll-submitted` webhook. [Read the pay](#read-the-pay) to see three months from Riverside Care Group, at £2,250.00 a month before deductions.
+
+### Other test sign-ins
+
+| To test | `payroll_provider` | `user_name` |
+|---|---|---|
+| A sign-in without a code | `adpihcm` | `payroll-full-window-nomfa` |
+| A wrong password | `cgi` | `payroll-wrong-password` |
+| A wrong code | `cgi` | `payroll-wrong-code` |
+| An unavailable provider | `cgi` | `payroll-outage` |
+
+The name and employer belong to the test username, so they won't match your applicant.
+
+[When a check fails](/when-a-check-fails#failures-by-product) shows the response for each failure.
+
+### Refresh payroll data
+
+To check a connected account again, use the applicant's token. Use an account that signs in without a code, such as `payroll-full-window-nomfa` in the table above. Teal retrieves any pay since the last payment it holds, saves it and returns the number of payments found.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/payroll/entries/connections \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{ "account_id": "<account_id>" }'
+```
+
+The response is `201` if it found any. If you've recently connected the account, there's usually nothing new, and the response is `200`:
+
+```json
+{
+  "payroll_submissions_count": 0
+}
+```
+
+If the provider requires a code, as Daniel's does, the response is `401` and the account returns to `MfaRequired`. [Send the code](#send-the-code) to finish.
+
+## Doc Scan
+
+Hannah Price uploads a payslip. [Add her](#add-the-applicant), [get her token](#get-their-token) and download her [test payslip](#test-payslips) first.
+
+The file name includes last month's date. In these steps, replace `lumio-technologies-ltd-2026-11.pdf` with the name of the file you downloaded.
+
+### Request an upload address
+
+Name each PDF you want to upload.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/payroll/entries/payslips/presign \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "files": [
+    { "file_name": "lumio-technologies-ltd-2026-11.pdf" }
+  ]
+}'
+```
+
+The response is `200`, with an address and a `path` for each file. The address only works for a short time.
+
+```json
+{
+  "presigned_urls": [
+    {
+      "file_name": "lumio-technologies-ltd-2026-11.pdf",
+      "presigned_url": "<presigned_url>",
+      "path": "<path>"
+    }
+  ]
+}
+```
+
+### Send the file
+
+```bash
+curl --request PUT \
+  --url '<presigned_url>' \
+  --header 'Content-Type: application/octet-stream' \
+  --data-binary '@lumio-technologies-ltd-2026-11.pdf'
+```
+
+### Submit the payslip
+
+Send back the `path` of each file you uploaded.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/payroll/entries/payslips \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+  "files": [
+    { "path": "<path>" }
+  ]
+}'
+```
+
+The response is `201` with one payment for each payslip:
+
+```json
+{
+  "account_id": null,
+  "entry_id": "f5e0a310-d4d0-4db0-b5c3-895a81e26e03",
+  "payroll_submissions": [
+    {
+      "id": "0187c66e-e7e5-811c-b006-2232f00f426a",
+      "account_id": null,
+      "entry_id": "f5e0a310-d4d0-4db0-b5c3-895a81e26e03",
+      "created_at": "2026-12-02T10:34:54.886Z",
+      "document_filename": "lumio-technologies-ltd-2026-11.pdf",
+      "identity_information": {
+        "name": "Hannah Price"
+      },
+      "employment_information": {
+        "employer_name": "Lumio Technologies Ltd"
+      },
+      "income_information": {
+        "pay_date": "2026-11-30",
+        "pay_frequency": "Monthly",
+        "earnings": {
+          "gross_pay": "3750.00",
+          "net_pay": "2805.84"
+        }
+      }
+    }
+  ],
+  "payslip_errors": []
+}
+```
+
+If Teal can't read a file, `payslip_errors` lists it with the reason. If it can't read any of them, the response is `200` instead of `201`. Teal doesn't send a webhook for payslips.
+
+P45s, P60s, Universal Credit and bank statements use [different calls](/doc-scan#api-calls-and-settings).
+
+## Gov Connect
+
+Nadia Holt shares her HMRC tax records. In the sandbox, a Teal test page replaces the HMRC sign-in, and the NI number determines the result.
+
+[Add her](#add-the-applicant) with these details: Nadia Holt, born 1990-01-01, postcode `ZZ99 9ZZ`, and one of these NI numbers:
+
+| To test | NI number | `flow` |
+|---|---|---|
+| Employed | `QQ000001A` | `non_mtd` |
+| Self-employed | `QQ000002A` | `mtd` |
+
+### Start the HMRC sign-in
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/accounts \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+  "user_id": "<user_id>",
+  "payroll_provider": "hmrc_untied",
+  "extra_login_params": { "flow": "non_mtd" }
+}'
+```
+
+The response is `201`:
+
+```json
+{
+  "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+  "payroll_provider": "hmrc_untied",
+  "user_name": null,
+  "created_at": "2026-12-02T10:35:00.000Z",
+  "status": "Pending",
+  "authorization_url": "<authorization_url>"
+}
+```
+
+### Agree to share
+
+Open the `authorization_url` in a browser and click **Continue**.
+
+- **Employed:** the page tells the applicant to go back to where they were.
+- **Self-employed:** the applicant returns to your `client_callback_url`, if you've set one.
+
+Then wait for the `user-gov-connect-data-submitted` webhook.
+
+### Read the HMRC data
+
+```bash
+curl --request GET \
+  --url https://api.sandbox.goteal.co/gov-connect/<user_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+The response is `200` with one result for each tax year. This is shortened to one of the two:
+
+```json
+{
+  "pagination": {
+    "limit": 100,
+    "offset": 0,
+    "count": 2,
+    "total_count": 2
+  },
+  "gov_connect_submissions": [
+    {
+      "id": "3f1c0b9a-1e2d-4a5b-9c8d-0e1f2a3b4c5d",
+      "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+      "entry_id": "1b2c3d4e-5f6a-7b8c-9d0e-1f2a3b4c5d6e",
+      "authorisation_id": "9f8e7d6c-5b4a-3210-fedc-ba9876543210",
+      "created_at": "2026-12-07T16:34:29.353Z",
+      "tax_year": "2026-2027",
+      "identity": {
+        "ni_number": "QQ000001A"
+      },
+      "employments": [
+        {
+          "employment": {
+            "employer_name": "Northwind Test Logistics Ltd",
+            "type": "employment",
+            "status": "active"
+          },
+          "income": {
+            "tax_year": "2026-2027",
+            "taxable_income": "17400.00",
+            "tax_paid": "2435.00"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+A self-employed applicant has `self_employments` instead of `employments`. If you have more than one result for a tax year, see [When figures change](/gov-connect#when-figures-change).
+
+### Refresh HMRC data
+
+To request new figures for a connected HMRC account, use the applicant's token.
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/gov-connect/entries/connections \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{ "account_id": "<account_id>" }'
+```
+
+The response is `201` if HMRC returned any income, even if nothing has changed, or `200` if it returned none. If a tax year's figures have changed, you get another result for that year. The response only has a count, `income_submissions_count`, so read the income again and use the latest.
+
+## Read the pay
+
+This returns pay from every product except Gov Connect, newest first.
+
+```bash
+curl --request GET \
+  --url https://api.sandbox.goteal.co/payroll/<user_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+The response is `200`. This is Hannah's, shortened to one payment:
+
+```json
+{
+  "pagination": {
+    "count": 64,
+    "limit": 100,
+    "offset": 0,
+    "total_count": 64
+  },
+  "payroll_submissions": [
+    {
+      "id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
+      "account_id": "0988b4bd-42dd-4556-95ae-27a906c066ec",
+      "entry_id": "0d2bcb9b-a7ec-463f-bd7e-aacaa1a190a4",
+      "created_at": "2026-12-02T10:31:12.804Z",
+      "identity_information": {
+        "NI_number": "QQ200001A",
+        "name": "Hannah Price",
+        "date_of_birth": "1991-08-14T00:00:00.000Z"
+      },
+      "employment_information": {
+        "employer_name": "Tesco Stores Ltd",
+        "status": "Active"
+      },
+      "income_information": {
+        "pay_date": "2026-11-26T00:00:00.000Z",
+        "pay_frequency": "Weekly",
+        "earnings": {
+          "gross_pay": "249.00",
+          "net_pay": "192.19"
+        },
+        "tax_code": "BR"
+      },
+      "source": "Payroll (via Direct Connection)"
+    }
+  ]
+}
+```
+
+You get up to 100 payments at a time. For more, use `limit` and `offset`. [Results](/data) explains how to read a payment.
+
+## Test payslips
+
+The sandbox only supports these payslips. You don't need an API key to download them.
+
+```bash
+curl --request GET \
+  --url https://api.sandbox.goteal.co/qa/mocks/demo-payslips/demo-two-jobs
+```
+
+The response is a list. The names and dates are relative to today's date:
+
+```json
+{
+  "slug": "demo-two-jobs",
+  "payslips": [
+    {
+      "file": "lumio-technologies-ltd-2026-11.pdf",
+      "pay_date": "2026-11-30",
+      "url": "/qa/mocks/demo-payslips/demo-two-jobs/lumio-technologies-ltd-2026-11.pdf"
+    }
+  ]
+}
+```
+
+Then download each file from its `url`. Use the `url` and `file` from your own response, because they change every month:
+
+```bash
+curl --request GET \
+  --url 'https://api.sandbox.goteal.co<url>' \
+  --output '<file>'
+```
+
+For another applicant, change the last part of the address:
+
+| Applicant | Use |
+|---|---|
+| Hannah Price | `demo-two-jobs` |
+| Daniel Moore | `demo-job-change` |
+| Priya Shah | `demo-missing-months` |
+| Grace Okafor | `direct-gap-recent?months=2` |
+
+## Payroll providers
+
+The sandbox only has the providers with test sign-ins. [`GET /providers`](/api-reference/providers/list) lists them, and any other returns `400`.
+
+| `payroll_provider` | Name | Use it to test |
+|---|---|---|
+| `cgi` | CGI iPayView | Most scenarios: pay, missing months and failures |
+| `adpihcm` | ADP - IHCM | A sign-in without a code |
+| `newpayroll` | Newpayroll | Signing in on the provider's own page |
+| `hmrc_untied` | HMRC | Gov Connect |
+
+The list also includes ADP - MyAdp, ADP - GlobalView, Employment Hero and Deel. Use CGI iPayView to test failures instead, because it covers the same ones.
+
+The [test personas](/journeys/personas) list the usernames for each provider in the table. On Newpayroll's own page, you can also use `oauth-cancel` to test an applicant who cancels.
+
+Direct Connections doesn't use this list. One call searches every payroll provider Teal connects to directly.
+
+## Clean up
+
+This deletes the applicant and everything linked to them.
+
+```bash
+curl --request DELETE \
+  --url https://api.sandbox.goteal.co/users/<user_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+If you created a webhook, delete it too. Its `webhook_id` is in the response from when you created it, and in [`GET /webhooks`](/api-reference/webhooks/list).
+
+```bash
+curl --request DELETE \
+  --url https://api.sandbox.goteal.co/webhooks/<webhook_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+Both return `204`, with no body.

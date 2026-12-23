@@ -1,0 +1,73 @@
+---
+title: "Payroll sign-in"
+description: "The applicant signs in to the account where they see their payslips."
+---
+
+When there's no direct match, the applicant finds their employer and signs in to their payroll account. Teal retrieves their pay history, so no documents are needed.
+
+It suits applicants who have online access to their payslips and know their sign-in details.
+
+**It uses:** [User Connections](/user-connections).
+
+## What the applicant does
+
+Teal looks for a direct match first. If there isn't one, they connect their payroll:
+
+<div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+  <div style={{ width: "240px" }}><Frame caption="**1. No match.** Teal takes them to the next step."><img src="/images/screens/no-match.webp" alt="We couldn't find your payroll records, with a button to connect your payroll" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**2. Find their employer.** Teal then shows the payroll providers that employer uses."><img src="/images/screens/find-employer.webp" alt="Find your employer: a search box with one matching employer, and options to add an employer or upload payslips" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**3. Sign in.** They use the same details as for their payslips."><img src="/images/screens/sign-in.webp" alt="Payroll sign-in form with username and password" style={{ width: "220px" }} /></Frame></div>
+  <div style={{ width: "240px" }}><Frame caption="**4. Check and share.** They see what you'll get before they send it."><img src="/images/screens/check-and-share.webp" alt="Check what you'll share: payroll from December 2025 to November 2026" style={{ width: "220px" }} /></Frame></div>
+</div>
+
+They may also need to choose their provider and enter a code. [User Connections](/user-connections#how-it-works) shows those screens.
+
+## Try it from the Console
+
+This example uses **Sara Chen-Morgan**, who is employed and paid monthly but has no direct match.
+
+1. Sign in to the [sandbox Console](https://console.sandbox.goteal.co). Open **Connections**, then **Verifications**, and click **Create new user**. Enter these details exactly:
+
+   | Field | Value |
+   |---|---|
+   | External ID | Any unique value |
+   | Forename | Sara |
+   | Surname | Chen-Morgan |
+   | NI number | AB654321C |
+   | Date of birth | 23 May 1991 |
+   | Postcodes | E2 7DG |
+   | Payroll months | 12 |
+   | User Connections | Enabled |
+   | Doc Scan | Enabled |
+   | Bank statements | Disabled |
+   | Gov Connect | Disabled |
+
+2. Click **Create user**, then **Copy link**. Open the link in a private browser window. You now see the applicant's screens.
+3. Continue past the first screen. When Teal can't find any payroll records, click **Connect your payroll**.
+4. Search for **Department for Environment, Food and Rural affairs** and choose **CGI iPayView**. Every test applicant uses this employer, regardless of where they work.
+5. Sign in as `payroll-full-window` with any password. When you're asked for characters from your PIN, enter `1`, `2` and `3`, one in each box. The username determines which pay is returned.
+6. Click **Confirm and share** to finish. You see a confirmation page, or go to your account's [return address](/hosted-webapp#key-decisions) if it has one.
+
+## What you get
+
+Sara's page in the Console looks the same as it does after a [direct match](/journeys/automatic-match#what-you-get): her income, her job and every payment. The label under the job says **User Connections**.
+
+In the sandbox, the name, NI number and employer belong to the test username, so they aren't Sara's. With a real applicant, they come from the payroll account they sign in to.
+
+Her pay arrives as soon as she has signed in, even if she doesn't finish the last step.
+
+## Use it with your applicants
+
+In the Console, open **Integration**, then **Configuration**. Tick **User Connections**. Then click **Publish changes**. You need to be an admin, and the change applies to new applicants.
+
+Tick **Payslips (Doc Scan)** too, to offer [a backup](/journeys/payslips-as-a-backup) if the sign-in fails.
+
+<Accordion title="Use the API instead">
+
+Follow the [User Connections steps](/user-connections#try-it-in-the-sandbox). They use the same applicant and cover the sign-in and the code.
+
+Send the product settings when you [create the applicant](/api-reference/users/create), or once for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update). The setting is `payroll_connections_enabled`.
+
+</Accordion>
+
+**If the sign-in fails,** see [Payslips as a backup](/journeys/payslips-as-a-backup).

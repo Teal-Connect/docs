@@ -1,0 +1,117 @@
+---
+title: "Applicants"
+description: "Add the person you want to check."
+---
+
+An applicant is the person whose income and employment you're checking. You add them once, and Teal links everything to their record: their authorisation, payroll data, HMRC data and documents. The API calls them a **user**.
+
+Accurate details make it more likely that [Direct Connections](/direct-connections) finds a match.
+
+## How it works
+
+1. **Add the applicant.** Use the Console or the API. Teal gives them an ID, which you use in every later step.
+2. **Teal copies your settings.** The applicant gets the products you have turned on at that moment. If you change your settings later, it only affects new applicants.
+3. **Run the check.** Send them a [hosted webapp](/hosted-webapp) link, or [use the API](/teal-api).
+4. **Delete them when you no longer need them.** This also deletes their data.
+
+### What to send
+
+| Detail | Required | Notes |
+|---|---|---|
+| **First name and surname** | Yes | Use their legal name, as their employer would hold it |
+| **Date of birth** | Yes | |
+| **Postcode** | Yes | Add previous postcodes too. An employer may still hold an old one |
+| **Months of income** | Yes | From 1 to 120. Some sources hold less than you request |
+| **NI number** | No | It makes a match more likely |
+| **Your own reference** | No | Called **External ID** in the Console and `ext_id` in the API. It must be different for each applicant |
+| **Email** | No | Only needed for the Console to email their link |
+
+## Key decisions
+
+| Decision | Guidance |
+|---|---|
+| **Period** | Request only the months your decision needs. |
+| **Your own reference** | Recommended. It connects the applicant to your records, and allows you to add the same person again for a new application. |
+| **Products** | Each applicant gets your default products. You can choose different ones for an applicant when you create them. |
+
+## Try it in the sandbox
+
+Add **Hannah Price**, one of the [test personas](/journeys/personas).
+
+<Tabs>
+  <Tab title="Console">
+
+1. Open **Connections**, then **Verifications**, and click **Create new user**.
+2. Enter Hannah's details from [Automatic match](/journeys/automatic-match#try-it-from-the-console).
+3. Click **Create user**. You can now copy her link.
+
+</Tab>
+  <Tab title="API">
+
+```bash
+curl --request POST \
+  --url https://api.sandbox.goteal.co/users \
+  --header 'Content-Type: application/json' \
+  --header 'X-API-KEY: <api-key>' \
+  --data '{
+    "forename": "Hannah",
+    "surname": "Price",
+    "date_of_birth": "1991-08-14T00:00:00.000Z",
+    "post_codes": ["N16 0AS"],
+    "ni_number": "QQ200001A",
+    "payroll_period_months": 12,
+    "ext_id": "application-1001"
+  }'
+```
+
+Keep the `user_id` from the response. Every other call needs it.
+
+  </Tab>
+</Tabs>
+
+## Further details
+
+<AccordionGroup>
+  <Accordion title="Avoid duplicates">
+
+Teal rejects a duplicate with `409`:
+
+- **With an External ID:** when another applicant already has the same one.
+- **Without one:** when another applicant without one has the same name and date of birth, and shares a postcode.
+
+</Accordion>
+  <Accordion title="Change an applicant's details">
+
+Use [`PATCH /users/{user_id}`](/api-reference/users/update). Send the name, date of birth, postcodes and months every time, even if they haven't changed.
+
+<Warning>If you leave out `ni_number`, `ext_id` or `email`, Teal removes the value it had. Send them again to keep them.</Warning>
+
+Requesting more months later doesn't add older pay from an account that's already connected.
+
+  </Accordion>
+  <Accordion title="Delete an applicant">
+
+Use [`DELETE /users/{user_id}`](/api-reference/users/delete). This removes the applicant and everything linked to them: accounts, payroll data, HMRC data, bank statements and uploaded documents. It can't be undone, and Teal doesn't send a webhook.
+
+```bash
+curl --request DELETE \
+  --url https://api.sandbox.goteal.co/users/<user_id> \
+  --header 'X-API-KEY: <api-key>'
+```
+
+  </Accordion>
+  <Accordion title="Settings for one applicant">
+
+Teal copies your products and settings to each new applicant. You can send different ones when you create them.
+
+| Setting | What it does |
+|---|---|
+| `payroll_period_months` | How many months of income to check. Always required, and never copied |
+| `payroll_connections_enabled` | Turns [User Connections](/user-connections) on or off |
+| `payslip_upload_enabled` | Turns [payslips](/doc-scan) on or off |
+| `hmrc_enabled` | Turns [Gov Connect](/gov-connect) on or off |
+
+[Create an applicant](/api-reference/users/create) lists every field. [Recurring checks](/recurring-checks#api-settings) have settings of their own.
+
+  </Accordion>
+</AccordionGroup>
