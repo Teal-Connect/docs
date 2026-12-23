@@ -17,7 +17,7 @@
             "group": "Get started",
             "pages": [
               "introduction",
-              "how-a-check-works"
+              "how-to-check-an-applicant"
             ]
           },
           {
@@ -191,7 +191,12 @@
                   "api-reference/accounts/get",
                   "api-reference/accounts/delete"
                 ]
-              },
+              }
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
               {
                 "group": "Webhooks",
                 "pages": [
@@ -200,14 +205,14 @@
                   "api-reference/webhooks/list",
                   "api-reference/webhooks/delete"
                 ]
+              },
+              {
+                "group": "Settings",
+                "pages": [
+                  "api-reference/configuration/get",
+                  "api-reference/configuration/update"
+                ]
               }
-            ]
-          },
-          {
-            "group": "Settings",
-            "pages": [
-              "api-reference/configuration/get",
-              "api-reference/configuration/update"
             ]
           }
         ]

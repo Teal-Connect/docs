@@ -17,13 +17,13 @@ The menu follows how Teal works, not who's reading.
 
 | Group | What belongs there |
 |---|---|
-| Get started | What Teal is, and how a check works |
+| Get started | What Teal is, and how to check an applicant |
 | Products | One page for each: Direct Connections, User Connections, Doc Scan, Gov Connect. Add-ons (recurring checks, affordability) are in a submenu |
 | Ways to use Teal | Teal Console, hosted webapp, API. The Quickstart and Test with the API are in a submenu under Build with the API |
 | Run a check | What every check needs or returns: applicants, authorisations, results, webhooks, failures |
 | Test and go live | Sandbox, example journeys (in a submenu), test personas, go-live checklist |
 
-The API reference follows the order of a check: Start a check, Products (with Add-ons in a submenu), Read the result, Settings. Name each endpoint page after what it does, as a verb and a thing: "Send a sign-in code", not "MFA".
+The API reference follows the order of a check: Start a check, Products (with Add-ons in a submenu), Read the result, then Configuration (webhooks and settings). Every endpoint sits in a submenu. Name each endpoint page after what it does, as a verb and a thing: "Send a sign-in code", not "MFA".
 
 Someone new to Teal should be able to read the menu from top to bottom and learn a little more with each page.
 
