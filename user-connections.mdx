@@ -1,9 +1,9 @@
 ---
 title: "User Connections"
-description: "Applicants sign in to their payroll account, and Teal brings back their pay history."
+description: "Applicants sign in to their payroll account, and Teal brings back their pay and job details."
 ---
 
-With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal collects their pay and employment details from it, so nobody has to find, send or check documents.
+With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal retrieves their pay and employment details from it, so nobody has to find, send or check documents.
 
 Use it when [Direct Connections](/direct-connections) can't find the applicant, or finds only part of their history. The applicant needs their payroll username and password.
 
@@ -20,13 +20,13 @@ You send the applicant a link to the hosted webapp. They give their authorisatio
 
 **5. Check and share.** The applicant checks their details and clicks **Confirm and share** to finish.
 
-Teal collects the pay as soon as the sign-in and any code are accepted, so you can see it before the applicant finishes step 5. You get their pay, employer and employment details in the [same format](/data) as Direct Connections. How much detail there is depends on the payroll provider.
+Teal retrieves the pay as soon as the sign-in and any code are accepted, so you can see it before the applicant finishes step 5. You get their pay, employer and employment details in the [same format](/data) as Direct Connections. How much detail there is depends on the payroll provider.
 
 ## What you need to decide
 
 | Decision | What to know |
 |---|---|
-| **Who builds the screens?** | With the hosted webapp, Teal handles the search, sign-in and codes, and you never see a payroll password. If you build your own screens, you collect the sign-in details and send them to the API. |
+| **Who builds the screens?** | With the hosted webapp, Teal handles the search, sign-in and codes, and you never see a payroll password. If you build your own screens, you ask for the sign-in details and send them to the API. |
 | **What if they can't sign in?** | Turn on **Payslips (Doc Scan)** too, so they can [upload payslips](/doc-scan) instead. |
 | **How far back?** | In the Console, set **Months of income to check** to the history you need. With the API, you choose it for each applicant. |
 

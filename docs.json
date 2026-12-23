@@ -110,7 +110,7 @@
             ]
           },
           {
-            "group": "Collect income",
+            "group": "Products",
             "pages": [
               {
                 "group": "Direct Connections",
@@ -143,6 +143,14 @@
                 "pages": [
                   "api-reference/gov-connect/connections-create"
                 ]
+              },
+              {
+                "group": "Add-ons",
+                "pages": [
+                  "api-reference/users/list-recurring",
+                  "api-reference/accounts/list-recurring",
+                  "api-reference/expenditure/ons"
+                ]
               }
             ]
           },
@@ -150,7 +158,7 @@
             "group": "Read the result",
             "pages": [
               {
-                "group": "Pay and HMRC income",
+                "group": "Income and employment",
                 "pages": [
                   "api-reference/payroll/get",
                   "api-reference/gov-connect/get",
@@ -186,24 +194,6 @@
                   "api-reference/webhooks/get",
                   "api-reference/webhooks/list",
                   "api-reference/webhooks/delete"
-                ]
-              }
-            ]
-          },
-          {
-            "group": "Add-ons",
-            "pages": [
-              {
-                "group": "Recurring checks",
-                "pages": [
-                  "api-reference/users/list-recurring",
-                  "api-reference/accounts/list-recurring"
-                ]
-              },
-              {
-                "group": "Affordability",
-                "pages": [
-                  "api-reference/expenditure/ons"
                 ]
               }
             ]

@@ -36,7 +36,7 @@ The `source` tells you where it came from:
 | `Payroll (via User Connection)` | [User Connections](/user-connections) |
 | `Payslip (via Doc Scan)` | [Doc Scan](/doc-scan) |
 
-<Note>Not every payroll system holds every detail. If something is missing, it's empty or left out, so don't build on a field always being there.</Note>
+<Note>Not every payroll provider holds every detail. If something is missing, it's empty or left out, so don't build on a field always being there.</Note>
 
 ## What to keep in mind
 
@@ -108,12 +108,12 @@ If there are two results for the same account and tax year, use the one with the
 
 Results come newest first, 100 at a time. Use `limit` for up to 1,000 payments, and `offset` to get the next ones. `total_count` in the response tells you how many there are.
 
-You can also ask for one account, one collection of data, or what Teal collected between two dates. Those are the dates Teal collected the pay, not the pay dates. See the [API reference](/api-reference/payroll/get).
+You can also ask for one account, one retrieval, or what Teal retrieved between two dates. Those are the dates Teal retrieved the pay, not the pay dates. See the [API reference](/api-reference/payroll/get).
 
   </Accordion>
   <Accordion title="Ask for new pay now">
 
-To collect new pay from a connected payroll account, use [`POST /payroll/entries/connections`](/api-reference/payroll/connections-create) with the applicant's token. To do it on a schedule, use [recurring checks](/recurring-checks).
+To get new pay from a connected payroll account, use [`POST /payroll/entries/connections`](/api-reference/payroll/connections-create) with the applicant's token. To do it on a schedule, use [recurring checks](/recurring-checks).
 
   </Accordion>
   <Accordion title="Get the original document">

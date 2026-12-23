@@ -14,7 +14,7 @@ security:
   - MemberBearerAuth: []
 paths:
   "/users":
-    description: A User represents the borrowers and end-users that
+    description: A User represents the applicants that
       give authorised access and/or upload their payslips to our API.
     post:
       summary: Creates a user.
@@ -79,7 +79,7 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/users/{user_id}":
-    description: A User represents the borrowers and end-users that give
+    description: A User represents the applicants that give
       authorised access and/or upload their payslips to our API.
     get:
       summary: Returns a user.
@@ -258,7 +258,7 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
   "/accounts":
     description:
-      Account are the payroll and HR platform accesses that users link to Teal,
+      Accounts are the payroll provider and HMRC connections that users link to Teal,
       providing a stream of income and employment data
     post:
       summary: Creates an account for the user e.g. a Xero account
@@ -408,7 +408,7 @@ paths:
 
   "/accounts/{account_id}":
     description:
-      Account are the payroll and HR platform accesses that users link to Teal,
+      Accounts are the payroll provider and HMRC connections that users link to Teal,
       providing a stream of income and employment data
     delete:
       summary: Deletes an account for the user (e.g. a Xero account)
@@ -611,10 +611,10 @@ paths:
     description:
       For an account, a call to the `/payroll/entries/connections` endpoint will query the
       connection for data. This endpoint is for adhoc data retrieval for an account;
-      Teal will also collect the payroll data for users via the WebUI as soon
+      Teal also retrieves the payroll data for users in the hosted webapp as soon
       as a valid connection is established. This endpoint can be applied to any
       account, it does not matter if it was established via your own call to
-      `POST /accounts` or via the Teal WebUI. Note that any new data retrieved via
+      `POST /accounts` or in the hosted webapp. Note that any new data retrieved via
       `/payroll/entries/connections` is persisted on Teal's storage and can be retrieved using
       the `/payroll/{user_id}` endpoint. The response only reports how many payroll
       submissions were retrieved; it does not contain the payroll data itself.
@@ -2756,7 +2756,7 @@ components:
           example: image.png
         client_callback_url:
           type: string
-          description: Callback URL for client application. This will be redirected to once the user completes their journey on Teal's platform
+          description: Callback URL for client application. This will be redirected to once the user completes their journey in the hosted webapp
           example: https://app.client.com/callback
         recurring_checks_enabled:
           type: boolean

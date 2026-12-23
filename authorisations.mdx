@@ -1,17 +1,17 @@
 ---
 title: "Authorisations"
-description: "The applicant's permission for you to see their income."
+description: "The applicant's permission for you to see their income and employment."
 ---
 
-An authorisation is the applicant's permission. It records what they agreed to and when. Teal can't collect any income without one, whichever product you use.
+An authorisation is the applicant's permission. It records what they agreed to and when. Teal can't retrieve anything without one, whichever product you use.
 
 If you use the hosted webapp, this is done for you: it's the first screen the applicant sees. If you build your own screens, you show the wording and tell Teal they agreed.
 
 ## How it works
 
-1. **The applicant reads the wording.** It says who will see their income, what they'll see and for how long.
+1. **The applicant reads the wording.** It says who will see their income and employment details, exactly what they'll see and for how long.
 2. **They agree.** Teal keeps the exact text, the time, and the device they used.
-3. **Teal collects their income** while the authorisation is valid.
+3. **Teal retrieves their details** while the authorisation is valid.
 4. **It ends.** It expires, or the applicant changes their mind and you revoke it.
 
 <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
@@ -31,8 +31,8 @@ The type has to match the applicant's settings. If recurring checks are on for t
 
 | | New income | Income you already have |
 |---|---|---|
-| **Expired** | Teal can't collect it | You can still read it |
-| **Revoked** | Teal can't collect it | It's hidden, and you can't read it |
+| **Expired** | Teal can't retrieve it | You can still read it |
+| **Revoked** | Teal can't retrieve it | It's hidden, and you can't read it |
 
 ## What you need to decide
 
@@ -119,7 +119,7 @@ Use `one_time` or `recurring` as the category. If you offer both kinds of check,
 
 Create the new wording, and send `"deactivate_previous": true` to stop using the old one.
 
-<Warning>Everyone who agreed to the old wording then needs to agree again before Teal can collect more income for them. Recurring checks stop until they do.</Warning>
+<Warning>Everyone who agreed to the old wording then needs to agree again before Teal can retrieve more for them. Recurring checks stop until they do.</Warning>
 
 If you leave `deactivate_previous` out, the old wording keeps working for the people who agreed to it.
 
