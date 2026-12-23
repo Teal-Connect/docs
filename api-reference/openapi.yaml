@@ -106,6 +106,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
     patch:
       operationId: updateUser
       tags: ["Applicants"]
@@ -189,7 +191,7 @@ paths:
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
   "/users/recurring":
-    description: Lists users by whether they will be checked again.
+    description: Lists users by whether Teal can check their payroll again without a sign-in code.
     get:
       operationId: listRecurringUsers
       tags: ["Add-ons"]
@@ -197,7 +199,7 @@ paths:
       parameters:
         - name: recurring_enabled
           in: query
-          description: "`true` for users who will be checked again, `false` for those who won't"
+          description: "`true` for users with a connected account that Teal can check without a code, `false` for users whose accounts all need one. Both can include users with recurring checks turned off, so look at `recurring_checks_enabled` too. Users with no connected account, or no pay in the last 40 days, are in neither"
           required: false
           schema:
             type: boolean
@@ -261,8 +263,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/UserToken"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/accounts":
     description:
       Accounts are the payroll provider and HMRC connections that users link to Teal,
@@ -328,6 +334,8 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "403":
           "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
         "422":
           "$ref": "#/components/responses/DetailsNotMatched"
         "500":
@@ -382,6 +390,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/accounts/recurring":
     description:
       Return accounts that are applicable for recurring checks for a given user
@@ -413,7 +423,7 @@ paths:
             type: integer
             format: int32
             minimum: 1
-            maximum: 1000
+            maximum: 500
             default: 500
       responses:
         "200":
@@ -434,6 +444,8 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
 
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/accounts/{account_id}":
     description:
       Accounts are the payroll provider and HMRC connections that users link to Teal,
@@ -552,7 +564,7 @@ paths:
                   example: 95a0e70b-fe02-4f47-aef9-2efff279df71
                 ni_number:
                   type: string
-                  description: Optional. Adds an NI number if the user doesn't have one, and saves it. Returns `400` if asking for an NI number is turned off in your settings.
+                  description: Optional. Saves this NI number to the user, replacing any they already have. Returns `400` if asking for an NI number is turned off in your settings.
                   example: QQ123456C
       responses:
         "201":
@@ -575,6 +587,8 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "403":
           "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/payroll/entries":
     get:
       operationId: listPayrollEntries
@@ -692,13 +706,13 @@ paths:
                   example: 95a0e70b-fe02-4f47-aef9-2efff279df71
       responses:
         "200":
-          description: OK — no new payroll data was returned
+          description: No new pay was found
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ConnectionResult"
         "201":
-          description: Created — payroll data was fetched and stored. Retrieve it with `GET /payroll/{user_id}`.
+          description: New pay was found and saved. Read it with `GET /payroll/{user_id}`.
           content:
             application/json:
               schema:
@@ -706,7 +720,14 @@ paths:
         "400":
           "$ref": "#/components/responses/BadRequest"
         "401":
-          "$ref": "#/components/responses/UnauthorizedBearer"
+          description: "The token is missing, wrong or has expired, or the provider didn't accept the sign-in. Look at the account's status: `MfaRequired` means the provider wants a code, and `Failed` means the user needs to connect again."
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Error"
+              example:
+                errors: ["MFA required"]
+                trace_id: 4bf92f3577b34da6a3ce929d0e0e4736
         "403":
           "$ref": "#/components/responses/Forbidden"
         "500":
@@ -912,6 +933,8 @@ paths:
                 "$ref": "#/components/schemas/Error"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/expenditure/{user_id}/ons":
     get:
       operationId: getOnsEstimate
@@ -1627,6 +1650,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "409":
+          "$ref": "#/components/responses/ConflictedResource"
     get:
       operationId: listWebhooks
       tags: ["Webhooks"]
@@ -1692,6 +1717,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
     delete:
       operationId: deleteWebhook
       tags: ["Webhooks"]
@@ -2275,13 +2302,13 @@ paths:
               "$ref": "#/components/schemas/GovConnectEntriesRequest"
       responses:
         "200":
-          description: OK — no new income data was returned
+          description: HMRC returned no income
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/GovConnectResult"
         "201":
-          description: Created — income data was fetched and stored. Retrieve it with `GET /gov-connect/{user_id}`.
+          description: HMRC returned income, even if it's the same as before. Each call adds another result for each tax year. Read them with `GET /gov-connect/{user_id}`.
           content:
             application/json:
               schema:
@@ -2302,8 +2329,8 @@ paths:
       either through a connected Gov Connect account or fetched via
       `POST /gov-connect/entries/connections`. The response contains submissions in the
       Making Tax Digital (MTD) shape. A tax year is listed once for every version of
-      its data. When a later fetch returns different figures for a tax year, the
-      earlier submission stays in the list. The figures are running totals for the tax year. For each `account_id` and
+      its data. Every later fetch adds a new version, even if the figures are the same, and the
+      earlier submissions stay in the list. The figures are running totals for the tax year. For each `account_id` and
       `tax_year`, use the submission with the latest `created_at` and do not add the
       versions together. Submissions are ordered newest first, and the versions of a
       tax year can fall on different pages.
@@ -2901,11 +2928,11 @@ components:
           description: Turns recurring checks on for this user. If you leave it out, your own setting is used. Always send `recurring_check_frequency` with it.
           type: boolean
         recurring_check_frequency:
-          description: "`WEEKLY` or `MONTHLY`. The sandbox also accepts `HOURLY`. This isn't copied from your own settings. If you leave it out, the user is never checked again, and you don't get an error."
+          description: "`WEEKLY` or `MONTHLY`. The sandbox also accepts `HOURLY`. If you send `recurring_checks_enabled` as `true` without it, you get `400`. If recurring checks come from your own settings instead, the frequency isn't copied: you don't get an error, and the user is never checked again."
           type: string
           example: WEEKLY
         recurring_check_end_date:
-          description: When to stop checking. If you leave it out, it's worked out from `recurring_check_duration_days` in your settings.
+          description: When to stop checking. If you leave it out when you create a user, it's worked out from `recurring_check_duration_days` in your settings. If you turn recurring checks on by updating a user who has no end date, send one, or you get `400`.
           type: string
           format: date-time
           nullable: true
@@ -3002,7 +3029,7 @@ components:
           example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiOTVhMGU3MGItZmUwMi00ZjQ3LWFlZjktMmVmZmYyNzlkZjcxIiwiaWF0IjoxNTE2MjM5MDIyfQ.4S5J
         webapp_link:
           type: string
-          description: The user's link to the hosted webapp. Send it exactly as it is. It lasts seven days, and works in the first browser that opens it.
+          description: The user's link to the hosted webapp. Send it exactly as it is. It lasts seven days, and works in the browser where the applicant starts. Opening it doesn't use it up.
           example: https://app.sandbox.goteal.co/r/EXAMPLE
         created_at:
           "$ref": "#/components/schemas/Date"
@@ -3124,7 +3151,7 @@ components:
         status:
           type: string
           description: |
-            - `Pending`: waiting for the user to sign in at HMRC or on the provider's own page
+            - `Pending`: waiting for the user to sign in at HMRC or on the provider's own page. After you send a code, it means the sign-in was lost and the user needs to connect again
             - `MfaRequired`: waiting for a sign-in code
             - `Authorised`: connected
             - `Failed`: the sign-in didn't work, or the connection has stopped working. The user needs to connect again
@@ -4068,9 +4095,6 @@ components:
           description: A fixed name for the error, which your code can rely on. Only some errors have one.
           enum: [hmrc_nino_dob_invalid, hmrc_employed_unavailable, hmrc_self_employed_unavailable]
           example: hmrc_nino_dob_invalid
-        provider_message:
-          type: string
-          description: The reason the provider gave, if there was one.
         trace_id:
           type: string
           description: Include this if you contact support.

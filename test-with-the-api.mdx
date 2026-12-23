@@ -281,7 +281,7 @@ You get `200` with `"status": "Authorised"`, and then a `user-payroll-submitted`
 
 ### Ask for new pay
 
-To check a connected account again, use the applicant's token. Teal saves any new pay and tells you how many payments it found.
+To check a connected account again, use the applicant's token. Use an account that signs in without a code, such as `payroll-full-window-nomfa` in the table above. Teal asks for pay since the last payment it has, saves it and tells you how many payments it found.
 
 ```bash
 curl --request POST \
@@ -291,13 +291,15 @@ curl --request POST \
   --data '{ "account_id": "<account_id>" }'
 ```
 
-You get `201` if it found any, or `200` if it didn't:
+You get `201` if it found any. If you've only just connected the account, there's usually nothing new, so you get `200`:
 
 ```json
 {
-  "payroll_submissions_count": 3
+  "payroll_submissions_count": 0
 }
 ```
+
+If the provider asks for a code, as Daniel's does, you get `401` and the account goes back to `MfaRequired`. [Send the code](#send-the-code) to finish.
 
 ## Doc Scan
 
@@ -425,7 +427,8 @@ You get `201`:
 ```json
 {
   "account_id": "95a0e70b-fe02-4f47-aef9-2efff279df71",
-  "payroll_provider": "Hmrc_Untied",
+  "payroll_provider": "hmrc_untied",
+  "user_name": null,
   "created_at": "2026-12-02T10:35:00.000Z",
   "status": "Pending",
   "authorization_url": "<authorization_url>"
@@ -503,7 +506,7 @@ curl --request POST \
   --data '{ "account_id": "<account_id>" }'
 ```
 
-You get `201` if there are new figures, or `200` if there aren't. The response only has a count, `income_submissions_count`, so read the income again to see them.
+You get `201` if HMRC returned any income, even if nothing has changed, or `200` if it returned none. Each `201` adds another result for each tax year. The response only has a count, `income_submissions_count`, so read the income again and use the latest.
 
 ## Read the pay
 
@@ -547,7 +550,7 @@ You get `200`. This is Hannah's, shortened to one payment:
           "gross_pay": "249.00",
           "net_pay": "192.19"
         },
-        "tax_code": "1257L"
+        "tax_code": "BR"
       },
       "source": "Payroll (via Direct Connection)"
     }

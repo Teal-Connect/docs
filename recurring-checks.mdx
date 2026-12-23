@@ -46,7 +46,7 @@ Teal checks a payroll account again only when all of these are true:
 
 If an applicant connected the same payroll login twice, Teal checks only one of them. If they have two jobs with different providers, it checks both.
 
-To see who and what is included, use [`GET /users/recurring`](/api-reference/users/list-recurring) and [`GET /accounts/recurring`](/api-reference/accounts/list-recurring).
+[`GET /users/recurring`](/api-reference/users/list-recurring) lists applicants with an account Teal can check without a code. It includes people with recurring checks turned off, so look at `recurring_checks_enabled` too. For one applicant's accounts, use [`GET /accounts/recurring`](/api-reference/accounts/list-recurring).
 
   </Accordion>
   <Accordion title="If a repeat check doesn't work">

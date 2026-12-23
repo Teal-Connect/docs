@@ -128,7 +128,7 @@ If a call times out, it may still have worked. Here's what happens if you send i
 | `POST /users` | `409` if the first call worked. You can find the applicant with [`GET /users`](/api-reference/users/list) |
 | `POST /accounts/direct-connections` | Safe. It searches again, and sends the webhook again if it finds pay |
 | `POST /accounts` | A second account if the first call worked. Look at [`GET /accounts`](/api-reference/accounts/list) first. Too many wrong passwords can also lock the applicant's payroll account |
-| `PUT /accounts/{account_id}/mfa` | Codes usually work once. Look at the account's status first |
+| `PUT /accounts/{account_id}/mfa` | Codes usually work once. Look at the account's status first. If it's `Pending`, the sign-in was lost, so connect again |
 | `PUT /authorisations/{authorisation_id}/revoke` | `400`, because it's already revoked |
 | Any `DELETE` | `404`, because it's already gone |
 
