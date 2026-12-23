@@ -23,7 +23,15 @@ The menu follows how Teal works, not who's reading.
 | Run a check | What every check needs or returns: applicants, authorisations, results, webhooks, failures |
 | Test and go live | Sandbox, example journeys (in a submenu), test personas, go-live checklist |
 
-The API reference follows the order of a check: Start a check, Products (with Add-ons in a submenu), Read the result, then Configuration (webhooks and settings). Every endpoint sits in a submenu. Name each endpoint page after what it does, as a verb and a thing: "Send a sign-in code", not "MFA".
+The API reference follows the order of a check: Start a check, Products (with Add-ons in a submenu), Read the result, then Configuration (webhooks and settings). Every endpoint sits in a submenu. Name each endpoint page after what it does, as a verb and a thing: "Submit a sign-in code", not "MFA".
+
+Endpoint names follow one pattern:
+
+- **Say which data it covers:** "Get payroll data" and "Get HMRC data", not "Get income" for either.
+- **Use the same verb for the same job:** Create, Get, List, Update and Delete for what Teal holds. **Refresh** retrieves new data from a source. **Submit** sends something the applicant gave you.
+- **Say applicant, not user**, and explain once that the API calls them a `user`.
+- **Match the group:** a name should make sense under its menu heading.
+- **Under "Read the result":** Income and employment holds payroll data and HMRC data. Documents holds the other documents and every uploaded file. Connected accounts holds the payroll and HMRC accounts an applicant has connected.
 
 Someone new to Teal should be able to read the menu from top to bottom and learn a little more with each page.
 
@@ -66,7 +74,7 @@ Check each one against the code, not against the old docs.
 
 ## Limits
 
-- **Page titles:** six words or fewer, no colon.
+- **Page titles:** six words or fewer, no colon. An endpoint can have more if it needs them to say which data it covers.
 - **Length:** about 600 words before tabs or collapsed content. Test with the API is the exception, because developers copy each call from it.
 - **Facts:** explain each one on one page. Other pages link to it.
 - **New pages:** only when no existing page fits, and a person agrees.
@@ -78,13 +86,15 @@ Use the words our product and website use. Don't invent new names.
 | Use | Not |
 |---|---|
 | applicant | end user, borrower |
-| income and employment, wherever a page introduces what Teal does | income on its own |
+| income and employment, for everything a check gives you | income on its own, pay and employment |
+| payroll data, for results from Direct Connections, User Connections and payslips | pay and employment, payroll income |
+| HMRC data, for results from Gov Connect | HMRC income, HMRC record |
 | Teal retrieves, gets or finds | Teal collects data |
 | payroll provider | payroll system |
 | check | verification, unless you're quoting the API or a screen |
 | direct match | instant match, background match |
 | trust score (High is good) | fraud score, risk score |
-| tax records (what Gov Connect returns, next to pay and employment) | HMRC income, as a label |
+| tax records, to explain what HMRC data contains | tax record, for the whole result |
 | hosted webapp | WebUI, modal, hosted flow |
 | authorisation | consent |
 | infrastructure, API | platform |

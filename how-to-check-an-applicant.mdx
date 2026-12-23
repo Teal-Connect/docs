@@ -34,7 +34,7 @@ Most checks start with Direct Connections, because the applicant only needs to a
 | [**Direct Connections**](/direct-connections) | Payroll providers used by employers | Nothing further, once they've authorised | They're employed. Start here for most checks |
 | [**User Connections**](/user-connections) | The applicant's own payroll account | Signs in to it | There's no direct match |
 | [**Doc Scan**](/doc-scan) | Documents, such as payslips | Uploads them | They can't sign in to their payroll |
-| [**Gov Connect**](/gov-connect) | Their HMRC record | Signs in to HMRC and agrees to share | They're self-employed, or you need totals by tax year |
+| [**Gov Connect**](/gov-connect) | Their HMRC tax records | Signs in to HMRC and agrees to share | They're self-employed, or you need totals by tax year |
 
 ## The applicant's experience
 
@@ -64,8 +64,8 @@ If you use the API without the hosted webapp, you decide the order. You can use 
 
 ## What you get
 
-- **Pay and employment:** Direct Connections, User Connections and payslips all return the [same format](/data), so you only need to integrate it once.
-- **Tax records:** Gov Connect returns HMRC totals by tax year, in their own format. It doesn't show each payment.
+- **Payroll data:** pay and job details. Direct Connections, User Connections and payslips all return the [same format](/data), so you only need to integrate it once.
+- **HMRC data:** tax records from Gov Connect, with totals by tax year in their own format. They don't show each payment.
 
 Every pay record says which product it came from.
 

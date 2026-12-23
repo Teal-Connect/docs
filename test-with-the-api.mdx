@@ -12,7 +12,7 @@ Each product uses a [test persona](/journeys/personas): a fictional applicant wh
 | [Direct Connections](#direct-connections) | Hannah Price | Two jobs, with 12 months of pay from each | `user-payroll-submitted` |
 | [User Connections](#user-connections) | Daniel Moore | Three months of pay from his new job | `user-payroll-submitted` |
 | [Doc Scan](#doc-scan) | Hannah Price | One payment for each payslip | None |
-| [Gov Connect](#gov-connect) | Nadia Holt | Her HMRC income for two tax years | `user-gov-connect-data-submitted` |
+| [Gov Connect](#gov-connect) | Nadia Holt | Her HMRC data for two tax years | `user-gov-connect-data-submitted` |
 
 To see what the applicant sees, follow the [example journeys](/journeys/overview) instead.
 
@@ -64,7 +64,7 @@ The response is `200` with all of your settings. They apply to applicants you cr
 
 Every product starts with these three calls. Use a different applicant for each product, with the details shown.
 
-### Create the user
+### Create the applicant
 
 Use the details exactly as they are. Each persona's result depends on them. This is Hannah Price:
 
@@ -121,7 +121,7 @@ The response is `201`, with `"status": "active"` and `"is_valid": true`. It last
 
 ### Get their token
 
-You only need this for [Doc Scan](#doc-scan), and to request [new pay](#request-new-pay) or [new HMRC income](#request-new-hmrc-income). The other calls use your API key.
+You only need this for [Doc Scan](#doc-scan), and to refresh [payroll data](#refresh-payroll-data) or [HMRC data](#refresh-hmrc-data). The other calls use your API key.
 
 ```bash
 curl --request POST \
@@ -279,7 +279,7 @@ The response is `200` with `"status": "Authorised"`, and then a `user-payroll-su
 
 [When a check fails](/when-a-check-fails#failures-by-product) shows the response for each failure.
 
-### Request new pay
+### Refresh payroll data
 
 To check a connected account again, use the applicant's token. Use an account that signs in without a code, such as `payroll-full-window-nomfa` in the table above. Teal retrieves any pay since the last payment it holds, saves it and returns the number of payments found.
 
@@ -399,7 +399,7 @@ P45s, P60s, Universal Credit and bank statements use [different calls](/doc-scan
 
 ## Gov Connect
 
-Nadia Holt shares her HMRC record. In the sandbox, a Teal test page replaces the HMRC sign-in, and the NI number determines the result.
+Nadia Holt shares her HMRC tax records. In the sandbox, a Teal test page replaces the HMRC sign-in, and the NI number determines the result.
 
 [Add her](#add-the-applicant) with these details: Nadia Holt, born 1990-01-01, postcode `ZZ99 9ZZ`, and one of these NI numbers:
 
@@ -444,7 +444,7 @@ Open the `authorization_url` in a browser and click **Continue**.
 
 Then wait for the `user-gov-connect-data-submitted` webhook.
 
-### Read the HMRC income
+### Read the HMRC data
 
 ```bash
 curl --request GET \
@@ -494,7 +494,7 @@ The response is `200` with one result for each tax year. This is shortened to on
 
 A self-employed applicant has `self_employments` instead of `employments`. If you have more than one result for a tax year, see [When figures change](/gov-connect#when-figures-change).
 
-### Request new HMRC income
+### Refresh HMRC data
 
 To request new figures for a connected HMRC account, use the applicant's token.
 

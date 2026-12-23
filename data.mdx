@@ -3,13 +3,13 @@ title: "Results"
 description: "What a check returns, and how to interpret it."
 ---
 
-Every check gives you the applicant's income and employment. Pay has one format, whether it came from Direct Connections, User Connections or a payslip. Tax records from HMRC have their own, because each one covers a whole tax year.
+Every check gives you the applicant's income and employment, as payroll data, HMRC data or both. Payroll data has one format, whether it came from Direct Connections, User Connections or a payslip. HMRC data has its own, because each result covers a whole tax year.
 
 You can view results in the Console, or retrieve them with the API. They stay available until you delete the applicant or their authorisation is revoked.
 
 ## What you get
 
-| | Pay | Tax records |
+| | Payroll data | HMRC data |
 |---|---|---|
 | **Source** | Direct Connections, User Connections, payslips | Gov Connect |
 | **Each result covers** | One payment | One tax year |
@@ -120,7 +120,7 @@ Results are returned newest first, 100 at a time. Use `limit` for up to 1,000 pa
 You can also filter by account, by retrieval, or by the dates between which Teal retrieved the pay. These aren't the pay dates. See the [API reference](/api-reference/payroll/get).
 
   </Accordion>
-  <Accordion title="Request new pay">
+  <Accordion title="Refresh payroll data">
 
 To get new pay from a connected payroll account, use [`POST /payroll/entries/connections`](/api-reference/payroll/connections-create) with the applicant's token. To do it on a schedule, use [recurring checks](/recurring-checks).
 

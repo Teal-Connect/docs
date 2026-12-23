@@ -185,7 +185,7 @@
                 ]
               },
               {
-                "group": "Accounts",
+                "group": "Connected accounts",
                 "pages": [
                   "api-reference/accounts/list",
                   "api-reference/accounts/get",

@@ -1,9 +1,9 @@
 ---
 title: "User Connections"
-description: "Applicants sign in to their payroll account, and Teal retrieves their pay and employment details."
+description: "Applicants sign in to their payroll account, and Teal retrieves their income and employment details."
 ---
 
-With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal retrieves their pay and employment details from it, so no documents are needed.
+With User Connections, the applicant signs in to the payroll account where they normally see their payslips. Teal retrieves their income and employment details from it, so no documents are needed.
 
 Use it when [Direct Connections](/direct-connections) can't find the applicant, or finds only part of their history. The applicant needs their payroll username and password.
 
@@ -144,7 +144,7 @@ If the sign-in succeeds but there's no pay, no webhook is sent. Set a time limit
 | `payroll_connections_enabled` | Turns User Connections on or off |
 | `payroll_period_months` | Sets how many months of income to check |
 
-Set `payroll_connections_enabled` for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update), or for one applicant when you [create the user](/api-reference/users/create).
+Set `payroll_connections_enabled` for all new applicants with [`PATCH /configuration`](/api-reference/configuration/update), or for one applicant when you [create the applicant](/api-reference/users/create).
 
 Send `payroll_period_months` every time you create a user, because it's required. The value in your configuration doesn't replace it: it's the starting value of **Payroll months** in the Console form.
 

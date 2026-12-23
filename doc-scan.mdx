@@ -54,7 +54,7 @@ This example uses **Grace Okafor**. Direct Connections finds her pay except for 
 
 <Accordion title="Try it with the API">
 
-1. Follow [Add the applicant](/test-with-the-api#add-the-applicant) to create Grace, get a user token and record her authorisation. Her details are in the [test personas](/journeys/personas) and in [her journey](/journeys/completing-missing-months#try-it-from-the-console).
+1. Follow [Add the applicant](/test-with-the-api#add-the-applicant) to create Grace, get her token and record her authorisation. Her details are in the [test personas](/journeys/personas) and in [her journey](/journeys/completing-missing-months#try-it-from-the-console).
 2. Upload and submit her payslips. [Doc Scan in Test with the API](/test-with-the-api#doc-scan) lists each call.
 
 The response is `201` with one entry in `payroll_submissions` for each payslip. Teal doesn't send a webhook for payslips, because you already have the result.
@@ -90,9 +90,9 @@ Uploading takes three steps: request an upload address, send the file to it, the
 
 | Document | Request an address | Submit | Read the result |
 |---|---|---|---|
-| Payslips | [Get payslip upload addresses](/api-reference/payroll/payslips-presign) | [Submit payslips](/api-reference/payroll/payslips-create) | [Get pay and employment](/api-reference/payroll/get) |
-| P45, P60, Universal Credit | [Get document upload addresses](/api-reference/documents/doc-scan-presign) | [Submit a P45, P60 or Universal Credit](/api-reference/documents/doc-scan-upload) | [P45](/api-reference/documents/doc-scan-p45), [P60](/api-reference/documents/doc-scan-p60), [Universal Credit](/api-reference/documents/doc-scan-universal-credit) |
-| Bank statements | [Get bank statement upload addresses](/api-reference/documents/bank-statements-presign) | [Submit bank statements](/api-reference/documents/bank-statements-upload) | [Get bank statement results](/api-reference/documents/bank-statements-get) |
+| Payslips | [Get payslip upload addresses](/api-reference/payroll/payslips-presign) | [Submit payslips](/api-reference/payroll/payslips-create) | [Get payroll data](/api-reference/payroll/get) |
+| P45, P60, Universal Credit | [Get P45, P60 or Universal Credit upload addresses](/api-reference/documents/doc-scan-presign) | [Submit a P45, P60 or Universal Credit statement](/api-reference/documents/doc-scan-upload) | [P45](/api-reference/documents/doc-scan-p45), [P60](/api-reference/documents/doc-scan-p60), [Universal Credit](/api-reference/documents/doc-scan-universal-credit) |
+| Bank statements | [Get bank statement upload addresses](/api-reference/documents/bank-statements-presign) | [Submit bank statements](/api-reference/documents/bank-statements-upload) | [Get bank statement data](/api-reference/documents/bank-statements-get) |
 
 Some of these calls are `POST` and some are `PUT`, so check the method for each one.
 

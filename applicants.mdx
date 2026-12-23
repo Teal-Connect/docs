@@ -3,7 +3,7 @@ title: "Applicants"
 description: "Add the person you want to check."
 ---
 
-An applicant is the person whose income and employment you're checking. You add them once, and Teal links everything to their record: their authorisation, pay, documents and HMRC data. The API calls them a **user**.
+An applicant is the person whose income and employment you're checking. You add them once, and Teal links everything to their record: their authorisation, payroll data, HMRC data and documents. The API calls them a **user**.
 
 Accurate details make it more likely that [Direct Connections](/direct-connections) finds a match.
 
@@ -91,7 +91,7 @@ Requesting more months later doesn't add older pay from an account that's alread
   </Accordion>
   <Accordion title="Delete an applicant">
 
-Use [`DELETE /users/{user_id}`](/api-reference/users/delete). This removes the applicant and everything linked to them: accounts, pay, HMRC data, bank statements and uploaded documents. It can't be undone, and Teal doesn't send a webhook.
+Use [`DELETE /users/{user_id}`](/api-reference/users/delete). This removes the applicant and everything linked to them: accounts, payroll data, HMRC data, bank statements and uploaded documents. It can't be undone, and Teal doesn't send a webhook.
 
 ```bash
 curl --request DELETE \
@@ -111,7 +111,7 @@ Teal copies your products and settings to each new applicant. You can send diffe
 | `payslip_upload_enabled` | Turns [payslips](/doc-scan) on or off |
 | `hmrc_enabled` | Turns [Gov Connect](/gov-connect) on or off |
 
-[Create a user](/api-reference/users/create) lists every field. [Recurring checks](/recurring-checks#api-settings) have settings of their own.
+[Create an applicant](/api-reference/users/create) lists every field. [Recurring checks](/recurring-checks#api-settings) have settings of their own.
 
   </Accordion>
 </AccordionGroup>

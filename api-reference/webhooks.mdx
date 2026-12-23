@@ -11,8 +11,8 @@ Receiving webhooks requires a developer. If your team only uses the Console, you
 
 | Event | Sent when |
 |---|---|
-| `user-payroll-submitted` | New pay arrives from Direct Connections or User Connections, including recurring checks |
-| `user-gov-connect-data-submitted` | New HMRC income arrives |
+| `user-payroll-submitted` | New payroll data arrives from Direct Connections or User Connections, including recurring checks |
+| `user-gov-connect-data-submitted` | New HMRC data arrives |
 | `user-bank-statement-submitted` | At least one bank statement has been read |
 | `user-journey-confirmed` | The applicant clicks **Confirm and share** in the hosted webapp. Sent once for each applicant |
 | `user-verification-state-changed` | The applicant moves to a different stage of the hosted webapp |
@@ -156,7 +156,7 @@ Once the signature matches, also check the `timestamp` in the message. Ignore me
 ## Further details
 
 <AccordionGroup>
-  <Accordion title="Example: new pay">
+  <Accordion title="Example: new payroll data">
 
 Without the data, you get the fields above `payload`. This example has `include_payload` on. The payments are in the same format as in [Results](/data).
 
@@ -260,7 +260,7 @@ Without the data, you get the fields above `payload`. This example has `include_
 ```
 
   </Accordion>
-  <Accordion title="Example: new HMRC income">
+  <Accordion title="Example: new HMRC data">
 
 This example has `include_payload` on. It's shortened to one tax year. See [Results](/data) for the format.
 
