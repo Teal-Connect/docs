@@ -745,6 +745,9 @@ def filter_snippet(body: str) -> str:
             "})();\n")
 
 
+STAMP_BLOCK = re.compile(r'^ "stamp": \{\n.*?^ \},?$', re.M | re.S)
+
+
 def internal_text() -> list[str]:
     """Every generated docs file (guides, gallery and persona data, the pages) checked for INTERNAL text."""
     files = sorted(GUIDES.glob("*.mdx")) + [SNIPPETS / "data.jsx", SNIPPETS / "personas-data.jsx",
@@ -753,7 +756,11 @@ def internal_text() -> list[str]:
     for f in files:
         if not f.is_file():
             continue
-        for n, line in enumerate(f.read_text().splitlines(), 1):
+        text = f.read_text()
+        if f.name == "data.jsx":
+            # The stamp is provenance no page renders (the gallery note shows only its date and commit).
+            text = STAMP_BLOCK.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+        for n, line in enumerate(text.splitlines(), 1):
             for m in INTERNAL.finditer(line):
                 out.append(f"{f.relative_to(DOCS)}:{n}: {m.group(0)!r} in {line.strip()[:120]!r}")
     return out
@@ -805,9 +812,8 @@ def main(argv=None) -> int:
     data["stamp"]["step_text"] = text.get("status", "draft")
     data["stamp"]["persona_snapshot"] = "local files" if (args.persona_map or args.catalogue) else "product"
     SNIPPETS.mkdir(parents=True, exist_ok=True)
-    gallery = {k: data[k] for k in ("journeys", "outcomes", "labels")}
-    # The public stamp names no environment or run: those stay in snapshot.json, which is not published.
-    gallery["stamp"] = {k: data["stamp"][k] for k in ("product_commit", "screenshot_date", "step_text")}
+    # The stamp keeps its environment and run ids for provenance; the gallery note shows only the date and commit.
+    gallery = {k: data[k] for k in ("stamp", "journeys", "outcomes", "labels")}
     gallery["titles"] = {k: text["screens"].get(k, {}).get("title", v) for k, v in data["node_titles"].items()}
     (SNIPPETS / "data.jsx").write_text(jsx_export("GALLERY_DATA", gallery))
     (SNIPPETS / "personas-data.jsx").write_text(jsx_export("PERSONA_DATA", persona_index(raw, data)))

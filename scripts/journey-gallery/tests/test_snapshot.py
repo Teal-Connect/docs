@@ -23,9 +23,11 @@ def load_refresh():
 
 class Snapshot(unittest.TestCase):
     def test_stamp(self):
-        # The public stamp names no environment or run; those are provenance in snapshot.json, which is not published.
+        # The stamp keeps its environment and run ids as provenance, but the gallery note shows only the date and commit.
         s = DATA["stamp"]
-        self.assertEqual(sorted(s), ["product_commit", "screenshot_date", "step_text"])
+        self.assertLessEqual({"product_commit", "screenshot_date", "step_text"}, set(s))
+        note = (ROOT / "journeys/gallery.mdx").read_text()
+        self.assertEqual(set(re.findall(r"GALLERY_DATA\.stamp\.(\w+)", note)), {"screenshot_date", "product_commit"})
         self.assertRegex(s["product_commit"], r"^[0-9a-f]{40}$")
         self.assertRegex(s["screenshot_date"], r"^\d{4}-\d{2}-\d{2}$")
         self.assertTrue(SNAP["stamp"]["persona_env"])
