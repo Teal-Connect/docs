@@ -13,7 +13,57 @@ Most teams do both. They create applicants and read results through the API, and
 2. **Add the applicant** and keep the `user_id`.
 3. **Get their authorisation.** Send them a hosted webapp link, or show the wording yourself and record that they agreed.
 4. **Collect their income** with one or more products.
-5. **Read the result.** A [webhook](/api-reference/webhooks) tells you when new income arrives, except from payslips.
+5. **Read the result.** A [webhook](/api-reference/webhooks) can tell you when it's ready.
+
+## How it fits together
+
+Your system only talks to Teal. Teal talks to the payroll systems and HMRC, so you don't connect to any of them yourself. This is a check with the hosted webapp:
+
+```mermaid
+sequenceDiagram
+  participant You as Your system
+  participant App as Applicant
+  participant Teal
+  participant Src as Payroll or HMRC
+  You->>Teal: Add the applicant
+  Teal-->>You: Their link
+  You->>App: Send the link
+  App->>Teal: Authorise the check
+  Teal->>Src: Look for a direct match
+  opt No match, or missing months
+    App->>Teal: Use another product
+    Teal->>Src: Collect their income
+  end
+  App->>Teal: Confirm and share
+  Teal-->>You: Webhook: they've finished
+  You->>Teal: Read the result
+```
+
+With your own screens, your system does the applicant's part and sends it to the API.
+
+### What Teal keeps
+
+Everything belongs to a **user**, which is what the API calls an applicant. Keep the `user_id`, because most other calls need it.
+
+| In the API | What it is |
+|---|---|
+| **User** | The applicant, with the products and settings they had when you created them |
+| **Authorisation** | What they agreed to, and when. Teal collects nothing without one |
+| **Account** | One connection to a payroll provider or HMRC. A direct match creates one for each payroll system that has pay |
+| **Payroll submission** | One payment, in the same format from every product |
+| **Gov Connect submission** | One tax year from HMRC |
+| **Document** | A file the applicant uploaded |
+
+### When results arrive
+
+| Product | You get the result |
+|---|---|
+| **Direct Connections** | In the response to your call |
+| **User Connections** | Once the sign-in and any code are accepted. Then read it with [`GET /payroll/{user_id}`](/api-reference/payroll/get) |
+| **Doc Scan** | In the response when you submit the files |
+| **Gov Connect** | After the applicant finishes at HMRC. Wait for the [webhook](/api-reference/webhooks), then read it with [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
+
+[Webhooks](/api-reference/webhooks) lists what sends a message and what doesn't.
 
 ## What you need to decide
 
@@ -34,7 +84,7 @@ If you only need Direct Connections, you don't need many screens. You just need 
 
 ## Try it in the sandbox
 
-The [Quickstart](/api-reference/quickstart) takes you from an API key to a first result in four calls.
+The [Quickstart](/api-reference/quickstart) takes you from an API key to a first result in four calls. [Test with the API](/test-with-the-api) has every call for each product.
 
 ## Go deeper
 

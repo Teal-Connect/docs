@@ -23,7 +23,7 @@ Most checks start with Direct Connections, because the applicant has nothing to 
     If there's no match, or some months are missing, the applicant can use another product.
   </Step>
   <Step title="Read the result">
-    See it in the Console, or get it through the API. A [webhook](/api-reference/webhooks), a message to your own system, can tell you when new pay arrives, except from payslips.
+    See it in the Console, or get it through the API. A [webhook](/api-reference/webhooks) can also send a message to your own system.
   </Step>
 </Steps>
 
@@ -60,9 +60,7 @@ If you use the API without the hosted webapp, you decide the order. You can use 
 |---|---|---|
 | **Products** | The four above | One or more |
 | **Ways to use Teal** | [Teal Console](/teal-console) (a dashboard, no code), [hosted webapp](/hosted-webapp) (ready-made screens), [API](/build-with-the-api) (your own system) | One or more. For example, send links from the Console and read results through the API |
-| **Optional extras** | [Recurring checks](/recurring-checks) (look for new pay weekly or monthly), [affordability](/affordability) (estimate what they spend) | None, one or both |
-
-Recurring checks work with Direct Connections, User Connections and Gov Connect. They can't repeat a document upload.
+| **Add-ons** | [Recurring checks](/recurring-checks) (look for new pay weekly or monthly), [affordability](/affordability) (estimate what they spend) | None, one or both |
 
 ## What you get back
 
@@ -70,22 +68,5 @@ Recurring checks work with Direct Connections, User Connections and Gov Connect.
 - **HMRC income:** Gov Connect returns totals by tax year, in its own format. It doesn't show each payment.
 
 Every pay record says which product it came from.
-
-## Go deeper
-
-<Accordion title="The API calls behind each step">
-
-| Step | Call |
-|---|---|
-| Add the applicant | [`POST /users`](/api-reference/users/create) |
-| Get their authorisation | [`POST /authorisations`](/api-reference/authorisations/create), or send them the hosted webapp link from [`POST /user-tokens`](/api-reference/users/tokens) |
-| Look for a direct match | [`POST /accounts/direct-connections`](/api-reference/accounts/direct-connections-create) |
-| Use User Connections | [`POST /accounts`](/api-reference/accounts/create) |
-| Use Doc Scan for payslips | [`POST /payroll/entries/payslips`](/api-reference/payroll/payslips-create) |
-| Use Gov Connect | [`POST /accounts`](/api-reference/accounts/create) with the provider `hmrc_untied` |
-| Read pay and employment | [`GET /payroll/{user_id}`](/api-reference/payroll/get) |
-| Read HMRC income | [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get) |
-
-</Accordion>
 
 Next, try one: [Automatic match](/journeys/automatic-match) is the quickest to test.

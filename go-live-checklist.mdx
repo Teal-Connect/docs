@@ -28,11 +28,12 @@ The sandbox and production are completely separate. Nothing moves across for you
 
 1. **Create a production API key.** An admin does this in **Integration**, then **API keys**. You see it once, so save it somewhere safe.
 2. **Keep the key on your server.** Never put it in a website or an app.
-3. **Note when the key expires.** It lasts up to a year. Create the next one before then, because the old one stops working on that date.
-4. **Create your webhooks again**, with the API rather than the Console, so you can add a `signing_secret`. Then [check the signature](/api-reference/webhooks#check-that-a-webhook-came-from-teal) on each message.
-5. **Don't rely only on webhooks.** Teal sends each one once. Have a way to read the result if one doesn't arrive.
-6. **Set your return address**, if applicants come back to your site. It must use `https`.
-7. **Handle the failures.** Test no match, a wrong password and a wrong code, using the [test personas](/journeys/personas).
+3. **Note when the key expires.** It lasts up to a year. You can [replace it without downtime](/teal-console#create-an-api-key).
+4. **Limit access to your own servers**, if you can. Teal can accept calls from the IP addresses you choose only. Email [hello@goteal.co](mailto:hello@goteal.co) to set this up.
+5. **Create your webhooks again**, with the API rather than the Console, so you can add a `signing_secret`. Then [check the signature](/api-reference/webhooks#check-that-a-webhook-came-from-teal) on each message.
+6. **Don't rely only on webhooks.** Teal sends each one once. Have a way to read the result if one doesn't arrive.
+7. **Set your return address**, if applicants come back to your site. It must use `https`.
+8. **Handle the failures.** Test no match, a wrong password and a wrong code, using the [test personas](/journeys/personas).
 
 ## Run one last check
 
@@ -45,18 +46,3 @@ Add yourself or a colleague in production, with their agreement, and go through 
 Then [delete the applicant](/applicants#delete-an-applicant).
 
 <Warning>Never use real people's details in the sandbox, or test personas in production.</Warning>
-
-## Go deeper
-
-<AccordionGroup>
-  <Accordion title="Change an API key without downtime">
-
-You can have up to three keys at once. Create the new one, move your system to it, then delete the old one.
-
-  </Accordion>
-  <Accordion title="Only allow your own servers">
-
-Teal can limit your API access to the IP addresses you choose. Email [hello@goteal.co](mailto:hello@goteal.co) to set this up.
-
-  </Accordion>
-</AccordionGroup>

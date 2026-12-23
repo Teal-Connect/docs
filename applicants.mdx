@@ -104,16 +104,14 @@ curl --request DELETE \
 
 Teal copies your products and settings to each new applicant. You can send different ones when you create them.
 
-<Warning>With the API, `recurring_check_frequency` isn't copied. If you use recurring checks, send it for every applicant. Without it, Teal never checks them again, and you don't get an error.</Warning>
-
 | Setting | What it does |
 |---|---|
 | `payroll_period_months` | How many months of income to check. Always required, and never copied |
-| `recurring_checks_enabled` | Turns on [recurring checks](/recurring-checks) for this applicant |
-| `recurring_check_frequency` | How often to check, such as `MONTHLY` |
-| `recurring_check_end_date` | When recurring checks stop. It must be in the future |
+| `payroll_connections_enabled` | Turns [User Connections](/user-connections) on or off |
+| `payslip_upload_enabled` | Turns [payslips](/doc-scan) on or off |
+| `hmrc_enabled` | Turns [Gov Connect](/gov-connect) on or off |
 
-[Create a user](/api-reference/users/create) lists every field.
+[Create a user](/api-reference/users/create) lists every field. [Recurring checks](/recurring-checks#api-settings) have settings of their own.
 
   </Accordion>
 </AccordionGroup>

@@ -17,20 +17,7 @@
             "group": "Get started",
             "pages": [
               "introduction",
-              "how-a-check-works",
-              "api-reference/quickstart"
-            ]
-          },
-          {
-            "group": "Journeys",
-            "pages": [
-              "journeys/overview",
-              "journeys/automatic-match",
-              "journeys/payroll-sign-in",
-              "journeys/payslips-as-a-backup",
-              "journeys/completing-missing-months",
-              "journeys/self-employed-income",
-              "journeys/payslips-only"
+              "how-a-check-works"
             ]
           },
           {
@@ -39,7 +26,14 @@
               "direct-connections",
               "user-connections",
               "doc-scan",
-              "gov-connect"
+              "gov-connect",
+              {
+                "group": "Add-ons",
+                "pages": [
+                  "recurring-checks",
+                  "affordability"
+                ]
+              }
             ]
           },
           {
@@ -51,27 +45,34 @@
             ]
           },
           {
-            "group": "In every check",
+            "group": "Run a check",
             "pages": [
+              "api-reference/quickstart",
               "applicants",
               "authorisations",
               "data",
-              "api-reference/webhooks"
-            ]
-          },
-          {
-            "group": "Optional extras",
-            "pages": [
-              "recurring-checks",
-              "affordability"
+              "api-reference/webhooks",
+              "when-a-check-fails"
             ]
           },
           {
             "group": "Test and go live",
             "pages": [
               "sandbox",
+              {
+                "group": "Example journeys",
+                "root": "journeys/overview",
+                "pages": [
+                  "journeys/automatic-match",
+                  "journeys/payroll-sign-in",
+                  "journeys/payslips-as-a-backup",
+                  "journeys/completing-missing-months",
+                  "journeys/self-employed-income",
+                  "journeys/payslips-only"
+                ]
+              },
               "journeys/personas",
-              "when-a-check-fails",
+              "test-with-the-api",
               "go-live-checklist"
             ]
           }
@@ -81,52 +82,7 @@
         "tab": "API reference",
         "groups": [
           {
-            "group": "Products",
-            "pages": [
-              {
-                "group": "Direct Connections",
-                "pages": [
-                  "api-reference/accounts/direct-connections-create"
-                ]
-              },
-              {
-                "group": "User Connections",
-                "pages": [
-                  "api-reference/providers/list",
-                  "api-reference/accounts/create",
-                  "api-reference/accounts/mfa",
-                  "api-reference/payroll/connections-create"
-                ]
-              },
-              {
-                "group": "Doc Scan",
-                "pages": [
-                  "api-reference/payroll/payslips-presign",
-                  "api-reference/payroll/payslips-create",
-                  "api-reference/documents/doc-scan-presign",
-                  "api-reference/documents/doc-scan-upload",
-                  "api-reference/documents/doc-scan-p45",
-                  "api-reference/documents/doc-scan-p60",
-                  "api-reference/documents/doc-scan-universal-credit",
-                  "api-reference/documents/bank-statements-presign",
-                  "api-reference/documents/bank-statements-upload",
-                  "api-reference/documents/bank-statements-get",
-                  "api-reference/documents/list",
-                  "api-reference/documents/get",
-                  "api-reference/documents/delete"
-                ]
-              },
-              {
-                "group": "Gov Connect",
-                "pages": [
-                  "api-reference/gov-connect/connections-create",
-                  "api-reference/gov-connect/get"
-                ]
-              }
-            ]
-          },
-          {
-            "group": "In every check",
+            "group": "Start a check",
             "pages": [
               {
                 "group": "Applicants",
@@ -150,14 +106,74 @@
                   "api-reference/authorisations/terms-get",
                   "api-reference/authorisations/terms-latest"
                 ]
+              }
+            ]
+          },
+          {
+            "group": "Collect income",
+            "pages": [
+              {
+                "group": "Direct Connections",
+                "pages": [
+                  "api-reference/accounts/direct-connections-create"
+                ]
               },
               {
-                "group": "Results",
+                "group": "User Connections",
+                "pages": [
+                  "api-reference/providers/list",
+                  "api-reference/accounts/create",
+                  "api-reference/accounts/mfa",
+                  "api-reference/payroll/connections-create"
+                ]
+              },
+              {
+                "group": "Doc Scan",
+                "pages": [
+                  "api-reference/payroll/payslips-presign",
+                  "api-reference/payroll/payslips-create",
+                  "api-reference/documents/doc-scan-presign",
+                  "api-reference/documents/doc-scan-upload",
+                  "api-reference/documents/bank-statements-presign",
+                  "api-reference/documents/bank-statements-upload"
+                ]
+              },
+              {
+                "group": "Gov Connect",
+                "pages": [
+                  "api-reference/gov-connect/connections-create"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Read the result",
+            "pages": [
+              {
+                "group": "Pay and HMRC income",
                 "pages": [
                   "api-reference/payroll/get",
+                  "api-reference/gov-connect/get",
                   "api-reference/payroll/entries-list",
                   "api-reference/payroll/entries-delete",
-                  "api-reference/users/trust",
+                  "api-reference/users/trust"
+                ]
+              },
+              {
+                "group": "Documents",
+                "pages": [
+                  "api-reference/documents/doc-scan-p45",
+                  "api-reference/documents/doc-scan-p60",
+                  "api-reference/documents/doc-scan-universal-credit",
+                  "api-reference/documents/bank-statements-get",
+                  "api-reference/documents/list",
+                  "api-reference/documents/get",
+                  "api-reference/documents/delete"
+                ]
+              },
+              {
+                "group": "Accounts",
+                "pages": [
                   "api-reference/accounts/list",
                   "api-reference/accounts/get",
                   "api-reference/accounts/delete"
@@ -175,7 +191,7 @@
             ]
           },
           {
-            "group": "Optional extras",
+            "group": "Add-ons",
             "pages": [
               {
                 "group": "Recurring checks",
@@ -195,13 +211,8 @@
           {
             "group": "Settings",
             "pages": [
-              {
-                "group": "Configuration",
-                "pages": [
-                  "api-reference/configuration/get",
-                  "api-reference/configuration/update"
-                ]
-              }
+              "api-reference/configuration/get",
+              "api-reference/configuration/update"
             ]
           }
         ]

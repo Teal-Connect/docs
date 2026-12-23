@@ -45,7 +45,7 @@ If an applicant connected the same payroll login twice, Teal checks only one of 
 To see who and what is included, use [`GET /users/recurring`](/api-reference/users/list-recurring) and [`GET /accounts/recurring`](/api-reference/accounts/list-recurring).
 
   </Accordion>
-  <Accordion title="When a check fails">
+  <Accordion title="If a repeat check doesn't work">
 
 In production, Teal tries again every day at 3am UTC until it works. It stops trying if the password no longer works, the connection has expired, or the provider starts asking for a code. The applicant then needs to connect again.
 
