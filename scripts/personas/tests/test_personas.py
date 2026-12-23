@@ -36,11 +36,19 @@ class Personas(unittest.TestCase):
              "inputs": [["Sign-in username", "scraper-weekly"], ["Generator", "a command"]]},
             {"id": "demo-two-jobs", "source": "Direct Connection", "inputs": [["Name", "hannah price"]]},
             {"id": "control", "source": "Test controls", "inputs": []},
+            {"id": "scraper-locked.cgi", "source": "Failures", "inputs": [["Payroll provider", "cgi"]]},
+            {"id": "scraper-locked.hero", "source": "Failures", "inputs": [["Payroll provider", "hero"]]},
+            {"id": "scraper-outage.brightpaycloud", "source": "Failures", "inputs": [["Payroll provider", "BrightPayCloud"]]},
+            {"id": "scraper-gap-recent-nomfa", "source": "Payroll sign-in",
+             "inputs": [["Employer", "Accuride"], ["Payroll provider", "BrightPayCloud"]]},
             {"id": "direct-new-and-unlabelled", "source": "Direct Connection", "inputs": [["Name", "someone new"]]},
         ]
         self.assertEqual(refresh.persona_index(entries)["personas"],
                          [{"id": "payroll-weekly.cgi", "source": "Payroll sign-in",
-                           "inputs": [["Sign-in username", "payroll-weekly"]]}])
+                           "inputs": [["Sign-in username", "payroll-weekly"]]},
+                          {"id": "payroll-locked.cgi", "source": "Failures", "inputs": [["Payroll provider", "cgi"]]},
+                          {"id": "payroll-gap-recent-nomfa", "source": "Payroll sign-in",
+                           "inputs": [["Employer", "AO World"], ["Payroll provider", "adpihcm"]]}])
 
 
 class OldJourneyAddresses(unittest.TestCase):

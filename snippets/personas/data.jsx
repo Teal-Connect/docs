@@ -775,11 +775,11 @@ export const PERSONA_DATA = {
    "inputs": [
     [
      "Employer",
-     "Accuride International"
+     "AO World"
     ],
     [
      "Payroll provider",
-     "BrightPayCloud"
+     "adpihcm"
     ],
     [
      "Sign-in username",
@@ -837,75 +837,15 @@ export const PERSONA_DATA = {
    "inputs": [
     [
      "Employer",
-     "Accuride International"
+     "AO World"
     ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-gap-recent-nomfa"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-locked.adpglobalview",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpglobalview"
-    ],
-    [
-     "Sign-in username",
-     "payroll-locked"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-locked.adpihcm",
-   "source": "Failures",
-   "inputs": [
     [
      "Payroll provider",
      "adpihcm"
     ],
     [
      "Sign-in username",
-     "payroll-locked"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-locked.adpmyadp",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "payroll-locked"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-locked.brightpaycloud",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-locked"
+     "payroll-gap-recent-nomfa"
     ]
    ]
   },
@@ -920,24 +860,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "cgi"
-    ],
-    [
-     "Sign-in username",
-     "payroll-locked"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-locked.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
     ],
     [
      "Sign-in username",
@@ -972,52 +894,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "payroll-outage.adpihcm",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpihcm"
-    ],
-    [
-     "Sign-in username",
-     "payroll-outage"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-outage.adpmyadp",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "payroll-outage"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-outage.brightpaycloud",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-outage"
-    ]
-   ]
-  },
-  {
    "id": "payroll-outage.cgi",
    "source": "Failures",
    "inputs": [
@@ -1028,42 +904,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "cgi"
-    ],
-    [
-     "Sign-in username",
-     "payroll-outage"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-outage.deel",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "deel"
-    ],
-    [
-     "Sign-in username",
-     "payroll-outage"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-outage.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
     ],
     [
      "Sign-in username",
@@ -1112,52 +952,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "payroll-rate-limited.adpihcm",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpihcm"
-    ],
-    [
-     "Sign-in username",
-     "payroll-rate-limited"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-rate-limited.adpmyadp",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "payroll-rate-limited"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-rate-limited.brightpaycloud",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-rate-limited"
-    ]
-   ]
-  },
-  {
    "id": "payroll-rate-limited.cgi",
    "source": "Failures",
    "inputs": [
@@ -1180,102 +974,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "payroll-rate-limited.deel",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "deel"
-    ],
-    [
-     "Sign-in username",
-     "payroll-rate-limited"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-rate-limited.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
-    ],
-    [
-     "Sign-in username",
-     "payroll-rate-limited"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-slow.adpglobalview",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpglobalview"
-    ],
-    [
-     "Sign-in username",
-     "payroll-slow"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-slow.adpihcm",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpihcm"
-    ],
-    [
-     "Sign-in username",
-     "payroll-slow"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-slow.adpmyadp",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "payroll-slow"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-slow.brightpaycloud",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-slow"
-    ]
-   ]
-  },
-  {
    "id": "payroll-slow.cgi",
    "source": "Failures",
    "inputs": [
@@ -1286,42 +984,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "cgi"
-    ],
-    [
-     "Sign-in username",
-     "payroll-slow"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-slow.deel",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "deel"
-    ],
-    [
-     "Sign-in username",
-     "payroll-slow"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-slow.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
     ],
     [
      "Sign-in username",
@@ -1356,52 +1018,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "payroll-unknown-error.adpihcm",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpihcm"
-    ],
-    [
-     "Sign-in username",
-     "payroll-unknown-error"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-unknown-error.adpmyadp",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "payroll-unknown-error"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-unknown-error.brightpaycloud",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-unknown-error"
-    ]
-   ]
-  },
-  {
    "id": "payroll-unknown-error.cgi",
    "source": "Failures",
    "inputs": [
@@ -1412,42 +1028,6 @@ export const PERSONA_DATA = {
     [
      "Payroll provider",
      "cgi"
-    ],
-    [
-     "Sign-in username",
-     "payroll-unknown-error"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-unknown-error.deel",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "deel"
-    ],
-    [
-     "Sign-in username",
-     "payroll-unknown-error"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-unknown-error.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
     ],
     [
      "Sign-in username",
@@ -1482,24 +1062,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "payroll-wrong-code.adpihcm",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpihcm"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-code"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
    "id": "payroll-wrong-code.cgi",
    "source": "Failures",
    "inputs": [
@@ -1522,102 +1084,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "payroll-wrong-code.deel",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "deel"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-code"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-code.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-code"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-password.adpglobalview",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpglobalview"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-password"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-password.adpihcm",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpihcm"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-password"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-password.adpmyadp",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "adpmyadp"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-password"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-password.brightpaycloud",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-password"
-    ]
-   ]
-  },
-  {
    "id": "payroll-wrong-password.cgi",
    "source": "Failures",
    "inputs": [
@@ -1636,82 +1102,6 @@ export const PERSONA_DATA = {
     [
      "MFA code",
      "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-password.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-password"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-then-right-code.cgi",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Employer",
-     "Department for Environment, Food and Rural affairs"
-    ],
-    [
-     "Payroll provider",
-     "cgi"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-then-right-code"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-then-right-code.hero",
-   "source": "Failures",
-   "inputs": [
-    [
-     "Payroll provider",
-     "hero"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-then-right-code"
-    ],
-    [
-     "MFA code",
-     "123"
-    ]
-   ]
-  },
-  {
-   "id": "payroll-wrong-then-right-password",
-   "source": "Payroll sign-in",
-   "inputs": [
-    [
-     "Employer",
-     "Accuride International"
-    ],
-    [
-     "Payroll provider",
-     "BrightPayCloud"
-    ],
-    [
-     "Sign-in username",
-     "payroll-wrong-then-right-password"
     ]
    ]
   },

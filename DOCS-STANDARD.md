@@ -159,7 +159,7 @@ Update the page that already covers it. Don't add a section just because somethi
 | Recommended settings in the Console | The table on Teal Console |
 | Applicant journey | Its page in Example journeys if it's one of the six. If not, the list of less common ones on the Example journeys page |
 | Provider | The page for that product |
-| Test persona | The index on Test personas. It stays out until someone gives it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
+| Test persona | The index on Test personas. It stays out until it gives the same result twice in the sandbox and someone gives it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |
 | Edge case | "Further details" on that source's page, or When a check fails |
 | Something removed | Every page that mentions it, plus a redirect if a page goes |

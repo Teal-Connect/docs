@@ -9,7 +9,8 @@ Usage:
   python3 scripts/personas/refresh.py --product <product checkout> [--ref origin/main]
 
 A new persona is left out until someone gives it a plain description in snippets/personas/index.jsx. Before you add
-one, check that its name and description don't show how Teal decides a match or a result. Needs Python 3.10+ and PyYAML.
+one, check that its name and description don't show how Teal decides a match or a result, and run it twice in the
+sandbox: the page promises the same result every time. Needs Python 3.10+ and PyYAML.
 """
 from __future__ import annotations
 
@@ -28,6 +29,10 @@ LABELS = set(re.findall(r'^    "([a-z0-9-]+)": "', (PERSONAS / "index.jsx").read
 SOURCES = {"Direct Connection", "Payroll sign-in", "OAuth", "Employer search", "HMRC", "Failures"}
 INPUTS = ["Employer", "Name", "Date of birth", "NI number", "Postcode", "Payroll provider", "Sign-in username",
           "MFA code", "HMRC flow"]
+# BrightPay Cloud is retired. These sign-ins now work with ADP iHCM, which the hosted webapp shows for AO World.
+RETIRED = "brightpaycloud"
+MOVED = {"payroll-full-window-nomfa", "payroll-gap-recent-nomfa"}
+ADP = {"Employer": "AO World", "Payroll provider": "adpihcm"}
 FEATURED = {"hannah price", "daniel moore", "priya shah"}  # written by hand at the top of the page
 
 
@@ -38,11 +43,19 @@ def public_name(value: str) -> str:
 
 def persona_index(entries: list[dict]) -> dict:
     out = []
+    # A failure can differ between payroll providers, so publish it with CGI iPayView, which the guides use.
+    with_cgi = {public_name(e["id"]).split(".")[0] for e in entries if e["id"].endswith(".cgi")}
     for e in entries:
         inputs = [[k, public_name(str(v))] for k, v in e["inputs"] if k in INPUTS]
         name = next((v for k, v in inputs if k == "Name"), "")
         # No inputs: a test file, not someone the reader can enter.
-        labelled = public_name(e["id"]).split(".")[0] in LABELS
+        key, _, variant = public_name(e["id"]).partition(".")
+        provider = next((v.lower() for k, v in inputs if k == "Payroll provider"), "")
+        if key in MOVED and provider == RETIRED:
+            inputs = [[k, ADP.get(k, v)] for k, v in inputs]
+        elif provider == RETIRED or (e["source"] == "Failures" and key in with_cgi and variant != "cgi"):
+            continue
+        labelled = key in LABELS
         if inputs and labelled and e["source"] in SOURCES and name.strip().lower() not in FEATURED:
             out.append({"id": public_name(e["id"]), "source": e["source"], "inputs": inputs})
     return {"personas": out}

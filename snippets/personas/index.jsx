@@ -51,16 +51,14 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
     "payroll-low-income": "Low pay",
     "payroll-outage": "The payroll provider is unavailable",
     "payroll-partial-retrieval": "Only some pay could be retrieved",
-    "payroll-password-change-required": "Password change due, but still connects",
+    "payroll-password-change-required": "Password change due: connects, but no pay is returned",
     "payroll-rate-limited": "Too many attempts",
-    "payroll-slow": "The payroll provider responds slowly",
+    "payroll-slow": "The payroll provider responds slowly, and no pay is returned",
     "payroll-stale": "Last payslip is too old",
     "payroll-unknown-error": "Unexpected error",
     "payroll-weekly": "Weekly pay, no gaps",
     "payroll-wrong-code": "Wrong code",
     "payroll-wrong-password": "Wrong password",
-    "payroll-wrong-then-right-code": "Wrong code first, then the right one",
-    "payroll-wrong-then-right-password": "Wrong password first, then the right one",
     "payroll-zero-net": "Take-home pay of zero",
   };
   const SHOWN = ["Employer", "Name", "Date of birth", "NI number", "Postcode", "Payroll provider", "Sign-in username", "MFA code", "HMRC flow"];
@@ -71,8 +69,6 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
   const rows = {};
   data.personas.forEach((p) => {
     const key = p.id.split(".")[0];
-    // Retired provider: its sign-ins no longer work.
-    if (p.inputs.some(([k, v]) => k === "Payroll provider" && v.toLowerCase() === "brightpaycloud")) return;
     if (!WHAT[key] || exclude.indexOf(key) >= 0) return;
     const row = rows[key] || (rows[key] = { key, product: productOf(key), what: WHAT[key], name: "", inputs: {} });
     p.inputs.forEach(([k, v]) => {
