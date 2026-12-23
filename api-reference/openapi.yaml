@@ -680,7 +680,7 @@ paths:
       as a valid connection is established. This endpoint can be applied to any
       account, it does not matter if it was established via your own call to
       `POST /accounts` or in the hosted webapp. Note that any new data retrieved via
-      `/payroll/entries/connections` is persisted on Teal's storage and can be retrieved using
+      `/payroll/entries/connections` is saved, and you can read it with
       the `/payroll/{user_id}` endpoint. The response only reports how many payroll
       submissions were retrieved; it does not contain the payroll data itself.
     post:
@@ -741,7 +741,7 @@ paths:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
         Generates short-lived presigned URLs that you can use to upload payslip PDFs
-        directly to Teal-managed storage. Use this endpoint before uploading any
+        to Teal. Use this endpoint before uploading any
         files and submitting them for processing.
       security:
         - BearerAuth: []
@@ -1193,7 +1193,7 @@ paths:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
         Generates short-lived presigned URLs that you can use to upload bank
-        statement PDFs directly to Teal-managed storage. Use this endpoint
+        statement PDFs to Teal. Use this endpoint
         before uploading any files and submitting them for processing.
       security:
         - BearerAuth: []
@@ -1293,8 +1293,8 @@ paths:
         - "$ref": "#/components/parameters/XAuthorisationId"
       description: |
         Generates short-lived presigned URLs that you can use to upload
-        documents (P45, P60, or Universal Credit statements) directly to
-        Teal-managed storage, before submitting them for scanning and
+        documents (P45, P60, or Universal Credit statements) to
+        Teal, before submitting them for scanning and
         extraction with `POST /doc-scan`.
 
         The request must include at least one file, file names must not
@@ -1396,7 +1396,7 @@ paths:
         includes the extracted P45 data, the extraction
         probability, and details of the underlying uploaded document.
 
-        Extracts collected under an authorisation that has since been
+        Results retrieved under an authorisation that has since been
         revoked are not returned. Expired authorisations do not hide them.
       parameters:
         - in: path
@@ -1471,7 +1471,7 @@ paths:
         includes the extracted P60 data, the extraction
         probability, and details of the underlying uploaded document.
 
-        Extracts collected under an authorisation that has since been
+        Results retrieved under an authorisation that has since been
         revoked are not returned. Expired authorisations do not hide them.
       parameters:
         - in: path
@@ -1547,7 +1547,7 @@ paths:
         extraction probability, and details of the underlying
         uploaded document.
 
-        Extracts collected under an authorisation that has since been
+        Results retrieved under an authorisation that has since been
         revoked are not returned. Expired authorisations do not hide them.
       parameters:
         - in: path
@@ -2060,8 +2060,8 @@ paths:
   "/gov-connect/entries/connections":
     description:
       For a Gov Connect (HMRC) account, a call to the `/gov-connect/entries/connections`
-      endpoint fetches the latest income data from HMRC for that account and persists it
-      on Teal's storage. The stored data can subsequently be retrieved using the
+      endpoint gets the latest income data from HMRC for that account and saves it.
+      Read it with
       `GET /gov-connect/{user_id}` endpoint; the response only reports how many income
       submissions were retrieved. The account must have been established via a
       Gov Connect connection (the `hmrc_untied` provider) and the user must have HMRC
@@ -2305,7 +2305,7 @@ components:
             "$ref": "#/components/schemas/Employer"
     Provider:
       type: object
-      required: [id, name, url, logo_url, is_oauth2, is_scraper]
+      required: [id, name, url, logo_url, is_oauth2]
       properties:
         id:
           type: string
@@ -2830,7 +2830,7 @@ components:
         user_name:
           type: string
           description: The login of the user
-          example: john.smith@company.com
+          example: john.smith@example.com
         password:
           type: string
           description: The password of the user
@@ -2860,7 +2860,7 @@ components:
           type: string
           nullable: true
           description: The username they signed in with. Empty for HMRC, and for providers with their own sign-in page
-          example: john.smith@company.com
+          example: john.smith@example.com
         status:
           type: string
           description: |
@@ -2894,7 +2894,7 @@ components:
         user_name:
           type: string
           description: The login of the user
-          example: john.smith@company.com
+          example: john.smith@example.com
         created_at:
           "$ref": "#/components/schemas/Date"
         mfa_enabled:
@@ -3101,11 +3101,11 @@ components:
           type: string
           format: uri
           description: The URL to upload the file content to via HTTP PUT.
-          example: https://s3.amazonaws.com/bucket/presigned-upload-key?signature=abc123
+          example: <presigned_url>
         path:
           type: string
-          description: The storage path that must be echoed when submitting the payslips.
-          example: client/acct123/users/user456/payslip1.pdf
+          description: "The `path` you get with the upload address. Send it back exactly as it is when you submit the file."
+          example: <path>
     EntriesPayslipsJsonRequestFileRequest:
       type: object
       required: [files]
@@ -3121,8 +3121,8 @@ components:
       properties:
         path:
           type: string
-          description: Storage path returned by the presign endpoint.
-          example: client/acct123/users/user456/payslip1.pdf
+          description: "The `path` you get with the upload address. Send it back exactly as it is when you submit the file."
+          example: <path>
         external_document_id:
           type: string
           description: Optional identifier shown in payroll submissions when present.
@@ -3174,11 +3174,11 @@ components:
           type: string
           format: uri
           description: The URL to upload the file content to via HTTP PUT.
-          example: https://s3.amazonaws.com/bucket/presigned-upload-key?signature=abc123
+          example: <presigned_url>
         path:
           type: string
-          description: The storage path that must be echoed when submitting the bank statements.
-          example: client/acct123/users/user456/stmt1.pdf
+          description: "The `path` you get with the upload address. Send it back exactly as it is when you submit the file."
+          example: <path>
     BankStatementJsonRequestFileRequest:
       type: object
       required: [files]
@@ -3194,8 +3194,8 @@ components:
       properties:
         path:
           type: string
-          description: Storage path returned by the presign endpoint.
-          example: client/acct123/users/user456/stmt1.pdf
+          description: "The `path` you get with the upload address. Send it back exactly as it is when you submit the file."
+          example: <path>
         external_document_id:
           type: string
           description: Optional identifier shown in submissions when present.
@@ -3413,11 +3413,11 @@ components:
           type: string
           format: uri
           description: The URL to upload the file content to via HTTP PUT.
-          example: https://s3.amazonaws.com/bucket/presigned-upload-key?signature=abc123
+          example: <presigned_url>
         path:
           type: string
-          description: The storage path that must be echoed when submitting the documents.
-          example: client/acct123/users/user456/p45.pdf
+          description: "The `path` you get with the upload address. Send it back exactly as it is when you submit the file."
+          example: <path>
     DocScanUploadRequest:
       type: object
       required: [files, type]
@@ -3440,7 +3440,7 @@ components:
         path:
           type: string
           description: "The `path` you got with the upload address. Send it exactly as you received it."
-          example: client/acct123/users/user456/p45.pdf
+          example: <path>
         external_document_id:
           type: string
           description: Optional identifier shown in the response documents when present.
@@ -3709,21 +3709,6 @@ components:
           properties:
             created_at:
               "$ref": "#/components/schemas/Date"
-    InviteMemberRequest:
-      type: object
-      required: [email, role]
-      properties:
-        email:
-          type: string
-          format: email
-          example: john.smith@goteal.co
-        role:
-          type: string
-          enum: [FullMember]
-          description: The Role of the Member
-          items:
-            type: string
-          example: FullMember
     OnsExpenditureResponse:
       type: object
       required: [expenditures]
@@ -3872,7 +3857,7 @@ components:
           type: string
           description: The email of the user
           format: email
-          example: john.smith@company.com
+          example: john.smith@example.com
         phone:
           type: string
           description: The phone number of the user
@@ -4957,8 +4942,7 @@ components:
                 example: hmrc
             multiple_sources_compared:
               type: boolean
-              description: True when a finding compares values from two sources or documents. Agreeing with the lender's input alone does not count, so this
-                is false when the user has only one source
+              description: True when details from more than one source or document were compared
             findings:
               type: array
               description: One finding per fact that has at least one value. A fact with
@@ -5004,7 +4988,7 @@ components:
         outcome:
           type: string
           enum: [corroborated, contradicted, not_comparable]
-          description: "`corroborated` means the values agree, and `contradicted` means they don't. `not_comparable` isn't a pass."
+          description: "`corroborated` means the values are consistent, and `contradicted` means they aren't. `not_comparable` isn't a pass."
         values:
           type: array
           description: The values compared and where each came from

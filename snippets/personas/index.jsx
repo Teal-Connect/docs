@@ -18,7 +18,6 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
     "direct-job-change": "Changed jobs",
     "direct-leaver": "Left their job recently",
     "direct-low-income": "Low pay",
-    "direct-monthly-covered": "Monthly pay, no gaps",
     "direct-non-gbp": "Paid in another currency",
     "direct-short-tenure": "Started their job recently",
     "direct-stale": "Job found, but no recent pay",

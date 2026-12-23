@@ -200,28 +200,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "direct-monthly-covered",
-   "source": "Direct Connection",
-   "inputs": [
-    [
-     "Name",
-     "sarah chen"
-    ],
-    [
-     "Date of birth",
-     "1990-04-22"
-    ],
-    [
-     "NI number",
-     "AB654321C"
-    ],
-    [
-     "Postcode",
-     "E1 6PG"
-    ]
-   ]
-  },
-  {
    "id": "direct-non-gbp",
    "source": "Direct Connection",
    "inputs": [
