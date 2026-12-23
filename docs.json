@@ -8,12 +8,6 @@
     "dark": "#0D9373"
   },
   "favicon": "/favicon.svg",
-  "redirects": [
-    {
-      "source": "/api-reference/expenditure/ons",
-      "destination": "/introduction"
-    }
-  ],
   "navigation": {
     "tabs": [
       {
@@ -207,6 +201,10 @@
     }
   },
   "redirects": [
+    {
+      "source": "/api-reference/expenditure/ons",
+      "destination": "/introduction"
+    },
     {
       "source": "/journeys/guides/direct-identity-mismatch",
       "destination": "/journeys/gallery"
