@@ -152,6 +152,8 @@ paths:
       responses:
         "204":
           description: No Content. The applicant and their data are deleted; there is no response body.
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -471,6 +473,8 @@ paths:
                   message:
                     type: string
                     example: Account deleted successfully.
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -493,6 +497,8 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/AccountsResult"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
         "401":
@@ -669,6 +675,8 @@ paths:
                   message:
                     type: string
                     example: Entry deleted successfully.
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -966,6 +974,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
     delete:
       operationId: deleteDocument
       tags: ["Documents"]
@@ -989,6 +999,8 @@ paths:
                   message:
                     type: string
                     example: Document [14a542ed-f060-42cc-9b13-dea206cd9837] deleted
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -1060,6 +1072,8 @@ paths:
                 "$ref": "#/components/schemas/Error"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/documents/bank-statements":
     put:
       operationId: submitBankStatements
@@ -1242,6 +1256,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/doc-scan/presign":
     put:
       operationId: getDocumentUploadAddresses
@@ -1683,6 +1699,8 @@ paths:
                   message:
                     type: string
                     example: Webhook deleted successfully.
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -1701,8 +1719,6 @@ paths:
                 "$ref": "#/components/schemas/ClientConfiguration"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
-        "404":
-          "$ref": "#/components/responses/ResourceNotFound"
     patch:
       operationId: updateSettings
       tags: ["Settings"]
@@ -1748,8 +1764,6 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
-        "409":
-          "$ref": "#/components/responses/ConflictedResource"
     get:
       operationId: listAuthorisationWording
       tags: ["Authorisations"]
@@ -1853,6 +1867,8 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/CreatedAuthorisationTerm"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -1878,6 +1894,8 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/CreatedAuthorisationTerm"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -1973,6 +1991,8 @@ paths:
           "$ref": "#/components/responses/BadRequest"
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
+        "404":
+          "$ref": "#/components/responses/ResourceNotFound"
   "/authorisations/{authorisation_id}/revoke":
     description: Revoke an authorisation record. The record is preserved for audit purposes.
     put:
@@ -2480,7 +2500,7 @@ components:
           example: "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
     CreatedAuthorisation:
       allOf:
-        - required: [id, status, accepted_at, created_at, ip_address, is_valid]
+        - required: [id, term_id, status, accepted_text, accepted_at, is_valid]
           properties:
             id:
               type: string
@@ -2495,7 +2515,8 @@ components:
               example: "<the wording they saw>"
             ip_address:
               type: string
-              description: "The applicant's IP address when they agreed"
+              description: "The applicant's IP address when they agreed, if it was sent"
+              nullable: true
               example: "192.168.1.1"
             is_valid:
               type: boolean
@@ -2512,9 +2533,6 @@ components:
               "$ref": "#/components/schemas/Date"
               description: Expiry timestamp for the authorisation. Present for one-time authorisations, which expire 1 day after acceptance. Null for recurring authorisations.
               nullable: true
-            created_at:
-              "$ref": "#/components/schemas/Date"
-              description: When the authorisation record was created
         - "$ref": "#/components/schemas/AuthorisationAcceptance"
     TrustScore:
       type: string
@@ -2850,7 +2868,7 @@ components:
           "$ref": "#/components/schemas/Date"
     RecurringAccountsResult:
       type: object
-      required: [payroll_provider, user_name, created_at, account_id, mfa_enabled]
+      required: [payroll_provider, created_at, account_id, mfa_enabled]
       properties:
         account_id:
           type: string
