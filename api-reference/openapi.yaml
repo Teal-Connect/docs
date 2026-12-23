@@ -937,55 +937,6 @@ paths:
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
           "$ref": "#/components/responses/ResourceNotFound"
-  "/expenditure/{user_id}/ons":
-    get:
-      operationId: getOnsEstimate
-      tags: ["Add-ons"]
-      summary: "Get an ONS spending estimate"
-      description: |
-        Estimates monthly spending on living costs and housing from Office for
-        National Statistics (ONS) figures, using the applicant's pay, age and
-        region.
-
-        It's an estimate, not their actual spending. Some months can be
-        missing, so check that you have every month you need.
-
-        `404` means the applicant doesn't exist, or that their pay, date of birth or
-        postcode is missing or can't be used. `errors` says which.
-      parameters:
-        - in: path
-          name: user_id
-          schema:
-            type: string
-            format: uuid
-          required: true
-          description: ID of the applicant to estimate expenditure for
-      responses:
-        "200":
-          description: Monthly expenditure estimates
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/OnsExpenditureResponse"
-              example:
-                expenditures:
-                  - date: "2026-01-01T12:00Z"
-                    cost_of_living: "333.21"
-                    housing: "372.96"
-                    total: "706.17"
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-        "404":
-          description: Applicant not found, or required inputs are missing or invalid
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/Error"
-              example:
-                errors:
-                  - "[date_of_birth] param is missing on the user and its payslips"
-                  - "[post_codes] param is missing on the user and its payslips"
-                  - payroll periods are missing
   "/documents/{document_id}":
     get:
       operationId: getDocument
@@ -3709,34 +3660,6 @@ components:
           properties:
             created_at:
               "$ref": "#/components/schemas/Date"
-    OnsExpenditureResponse:
-      type: object
-      required: [expenditures]
-      properties:
-        expenditures:
-          type: array
-          description: One row per calendar month that has allocated net pay
-          items:
-            type: object
-            required: [date, cost_of_living, housing, total]
-            properties:
-              date:
-                type: string
-                format: date-time
-                description: First day of the calendar month at UTC noon
-                example: "2026-01-01T12:00Z"
-              cost_of_living:
-                type: string
-                description: Age-adjusted cost of living in pounds (2 decimals)
-                example: "333.21"
-              housing:
-                type: string
-                description: Region-adjusted housing in pounds (2 decimals)
-                example: "372.96"
-              total:
-                type: string
-                description: cost_of_living plus housing
-                example: "706.17"
     Error:
       required:
         - errors

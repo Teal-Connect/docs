@@ -31,7 +31,8 @@ Endpoint names follow one pattern:
 - **Use the same verb for the same job:** Create, Get, List, Update and Delete for what Teal holds. **Refresh** retrieves new data from a source. **Submit** sends something the applicant gave you.
 - **Say applicant, not user**, and explain once that the API calls them a `user`.
 - **Match the group:** a name should make sense under its menu heading.
-- **Under "Read the result":** Income and employment holds payroll data and HMRC data. Documents holds the other documents and every uploaded file. Connected accounts holds the payroll and HMRC accounts an applicant has connected.
+- **Each product's group shows how to start with it:** the endpoints that connect, look up or submit. If two products share an endpoint, give each its own page, named for that product.
+- **Under "Read the result":** Income and employment holds payroll data and HMRC data. Documents holds the other documents and every uploaded file. Connected accounts holds the payroll and HMRC accounts an applicant has connected. "Get HMRC data" is listed under Gov Connect too, because only that product returns it.
 
 Someone new to Teal should be able to read the menu from top to bottom and learn a little more with each page.
 
@@ -61,7 +62,7 @@ Use `user-connections.mdx` as the model for a product page.
 
 Developers and AI agents build from `api-reference/openapi.yaml`, so it has to be complete without a guide next to it.
 
-- **A clear name:** the summary matches the page title, with its own `operationId` and a tag for its menu group.
+- **A clear name:** the summary matches the page title, unless two pages share the endpoint, with its own `operationId` and a tag for its menu group.
 - **Every field:** what it means, whether it's required, and whether it can be empty.
 - **Allowed values:** list them all, spelled exactly as the API returns them.
 - **Lists:** the default and highest `limit`.
@@ -168,6 +169,7 @@ Scripts write to the API reference and the test persona index only. A person wri
 
 ## Never publish
 
+- Products, options or endpoints that aren't available to every client in production, even with a note. If it's only in the sandbox, leave it out.
 - Draft notices, internal environment names, or links to private repositories.
 - Real customer data, credentials or working API keys.
 - How our checks detect fraud: what they look for, their names, or what sets a score.

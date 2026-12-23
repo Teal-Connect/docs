@@ -146,6 +146,8 @@
               {
                 "group": "Gov Connect",
                 "pages": [
+                  "api-reference/gov-connect/connect",
+                  "api-reference/gov-connect/get",
                   "api-reference/gov-connect/connections-create"
                 ]
               },
@@ -153,8 +155,7 @@
                 "group": "Add-ons",
                 "pages": [
                   "api-reference/users/list-recurring",
-                  "api-reference/accounts/list-recurring",
-                  "api-reference/expenditure/ons"
+                  "api-reference/accounts/list-recurring"
                 ]
               }
             ]
@@ -247,6 +248,10 @@
     }
   },
   "redirects": [
+    {
+      "source": "/api-reference/expenditure/ons",
+      "destination": "/affordability"
+    },
     {
       "source": "/api-reference/members/:slug*",
       "destination": "/teal-console"

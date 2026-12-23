@@ -123,7 +123,7 @@ Start every check with [`POST /users`](/api-reference/users/create) and [`POST /
 |---|---|---|
 | **Direct Connections** | [`POST /accounts/direct-connections`](/api-reference/accounts/direct-connections-create) | API key |
 | **User Connections** | [`GET /providers`](/api-reference/providers/list), [`POST /accounts`](/api-reference/accounts/create), then [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mfa) if there's a code | API key |
-| **Gov Connect** | [`POST /accounts`](/api-reference/accounts/create), then send the applicant to the `authorization_url` | API key |
+| **Gov Connect** | [`POST /accounts`](/api-reference/gov-connect/connect), then send the applicant to the `authorization_url` | API key |
 | **Doc Scan** | [`POST /payroll/entries/payslips/presign`](/api-reference/payroll/payslips-presign), upload the file, then [`POST /payroll/entries/payslips`](/api-reference/payroll/payslips-create) | Applicant's token |
 
   </Accordion>
