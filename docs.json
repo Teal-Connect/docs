@@ -42,8 +42,8 @@
               "teal-console",
               "hosted-webapp",
               {
-                "group": "Build with the API",
-                "root": "build-with-the-api",
+                "group": "Teal API",
+                "root": "teal-api",
                 "pages": [
                   "api-reference/quickstart",
                   "test-with-the-api"

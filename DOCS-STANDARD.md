@@ -19,7 +19,7 @@ The menu follows how Teal works, not who's reading.
 |---|---|
 | Get started | What Teal is, and how to check an applicant |
 | Products | One page for each: Direct Connections, User Connections, Doc Scan, Gov Connect. Add-ons (recurring checks, affordability) are in a submenu |
-| Ways to use Teal | Teal Console, hosted webapp, API. The Quickstart and Test with the API are in a submenu under Build with the API |
+| Ways to use Teal | Teal Console (for your team), hosted webapp (for applicants), Teal API (for developers). The Quickstart and Test with the API are in a submenu under Teal API |
 | Run a check | What every check needs or returns: applicants, authorisations, results, webhooks, failures |
 | Test and go live | Sandbox, example journeys (in a submenu), test personas, go-live checklist |
 
