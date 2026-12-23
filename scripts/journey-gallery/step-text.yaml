@@ -1,8 +1,8 @@
 # Step text for the journey guides, one entry per screen (journey graph node id).
-# DRAFT, NEEDS REVIEW: written for the first gallery snapshot from the graph's node titles and edge triggers
+# Written for the first gallery snapshot from the graph's node titles and edge triggers
 # (product ui/journeys). The graph text is written for engineers, so the public wording is drafted here.
-# A person reviews this file once per snapshot and then sets `status: reviewed`.
-# 2026-11-30: wording checked against the screenshots of runs 20261118T075500Z and 2026-11-30 (staging-lucho), so
+# A person reviews this file once per snapshot, then sets `status: reviewed`.
+# 2026-11-30: wording checked against the screenshots of runs 20261118T075500Z and 2026-11-30, so
 # button and heading names are the app's own. Still `draft` until a person reviews it.
 #
 #   title: what the screen is called in the guide

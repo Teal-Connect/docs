@@ -15,10 +15,30 @@ DEMO = {"hannah price", "daniel moore", "priya shah"}
 
 class Snapshot(unittest.TestCase):
     def test_stamp(self):
-        s = DATA["stamp"]
-        self.assertRegex(s["product_commit"], r"^[0-9a-f]{40}$")
-        self.assertRegex(s["screenshot_date"], r"^\d{4}-\d{2}-\d{2}$")
-        self.assertEqual(s["persona_env"], "staging-lucho")
+        self.assertEqual(list(DATA["stamp"]), ["screenshot_date"])
+        self.assertRegex(DATA["stamp"]["screenshot_date"], r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_no_shares_environments_or_commands_are_published(self):
+        """This repo is public: estimated traffic, environment names and private commands never go in it."""
+        for j in DATA["journeys"]:
+            self.assertNotIn("share", j, j["id"])
+            for v in j["variations"]:
+                self.assertNotIn("weight", v, v["id"])
+        self.assertEqual(list(PERSONAS), ["personas"])
+        for p in PERSONAS["personas"]:
+            self.assertNotIn("trait.", p["outcome"], p["id"])
+        files = [ROOT / "sandbox.mdx", ROOT / "scripts/journey-gallery/snapshot.json", ROOT / "scripts/journey-gallery/step-text.yaml"]
+        files += [f for d in ("journeys", "snippets/journey-gallery") for f in (ROOT / d).rglob("*") if f.is_file()]
+        for f in files:
+            self.assertNotRegex(f.read_text(), r"(?i)staging-\w+|draft, needs review|gradlew|lifetime_seconds|Path \d+ \(\d+%\)", f.name)
+
+    def test_withheld_journeys_are_nowhere(self):
+        redirected = {r["source"] for r in json.loads((ROOT / "docs.json").read_text())["redirects"]}
+        for jid in ("direct-identity-mismatch",):
+            self.assertFalse((ROOT / f"journeys/guides/{jid}.mdx").exists())
+            self.assertFalse((ROOT / f"images/journeys/{jid}").exists())
+            self.assertNotIn(jid, json.dumps(DATA) + json.dumps(PERSONAS) + json.dumps(SNAP))
+            self.assertIn(f"/journeys/guides/{jid}", redirected)
 
     def test_no_abandoned_journey_anywhere(self):
         self.assertTrue(SNAP["gaps"]["abandoned_excluded"])
@@ -51,7 +71,6 @@ class Snapshot(unittest.TestCase):
             self.assertNotIn("Screenshot missing", (ROOT / f"journeys/guides/{jid}.mdx").read_text(), jid)
 
     def test_console_screens_in_every_journey(self):
-        self.assertTrue(DATA["stamp"].get("console_run"))
         for j in DATA["journeys"]:
             before = [c["node"] for c in j["console_before"]]
             self.assertEqual(before[0], "console:setup", j["id"])

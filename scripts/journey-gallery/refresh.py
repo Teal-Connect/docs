@@ -12,12 +12,15 @@ environment and the persona catalogue entries, plus compressed screenshots of on
   images/journeys/_console/*.webp             the lender's Console screens (one console walk run), shared by all journeys
   scripts/journey-gallery/snapshot.json      provenance and gaps (missing screenshots, journeys with no persona)
 
-Abandoned journeys (outcome: abandoned) are never copied.
+Abandoned journeys (outcome: abandoned) and the WITHHELD ones are never copied.
+
+This repo is public. The estimated traffic shares and weights of the graph only decide the order: they are never written
+here, and neither are environment names, run ids or commands of private repos (INTERNAL and the tests check it).
 
 Usage:
   python3 scripts/journey-gallery/refresh.py --product ~/teal/ws1/product-38 \
       --screenshots <webapp run>/walks [--screenshots <later run>/walks ...] \
-      --console-screenshots <console run>/walks [--ref origin/main] [--env staging-lucho]
+      --console-screenshots <console run>/walks [--ref origin/main] --env <environment>
 
 Screenshots: a later --screenshots folder wins over an earlier one for the same walk. Take webapp runs with
 `node walk.js --capture-transient` (product qa/walks) so the screens the app leaves by itself (the upload result, the
@@ -46,6 +49,9 @@ SNIPPETS = DOCS / "snippets" / "journey-gallery"
 GUIDES = DOCS / "journeys" / "guides"
 IMAGES = DOCS / "images" / "journeys"
 SNAPSHOT = HERE / "snapshot.json"
+
+# Journeys that explain how a check decides, so they stay internal (web address redirected in docs.json).
+WITHHELD = {"direct-identity-mismatch"}
 
 DEMO_PERSONAS = {"hannah price", "daniel moore", "priya shah"}  # excluded from the resolver on purpose; never shown
 
@@ -99,13 +105,16 @@ def public_text(text: str) -> str:
     t = " ".join(str(text).split())
     t = re.sub(r"\s*\((?:[^()]*?)\b[A-Za-z][\w.-]*#\d+\b[^()]*\)", "", t)
     t = re.sub(r"\b[Ss]ince [A-Za-z][\w.-]*#\d+,?\s+(\w)", lambda m: m.group(1).upper(), t)
+    t = re.sub(r"\s*\(#\d+\)", "", t)
     t = ISSUE_REF.sub("", t)
     return re.sub(r"\s+([.,;:])", r"\1", re.sub(r"\s{2,}", " ", t)).strip()
 
 
 # What must never reach a docs page: internal notes, decisions and references (checked over every generated file).
 INTERNAL = re.compile(r"\b[A-Za-z][\w.-]*#\d+\b|\b(user|owner|product) decision\b|\bexcluded_on\b|\bpersona removed\b|"
-                      r"\bresolver\b|\bgap item\b|\bblocked_by\b|\bTD\d\b", re.I)
+                      r"\bresolver\b|\bgap item\b|\bblocked_by\b|\bTD\d\b|"
+                      r"\bstaging-\w+|\bdraft, needs review\b|\bgradlew\b|\blifetime_seconds|"
+                      r"\"(share|weight|product_commit|persona_env|screenshot_run|console_run)\":|\(\d+%\)", re.I)
 
 
 def esc(text) -> str:
@@ -415,13 +424,15 @@ def build(root: Path, commit: str, env: str, shots: list[Path], run_id: str, con
     abandoned = {j["id"] for j in variations
                  if yaml.safe_load((jroot / "journeys" / f"{j['id']}.yaml").read_text()).get("outcome") == "abandoned"}
     for j in variations:
+        if j["id"] in WITHHELD:
+            continue
         meta = yaml.safe_load((jroot / "journeys" / f"{j['id']}.yaml").read_text())
         if meta.get("outcome") == "abandoned":
             excluded.append(j["id"])
             continue
         walks_all = sorted({w for v in j["variations"] for w in v["walks"]}, key=lambda w: (w != "most-common", w))
         by_walk = {w: walk_shots(shots, j["id"], w) for w in walks_all}
-        vs = []
+        vs, weights = [], {}
         for n, v in enumerate(j["variations"], 1):
             order = [w for w in walks_all if w in v["walks"]] + [w for w in walks_all if w not in v["walks"]]
             screens = []
@@ -451,22 +462,25 @@ def build(root: Path, commit: str, env: str, shots: list[Path], run_id: str, con
                     if e in needing and i < len(screens):
                         screens[i]["simulated"] = simulated_note(sim.get("dependency"))
             persona = persona_for(pvars.get(v["id"]))
-            vs.append({"id": v["id"], "n": n, "weight": v["journey_weight"], "built": v["built"],
-                       "requires": config_requires(v["requires"], v["nodes"]),
+            vs.append({"id": v["id"], "n": n, "built": v["built"], "requires": config_requires(v["requires"], v["nodes"]),
                        "screens": screens, "persona": persona})
+            weights[v["id"]] = v["journey_weight"]
+        vs.sort(key=lambda v: -weights[v["id"]])  # most common first; the weights themselves are not published
+        for n, v in enumerate(vs, 1):
+            v["n"] = n
         built = [v for v in vs if v["built"]]
-        main_v = max(built or vs, key=lambda v: v["weight"])
+        main_v = (built or vs)[0]
         c_before, c_after = console_screens(console, main_v["requires"], image)
         if built and all(v["persona"]["status"] not in ("resolved", "none_needed") for v in built):
             no_persona.append(j["id"])
         journeys.append({"id": j["id"], "title": public_text(meta["title"]), "description": public_text(meta["description"]),
-                         "outcome": meta["outcome"], "share": j["entry_share"], "variations": vs,
+                         "outcome": meta["outcome"], "variations": vs,
                          "console_before": c_before, "console_after": c_after})
-    journeys.sort(key=lambda x: -x["share"])
+    shares = {j["id"]: j["entry_share"] for j in variations}
+    journeys.sort(key=lambda x: -shares[x["id"]])  # most common first; the shares themselves are not published
     titles = {k: public_text(n.get("title", k)) for k, n in nodes.items()}
     return {
-        "stamp": {"product_commit": commit, "persona_env": env, "persona_resolved_at": pmap.get("resolved_at"),
-                  "screenshot_run": run_id, "screenshot_date": run_date(run_id), "console_run": console_run},
+        "stamp": {"screenshot_date": run_date(run_id)},
         "journeys": journeys, "node_titles": titles, "outcomes": OUTCOMES, "labels": LABELS,
         "gaps": {"missing_screenshots": missing, "fallback_screenshots": fallbacks, "no_persona": no_persona,
                  "abandoned_excluded": excluded},
@@ -617,20 +631,17 @@ def console_frame(tile: dict | None, indent: str = "   ") -> list[str]:
             f'alt={{{json.dumps(tile["title"] + ": " + tile["what"])}}} loading="lazy" /></Frame>', ""]
 
 
-def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: dict) -> str:
+def render_guide(j: dict, text: dict, titles: dict, bundles: list[str]) -> str:
     built = [v for v in j["variations"] if v["built"]]
     # No built variation (every one blocked/not built on this run's environment): the heaviest variation
-    # regardless, as `build()` already falls back for `main_v` above.
-    main = max(built or j["variations"], key=lambda v: v["weight"])
+    # regardless, as `build()` already falls back for `main_v` above. `build()` puts the heaviest first.
+    main = (built or j["variations"])[0]
     identity = (main["persona"].get("identity") or None)
     title = j["title"].replace('"', "'")
     L = ["---", f'title: "{esc(title)}"', f'description: "{esc(OUTCOMES.get(j["outcome"], ""))}. Replay it in sandbox with a test persona."',
          "---", "",
          "import { PersonaCard } from '/snippets/journey-gallery/components.jsx';", "",
          "{/* Generated by scripts/journey-gallery/refresh.py. Do not edit: change step-text.yaml and run the refresh. */}", "",
-         "<Note>Draft, needs review: the step text is a first draft. The test personas come from the "
-         f"`{esc(stamp['persona_env'])}` catalogue; personas added to it since are not listed yet. "
-         f"Snapshot of {stamp['screenshot_date']}.</Note>", "",
          esc(j["description"]), "",
          f"**Outcome:** {esc(OUTCOMES.get(j['outcome'], j['outcome']))}. "
          f"**Shown for:** {', '.join(bundles) if bundles else 'Custom setups only'}.", "",
@@ -667,8 +678,8 @@ def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: d
         L += render_steps(main, text, titles)
     else:
         L += ["The paths split below. Each tab is one path, most common first.", "", "<Tabs>"]
-        for v in sorted(built, key=lambda v: -v["weight"]):
-            L += [f'<Tab title="Path {v["n"]} ({round(v["weight"] * 100)}%)">', ""]
+        for v in built:
+            L += [f'<Tab title="Path {v["n"]}">', ""]
             diff = [x for x in setup_lines(v["requires"]) if x not in lines]
             if diff:
                 L += ["Also needs: " + "; ".join(diff) + ".", ""]
@@ -693,7 +704,14 @@ def render_guide(j: dict, text: dict, titles: dict, bundles: list[str], stamp: d
 # Persona index
 # ---------------------------------------------------------------------------
 PUBLIC_SOURCES = {"Direct Connection", "Payroll sign-in", "OAuth", "Employer search", "HMRC", "Documents",
-                  "Bank statements", "Failures", "Test controls"}
+                  "Bank statements", "Failures"}
+# Inputs that are commands or notes for our own test runs.
+INTERNAL_INPUTS = {"Generator", "Document generator", "Document window", "HMRC flow", "Direct providers"}
+
+
+def public_outcome(outcome: str) -> str:
+    """A persona with no plain outcome lists its graph traits (`trait.payroll.provider=none, ...`): say it in words."""
+    return "not_listed" if "trait." in outcome else outcome
 
 
 def persona_index(raw: dict, data: dict) -> dict:
@@ -702,16 +720,16 @@ def persona_index(raw: dict, data: dict) -> dict:
     for e in raw["entries"]:
         if e["source"] not in PUBLIC_SOURCES:
             continue
-        inputs = [[k, v] for k, v in e["inputs"] if k != "Generator"]
+        inputs = [[k, v] for k, v in e["inputs"] if k not in INTERNAL_INPUTS]
         name = next((v for k, v in inputs if k == "Name"), "")
         if name.strip().lower() in DEMO_PERSONAS:
             continue
         webapp = sorted({p["journey"] for p in e["journeys"].get("webapp", [])})
-        out.append({"id": e["id"], "source": e["source"], "outcome": e["outcome"], "inputs": inputs,
+        out.append({"id": e["id"], "source": e["source"], "outcome": public_outcome(e["outcome"]), "inputs": inputs,
                     "description": public_text(e["description"]) if e.get("description") else None,
                     "journeys": [{"id": jid, "title": shown[jid]} for jid in webapp if jid in shown],
                     "api_journeys": len({p["journey"] for p in e["journeys"].get("api", [])})})
-    return {"environment": raw["environment"], "fetched_at": raw["fetched_at"], "personas": out}
+    return {"personas": out}
 
 
 # ---------------------------------------------------------------------------
@@ -748,7 +766,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--product", required=True, type=Path)
     ap.add_argument("--ref", default="origin/main")
-    ap.add_argument("--env", default="staging-lucho", help="persona map environment (observations/personas/<env>.json)")
+    ap.add_argument("--env", required=True, help="persona map environment (observations/personas/<env>.json)")
     ap.add_argument("--screenshots", required=True, type=Path, action="append",
                     help="a webapp run's walks folder; repeat it, a later run wins for the same walk")
     ap.add_argument("--console-screenshots", type=Path, help="a console run's walks folder (--surface console)")
@@ -772,7 +790,6 @@ def main(argv=None) -> int:
         raise SystemExit("screens with no picture (re-walk with --capture-transient, or --allow-missing):\n  "
                          + "\n  ".join(data["gaps"]["missing_screenshots"]))
     bundles = bundles_per_journey(data)
-    data["stamp"]["step_text"] = text.get("status", "draft")
     SNIPPETS.mkdir(parents=True, exist_ok=True)
     gallery = {k: data[k] for k in ("stamp", "journeys", "outcomes", "labels")}
     gallery["titles"] = {k: text["screens"].get(k, {}).get("title", v) for k, v in data["node_titles"].items()}
@@ -783,8 +800,7 @@ def main(argv=None) -> int:
         shutil.rmtree(GUIDES)
     GUIDES.mkdir(parents=True)
     for j in data["journeys"]:
-        (GUIDES / f"{j['id']}.mdx").write_text(render_guide(j, text, data["node_titles"], bundles.get(j["id"], []),
-                                                            data["stamp"]))
+        (GUIDES / f"{j['id']}.mdx").write_text(render_guide(j, text, data["node_titles"], bundles.get(j["id"], [])))
     leaks = internal_text()
     if leaks:
         raise SystemExit("internal text on generated docs pages (fix the source text or public_text):\n  " + "\n  ".join(leaks))

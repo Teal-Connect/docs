@@ -12,9 +12,9 @@ const ids = (cfg) => f.visibleJourneys(DATA.journeys, cfg).map((j) => j.id).sort
 const bundle = (id) => f.applyBundle(f.defaultConfig(), id);
 
 const EXPECTED = {
-  essentials: ["direct-identity-mismatch", "direct-identity-no-income", "direct-match", "direct-match-nin",
+  essentials: ["direct-identity-no-income", "direct-match", "direct-match-nin",
     "employed-hmrc-only", "hmrc-window-blocked", "invalid-link", "journey-error-retry", "self-employed-hmrc"],
-  standard: ["direct-identity-mismatch", "direct-identity-no-income", "direct-match", "direct-match-nin",
+  standard: ["direct-identity-no-income", "direct-match", "direct-match-nin",
     "invalid-link", "journey-error-retry", "not-listed-payslips", "password-reset", "payroll-signin-unavailable",
     "payslips-only", "rejected-signin-retry", "self-employed-hmrc", "summary-add-source", "uc-connect",
     "uc-fail-hmrc", "uc-fail-payslips", "uc-gaps", "unlisted-employer-payroll"],
