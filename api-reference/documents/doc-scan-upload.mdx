@@ -2,3 +2,5 @@
 title: 'Upload documents for doc scan'
 openapi: 'POST /doc-scan'
 ---
+
+Each extract's `provenance` includes `trust_analysis_status` and, when trust analysis ran, `trust_score` for the source PDF; see [Doc Scan](/doc-scan). Findings are on the [document](/api-reference/documents/get).
