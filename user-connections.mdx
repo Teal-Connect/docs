@@ -91,7 +91,7 @@ This example uses **Sara Chen-Morgan**, who is employed and paid monthly but has
 
    The status is now `Authorised`, and Teal sends the `user-payroll-submitted` [webhook](/api-reference/webhooks).
 
-4. Read her pay. Each entry has the source `Payroll (via User Connection)`.
+4. Read her pay. Each entry has the source `Payroll (via User Connection)`. The name, NI number and employer belong to the test username, so they aren't Sara's.
 
    ```bash
    curl --request GET \
