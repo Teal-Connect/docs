@@ -125,7 +125,7 @@ Update the page that already covers it. Don't add a section just because somethi
 | Recommended settings in the Console | The table on Teal Console |
 | Applicant journey | Its page in Example journeys if it's one of the six. If not, the list of less common ones on the Example journeys page |
 | Provider | The page for that product |
-| Test persona | The index on Test personas. Give it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
+| Test persona | The index on Test personas. It stays out until someone gives it a plain label in `snippets/personas/index.jsx`, and change the main examples only if a person agrees. |
 | Main path for a source | "How it works" on that source's page |
 | Edge case | "Go deeper" on that source's page, or When a check fails |
 | Something removed | Every page that mentions it, plus a redirect if a page goes |
@@ -138,8 +138,12 @@ Scripts write to the API reference and the test persona index only. A person wri
 - Draft notices, internal environment names, or links to private repositories.
 - Real customer data, credentials or working API keys.
 - How our checks detect fraud: what they look for, their names, or what sets a score.
+- How a check decides: which details have to match, what gets compared or left out, what counts as enough, or when it stops looking. Tell the reader what to send and what to check instead.
+- Anything the applicant could do to stop a client finding out about a change.
+- Endpoints that only the Console uses, and where or how Teal stores things.
 - How Teal connects to a payroll provider, or which ones it connects to directly.
 - Percentages for coverage or match rates.
+- Example keys, tokens, addresses or phone numbers that could be real. Use a placeholder, `example.com` or 07700 900000 to 900999.
 - Anything that would help someone fake a check or attack Teal. If you're not sure, ask before it goes in a pull request.
 
 This repository is public, so the same applies to pull requests and comments.

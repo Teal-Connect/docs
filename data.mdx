@@ -51,7 +51,7 @@ Teal gives you the evidence, and you make the decision. Before you approve someo
 - **One person can have several jobs.** Group payments by employer before you add them up.
 - **People are paid at different times.** Check how often they're paid before you compare amounts.
 - **The number of months can vary.** You may get fewer than you asked for.
-- **Two products can find the same payment.** The Console and [`GET /payroll/{user_id}`](/api-reference/payroll/get) show exact matches once, so take your totals from there. Webhooks and the responses to other calls can repeat them.
+- **Two products can find the same payment.** Take your totals from the Console or [`GET /payroll/{user_id}`](/api-reference/payroll/get), which remove most repeats, and look for any that are left. Webhooks and the responses to other calls can repeat them.
 - **Don't add HMRC totals to pay.** They can cover the same job.
 
 ## Go deeper

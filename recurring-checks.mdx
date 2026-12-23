@@ -51,9 +51,9 @@ If an applicant connected the same payroll login twice, Teal checks only one of 
   </Accordion>
   <Accordion title="If a repeat check doesn't work">
 
-Teal tries again each day. If it can no longer sign in, for example because the password has changed, it stops and the applicant needs to connect again.
+Teal tries again. If it still can't get new pay, the applicant needs to connect again.
 
-Teal doesn't send a webhook when this happens. To find out, look at the applicant's accounts with [`GET /accounts`](/api-reference/accounts/list). An account that needs connecting again usually has the status `Failed`, and its `latest_pay_date` stops moving.
+Check your applicants' accounts regularly with [`GET /accounts`](/api-reference/accounts/list), and don't rely on webhooks for this. An account that needs connecting again usually has the status `Failed`, and its `latest_pay_date` stops moving.
 
   </Accordion>
   <Accordion title="API settings">

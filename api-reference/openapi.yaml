@@ -199,7 +199,7 @@ paths:
       parameters:
         - name: recurring_enabled
           in: query
-          description: "`true` for users with a connected account that Teal can check without a code, `false` for users whose accounts all need one. Both can include users with recurring checks turned off, so look at `recurring_checks_enabled` too. Users with no connected account, or no pay in the last 40 days, are in neither"
+          description: "`true` for users with a connected account that Teal can check without a code, `false` for users whose accounts all need one. Both can include users with recurring checks turned off, so look at `recurring_checks_enabled` too. Users with no connected account, or no recent pay, are in neither"
           required: false
           schema:
             type: boolean
@@ -941,31 +941,15 @@ paths:
       tags: ["Add-ons"]
       summary: "Get an ONS spending estimate"
       description: |
-        Estimates cost of living and housing from the user's payroll periods,
-        date of birth, and postcode using the Teal V3.0 ONS Family Spending
-        model (table A6).
+        Estimates monthly spending on living costs and housing from Office for
+        National Statistics (ONS) figures, using the applicant's pay, age and
+        region.
 
-        Net pay is split across calendar months by overlapping days. Age is
-        taken as of the last day of each month from that period's date of
-        birth (else the user's) and adjusts cost of living only.
-        Region (from each period's postcode prefix, else the user's first
-        postcode that has an ONS region) adjusts housing only.
+        It's an estimate, not what they really spend. Some months can be
+        missing, so check that you have every month you need.
 
-        Months are skipped, not returned, when their net pay is zero or
-        negative (refunds, reversals) or when no postcode for the month has
-        an ONS region (for example GY, JE, IM or an unknown postcode).
-
-        `404` lists each missing or invalid input as its own string in
-        `errors`:
-        - `User [<user_id>] not found`
-        - `[date_of_birth] param is missing on the user and its payslips`
-        - `[post_codes] param is missing on the user and its payslips`
-        - `[date_of_birth] param <date> is after the payslip month`
-        - `[date_of_birth] param <date> gives an age over 150, the ONS model limit`
-        - `Postcode <postcode> has no ONS region; supported: England, Wales, Scotland, Northern Ireland`
-          (only when no month has a postcode with a region)
-        - `payroll periods are missing`
-        - `payroll periods have no positive net pay`
+        `404` means the user doesn't exist, or that their pay, date of birth or
+        postcode is missing or can't be used. `errors` says which.
       parameters:
         - in: path
           name: user_id
@@ -1153,7 +1137,7 @@ paths:
               "$ref": "#/components/schemas/BankStatementJsonRequestFileRequest"
       responses:
         "201":
-          description: Created — bank statement(s) extracted and saved
+          description: Created. Bank statement(s) extracted and saved
           content:
             application/json:
               schema:
@@ -1175,7 +1159,7 @@ paths:
                         error:
                           type: string
         "200":
-          description: OK — all files successfully extracted
+          description: OK. All files successfully extracted
           content:
             application/json:
               schema:
@@ -1338,7 +1322,7 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
         "403":
-          description: Forbidden — the user has no valid authorisation
+          description: Forbidden. The user has no valid authorisation
           content:
             application/json:
               schema:
@@ -1365,7 +1349,7 @@ paths:
         `type` (`p45`, `p60` or `universal_credit`) is required and tells
         Teal which document type to extract.
 
-        Each `path` must start with `{client_name}/{user_id}/`. A maximum of
+        Send each `path` exactly as you received it. A maximum of
         12 files can be submitted at once and each file must be 10 MB or
         smaller. The uploaded files are deleted from storage after
         processing. The relevant scan flag (`p45_scan_enabled`,
@@ -1381,13 +1365,13 @@ paths:
               "$ref": "#/components/schemas/DocScanUploadRequest"
       responses:
         "201":
-          description: Created — document(s) extracted and saved
+          description: Created. Document(s) extracted and saved
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/DocScanUploadResponse"
         "200":
-          description: OK — no files were extracted; see `errors` for details
+          description: OK. No files were extracted; see `errors` for details
           content:
             application/json:
               schema:
@@ -1397,7 +1381,7 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
         "403":
-          description: Forbidden — the user has no valid authorisation
+          description: Forbidden. The user has no valid authorisation
           content:
             application/json:
               schema:
@@ -1741,210 +1725,6 @@ paths:
                   message:
                     type: string
                     example: Webhook deleted successfully.
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-        "404":
-          "$ref": "#/components/responses/ResourceNotFound"
-  "/members":
-    post:
-      security:
-        - ApiKeyAuth: []
-        - MemberBearerAuth: []
-      summary: Invites a member to be part of the team. The member will need to create their account if they don't exist.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/InviteMemberRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/Member"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-    get:
-      security:
-        - ApiKeyAuth: []
-        - MemberBearerAuth: []
-      summary: Lists all the team members including the Owner
-      parameters:
-        - name: offset
-          in: query
-          description: How many to skip. The first page starts at 0
-          required: false
-          schema:
-            type: integer
-            format: int32
-            minimum: 0
-            default: 0
-        - name: limit
-          in: query
-          description: How many to return. A higher number than the maximum is lowered to it, without an error
-          required: false
-          schema:
-            type: integer
-            format: int32
-            minimum: 1
-            maximum: 100
-            default: 20
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  pagination:
-                    "$ref": "#/components/schemas/Pagination"
-                  members:
-                    type: array
-                    items:
-                      "$ref": "#/components/schemas/Member"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-  "/members/signin":
-    post:
-      summary: Sign in a member
-      security: []  # This declares that no authorization is required for this endpoint
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MemberSignInRequest"
-      responses:
-        "200":
-          description: Successful signin
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/MemberSignInResponse"
-        "400":
-          $ref: "#/components/responses/BadRequest"
-  "/members/{member_id}":
-    get:
-      security:
-        - ApiKeyAuth: []
-        - MemberBearerAuth: []
-      summary: Returns a Member.
-      parameters:
-        - in: path
-          name: member_id
-          schema:
-            type: string
-          required: true
-          description: ID of the Member to get
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/Member"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-    delete:
-      security:
-        - ApiKeyAuth: []
-        - MemberBearerAuth: []
-      summary: Deletes a Member.
-      parameters:
-        - in: path
-          name: member_id
-          schema:
-            type: string
-          required: true
-          description: ID of the member to delete
-      responses:
-        "204":
-          description: No Content
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    example: Member deleted successfully.
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-        "404":
-          "$ref": "#/components/responses/ResourceNotFound"
-  "/api-keys":
-    description: API keys provide programmatic access to the API. You can have up to 3 active API keys at any time.
-    get:
-      security:
-        - ApiKeyAuth: []
-        - MemberBearerAuth: []
-      summary: List all active API keys.
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  "$ref": "#/components/schemas/ApiKey"
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-    post:
-      security:
-        - MemberBearerAuth: []
-      summary: Create a new API key.
-      description: Needs a Teal Console admin's sign-in. You can't create a key with another key. In the Console, open Integration, then API keys.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/ApiKeyCreateRequest"
-      responses:
-        "201":
-          description: Created
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/ApiKeyWithSecret"
-        "400":
-          "$ref": "#/components/responses/BadRequest"
-        "401":
-          "$ref": "#/components/responses/UnauthorizedApiKey"
-        "403":
-          description: Forbidden - Maximum number of API keys (3) reached
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/Error"
-  "/api-keys/{api_key_id}":
-    description: Manage individual API keys.
-    delete:
-      security:
-        - ApiKeyAuth: []
-        - MemberBearerAuth: []
-      summary: Revoke an API key.
-      parameters:
-        - in: path
-          name: api_key_id
-          schema:
-            type: string
-            format: uuid
-          required: true
-          description: ID of the API key to revoke
-      responses:
-        "204":
-          description: No Content - API key successfully revoked
         "401":
           "$ref": "#/components/responses/UnauthorizedApiKey"
         "404":
@@ -2318,7 +2098,7 @@ paths:
         "401":
           "$ref": "#/components/responses/UnauthorizedBearer"
         "403":
-          description: Forbidden — the user does not have a valid authorisation
+          description: Forbidden. The user does not have a valid authorisation
           content:
             application/json:
               schema:
@@ -2544,7 +2324,7 @@ components:
           type: string
           format: uri
           description: Password reset URL for the provider
-          example: https://costa.dayforcehcm.com/
+          example: https://payroll.example.com/reset
         logo_url:
           type: string
           format: uri
@@ -2559,10 +2339,6 @@ components:
           type: boolean
           description: Whether the provider uses OAuth2 for authentication
           example: false
-        is_scraper:
-          type: boolean
-          description: Whether the applicant signs in with the username and password they use for this provider
-          example: true
         max_login_attempts:
           type: integer
           description: Maximum number of login attempts allowed
@@ -2647,76 +2423,13 @@ components:
           type: string
           format: uri
           description: URL to the employer's logo
-          example: https://d3hi2i04139ueq.cloudfront.net/logos/teal_0d28113814a9.png
+          example: https://www.example.com/logo.png
         providers:
           type: array
           description: List of provider IDs associated with this employer
           items:
             type: string
           example: ["shape"]
-    ApiKey:
-      type: object
-      required: [id, name, created_at]
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: Unique identifier for the API key
-          example: "550e8400-e29b-41d4-a716-446655440000"
-        name:
-          type: string
-          description: Human-readable name for the API key
-          example: "Backend service key"
-        secret:
-          type: string
-          nullable: true
-          description: The API key secret. Only returned when creating a key, null for list operations.
-          example: null
-        created_at:
-          type: string
-          format: date-time
-          description: When the API key was created
-          example: "2019-05-17T00:00:00.000Z"
-        expires_at:
-          type: string
-          format: date-time
-          description: When the API key stops working
-          example: "2020-05-17T00:00:00.000Z"
-    ApiKeyWithSecret:
-      type: object
-      required: [id, name, secret, created_at]
-      properties:
-        id:
-          type: string
-          format: uuid
-          description: Unique identifier for the API key
-          example: "550e8400-e29b-41d4-a716-446655440000"
-        name:
-          type: string
-          description: Human-readable name for the API key
-          example: "Backend service key"
-        secret:
-          type: string
-          description: The API key secret. Only shown once at creation time.
-          example: "a1b2c3d4e5f6g7h8i9j0"
-        created_at:
-          type: string
-          format: date-time
-          description: When the API key was created
-          example: "2019-05-17T00:00:00.000Z"
-        expires_at:
-          type: string
-          format: date-time
-          description: When the API key stops working
-          example: "2020-05-17T00:00:00.000Z"
-    ApiKeyCreateRequest:
-      type: object
-      required: [name]
-      properties:
-        name:
-          type: string
-          description: Human-readable name for the API key
-          example: "Backend service key"
     Date:
       type: string
       format: date-time
@@ -2800,7 +2513,7 @@ components:
           example: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         ip_address:
           type: string
-          description: Optional IP address of the user. If not provided, captured from request headers. Use when recording authorisation via server-to-server calls.
+          description: "The applicant's IP address. Send it if you call Teal from your server."
           example: "192.168.1.1"
         fingerprint:
           type: string
@@ -2823,7 +2536,7 @@ components:
               example: "<the wording they saw>"
             ip_address:
               type: string
-              description: IP address of the user at time of acceptance (captured from request headers or provided in request)
+              description: "The applicant's IP address when they agreed"
               example: "192.168.1.1"
             is_valid:
               type: boolean
@@ -2846,7 +2559,7 @@ components:
         - "$ref": "#/components/schemas/AuthorisationAcceptance"
     TrustScore:
       type: string
-      description: The document trust score assessment. Trust score will be present if the payroll data is coming from a payslip source
+      description: The document's trust score. High is good. Pay that didn't come from a document doesn't have one.
       enum: [Low, Medium, High]
       example: High
     PaginationWithOrderedBy:
@@ -2899,16 +2612,16 @@ components:
           type: string
           example: Smith
         ni_number:
-          description: National Insurance number of the user. Used for direct connections.
+          description: "The user's National Insurance number. Optional, but it makes a match more likely."
           type: string
           example: "QQ123456C"
         date_of_birth:
-          description: Date of birth of the user. Used for direct connections.
+          description: "The user's date of birth."
           type: string
           format: date-time
           example: "1991-08-14T00:00:00.000Z"
         post_codes:
-          description: One or more post codes of the user over the period of the check. Used for direct connections where we need to verify payroll data matches the user given current and past post codes.
+          description: "Every postcode where the user has lived during the period you're checking. Send at least one."
           type: array
           items:
             type: string
@@ -3026,7 +2739,7 @@ components:
         token:
           type: string
           description: The user's token, for calls you make on their behalf. Send it as `Authorization` with `Bearer` in front. It lasts seven days.
-          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiOTVhMGU3MGItZmUwMi00ZjQ3LWFlZjktMmVmZmYyNzlkZjcxIiwiaWF0IjoxNTE2MjM5MDIyfQ.4S5J
+          example: <token>
         webapp_link:
           type: string
           description: The user's link to the hosted webapp. Send it exactly as it is. It lasts seven days, and works in the browser where the applicant starts. Opening it doesn't use it up.
@@ -3548,7 +3261,7 @@ components:
         bank_account_id:
           type: string
           format: uuid
-          description: Stable identifier derived from sort code and account number. Null when either value is missing.
+          description: "Stays the same for the same bank account. Null when Teal can't tell which account it is. Treat it as personal data."
           nullable: true
           example: f2d985e8-e77d-334f-bd3e-bee1a4057e8b
         account_information:
@@ -3569,7 +3282,7 @@ components:
         bank_statement_probability:
           type: number
           format: float
-          description: Confidence score (0-1) that the document is a genuine bank statement
+          description: "How sure Teal is that this is a bank statement, from 0 to 1. It isn't a trust score, and doesn't mean the statement is genuine."
           nullable: true
           example: 0.95
     BankStatementAccountInformation:
@@ -3726,7 +3439,7 @@ components:
       properties:
         path:
           type: string
-          description: Storage path returned by the presign endpoint. Must start with `{client_name}/{user_id}/`.
+          description: "The `path` you got with the upload address. Send it exactly as you received it."
           example: client/acct123/users/user456/p45.pdf
         external_document_id:
           type: string
@@ -3973,7 +3686,7 @@ components:
           description: A randomly generated 32-byte key, encoded in Base64, used to encrypt messages.
             This key is necessary for encryption but is not retrievable after being set.
           writeOnly: true
-          example: St/73LZ1xHkwX5TanL7V+YAVczn4acozPf3cFySKQXI=
+          example: <your-key>
         config:
           type: object
           description: Configuration properties of the webhook
@@ -3996,46 +3709,6 @@ components:
           properties:
             created_at:
               "$ref": "#/components/schemas/Date"
-    Member:
-      type: object
-      required: [email, role, status, mfa_status]
-      properties:
-        email:
-          type: string
-          format: email
-          example: john.smith@goteal.co
-        role:
-          type: string
-          description: The Role of the Member
-          items:
-            type: string
-          example: "Owner"
-        name:
-          type: string
-          description: Names of the Member
-          example: John Smith
-        status:
-          type: string
-          description: the status of the Member
-          enum:
-            [
-              "unconfirmed",
-              "confirmed",
-              "archived",
-              "compromised",
-              "unknown",
-              "reset_required",
-              "force_change_password",
-              "external_provider",
-            ]
-          readOnly: true
-          example: "unconfirmed"
-        mfa_status:
-          type: string
-          description: the status of the Member
-          enum: ["sms", "email", "disabled"]
-          readOnly: true
-          example: "sms"
     InviteMemberRequest:
       type: object
       required: [email, role]
@@ -4099,65 +3772,6 @@ components:
           type: string
           description: Include this if you contact support.
           example: 4bf92f3577b34da6a3ce929d0e0e4736
-    MemberSignInRequest:
-      type: object
-      required:
-        - username
-        - password
-      properties:
-        username:
-          type: string
-          description: The username of the member
-          example: john.doe@example.com
-        password:
-          type: string
-          description: The password of the member
-          format: password
-          example: mySecurePassword123
-    MemberSignInResponse:
-      type: object
-      required:
-        - jwt
-        - member
-      properties:
-        jwt:
-          type: string
-          description: JSON Web Token for authentication
-          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
-        member:
-          $ref: '#/components/schemas/MemberResponse'
-    MemberResponse:
-      type: object
-      required:
-        - id
-        - email
-        - mfa_status
-      properties:
-        id:
-          type: string
-          description: Unique identifier for the member
-          example: "123e4567-e89b-12d3-a456-426614174000"
-        email:
-          type: string
-          format: email
-          description: Email address of the member
-          example: "john.doe@example.com"
-        role:
-          type: string
-          description: Role of the member
-          example: "Admin"
-        name:
-          type: string
-          description: Name of the member
-          example: "John Doe"
-        status:
-          type: string
-          description: Status of the member
-          example: "active"
-        mfa_status:
-          type: string
-          description: Multi-factor authentication status of the member
-          example: "sms"
     PayrollSubmission:
       type: object
       description: >-
@@ -4262,7 +3876,7 @@ components:
         phone:
           type: string
           description: The phone number of the user
-          example: +447123456789
+          example: "+447700900123"
         NI_number:
           type: string
           description: The national insurance number of the user
@@ -4344,9 +3958,7 @@ components:
         employer_sector:
           $ref: "#/components/schemas/EmployerSector"
           nullable: true
-          description: >
-            The employer's SIC 2007 section, from Companies House when a name or postcode matches.
-            Null when there is no match, SIC is none supplied, or the only codes are dormant or non-trading.
+          description: "The employer's industry (SIC 2007 section), when Teal knows it. It doesn't confirm that the applicant works there."
     EmployerSector:
       type: object
       properties:
@@ -4381,9 +3993,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/SicCode"
-          description: >
-            The company's SIC codes in Companies House order, each with its description.
-            Empty when the sector was classified from the employer name rather than matched to a company.
+          description: "The industry codes, each with its description. Can be empty."
           example:
             - code: "62020"
               description: Information technology consultancy activities
@@ -4395,6 +4005,7 @@ components:
             - low
             - medium
             - high
+          description: How sure Teal is about the industry
           example: high
     SicCode:
       type: object
@@ -5160,9 +4771,7 @@ components:
         debts:
           type: array
           nullable: true
-          description:
-            Tax debts HMRC is collecting through the taxpayer's tax code in this tax year.
-            Only returned for the `non_mtd` flow. Omitted when there are none.
+          description: "Tax debts HMRC is collecting through the taxpayer's tax code in this tax year, when HMRC gives them. If it's missing, that doesn't mean there are none."
           items:
             "$ref": "#/components/schemas/DescribedAmount"
         allowances:
@@ -5348,8 +4957,7 @@ components:
                 example: hmrc
             multiple_sources_compared:
               type: boolean
-              description: True when a finding compares values from two sources or
-                documents. Agreeing with the lender's input alone does not count, so this
+              description: True when a finding compares values from two sources or documents. Agreeing with the lender's input alone does not count, so this
                 is false when the user has only one source
             findings:
               type: array
@@ -5360,7 +4968,7 @@ components:
         document_trust:
           type: object
           required: [documents]
-          description: Each document's trust score. Document trust never changes a finding.
+          description: "Each document's trust score. Look at it as well as the findings."
           properties:
             documents:
               type: array
@@ -5381,9 +4989,7 @@ components:
                     nullable: true
                     enum: [Low, Medium, High, null]
                     example: High
-                    description: The document trust score assessment. Null when the
-                      document has no trust score, for example when there were too
-                      few documents to judge
+                    description: The document's trust score. Null when it doesn't have one, so have someone look at it.
     TrustFinding:
       type: object
       required: [category, fact, outcome, values]
@@ -5394,14 +5000,11 @@ components:
         fact:
           type: string
           example: ni_number
-          description: The fact compared, for example `ni_number`, `date_of_birth`
-            or `post_code`. A `post_code` from a source is compared with the lender's
-            postcodes only, not with other sources.
+          description: The fact compared, for example `ni_number`.
         outcome:
           type: string
           enum: [corroborated, contradicted, not_comparable]
-          description: A fact with too little data is `not_comparable`, never a pass.
-            When two values disagree the finding is `contradicted` and neither is picked.
+          description: "`corroborated` means the values agree, and `contradicted` means they don't. `not_comparable` isn't a pass."
         values:
           type: array
           description: The values compared and where each came from
@@ -5430,10 +5033,6 @@ components:
       type: apiKey
       in: header
       name: X-API-KEY
-    MemberBearerAuth:
-      type: http
-      scheme: bearer
-      description: For Teal Console members. To call the API from your own system, use your API key instead.
     BearerAuth:
       type: http
       scheme: bearer

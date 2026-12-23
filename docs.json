@@ -248,6 +248,14 @@
   },
   "redirects": [
     {
+      "source": "/api-reference/members/:slug*",
+      "destination": "/teal-console"
+    },
+    {
+      "source": "/api-reference/api-keys/:slug*",
+      "destination": "/teal-console"
+    },
+    {
       "source": "/journeys/gallery",
       "destination": "/journeys/overview"
     },

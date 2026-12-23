@@ -8,18 +8,22 @@ no notes, environment names or commands. The tests check it.
 Usage:
   python3 scripts/personas/refresh.py --product <product checkout> [--ref origin/main]
 
-A new persona also needs a plain description in snippets/personas/index.jsx. Needs Python 3.10+ and PyYAML.
+A new persona is left out until someone gives it a plain description in snippets/personas/index.jsx. Before you add
+one, check that its name and description don't show how Teal decides a match or a result. Needs Python 3.10+ and PyYAML.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-DATA = Path(__file__).resolve().parents[2] / "snippets" / "personas" / "data.jsx"
+PERSONAS = Path(__file__).resolve().parents[2] / "snippets" / "personas"
+DATA = PERSONAS / "data.jsx"
+LABELS = set(re.findall(r'^    "([a-z0-9-]+)": "', (PERSONAS / "index.jsx").read_text(), re.M))
 
 SOURCES = {"Direct Connection", "Payroll sign-in", "OAuth", "Employer search", "HMRC", "Failures"}
 INPUTS = ["Employer", "Name", "Date of birth", "NI number", "Postcode", "Payroll provider", "Sign-in username",
@@ -38,7 +42,8 @@ def persona_index(entries: list[dict]) -> dict:
         inputs = [[k, public_name(str(v))] for k, v in e["inputs"] if k in INPUTS]
         name = next((v for k, v in inputs if k == "Name"), "")
         # No inputs: a test file, not someone the reader can enter.
-        if inputs and e["source"] in SOURCES and name.strip().lower() not in FEATURED:
+        labelled = public_name(e["id"]).split(".")[0] in LABELS
+        if inputs and labelled and e["source"] in SOURCES and name.strip().lower() not in FEATURED:
             out.append({"id": public_name(e["id"]), "source": e["source"], "inputs": inputs})
     return {"personas": out}
 

@@ -200,28 +200,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "direct-mismatched-identity",
-   "source": "Direct Connection",
-   "inputs": [
-    [
-     "Name",
-     "sarah Chen-Morgan"
-    ],
-    [
-     "Date of birth",
-     "1991-05-23"
-    ],
-    [
-     "NI number",
-     "AB654321C"
-    ],
-    [
-     "Postcode",
-     "E1 6PG"
-    ]
-   ]
-  },
-  {
    "id": "direct-monthly-covered",
    "source": "Direct Connection",
    "inputs": [
@@ -240,28 +218,6 @@ export const PERSONA_DATA = {
     [
      "Postcode",
      "E1 6PG"
-    ]
-   ]
-  },
-  {
-   "id": "direct-ni-only-match",
-   "source": "Direct Connection",
-   "inputs": [
-    [
-     "Name",
-     "Noor Haddad"
-    ],
-    [
-     "Date of birth",
-     "1992-07-19"
-    ],
-    [
-     "NI number",
-     "QQ100004A"
-    ],
-    [
-     "Postcode",
-     "LS6 2QT"
     ]
    ]
   },
@@ -474,32 +430,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "hmrc-employed-authorised",
-   "source": "HMRC",
-   "inputs": [
-    [
-     "Name",
-     "Hmrc Persona01"
-    ],
-    [
-     "Date of birth",
-     "1990-01-01"
-    ],
-    [
-     "NI number",
-     "QQ000001A"
-    ],
-    [
-     "Postcode",
-     "ZZ99 9ZZ"
-    ],
-    [
-     "HMRC flow",
-     "non_mtd"
-    ]
-   ]
-  },
-  {
    "id": "hmrc-employed-failed",
    "source": "Failures",
    "inputs": [
@@ -656,32 +586,6 @@ export const PERSONA_DATA = {
    ]
   },
   {
-   "id": "hmrc-self-employed-authorised",
-   "source": "HMRC",
-   "inputs": [
-    [
-     "Name",
-     "Hmrc Persona02"
-    ],
-    [
-     "Date of birth",
-     "1990-01-01"
-    ],
-    [
-     "NI number",
-     "QQ000002A"
-    ],
-    [
-     "Postcode",
-     "ZZ99 9ZZ"
-    ],
-    [
-     "HMRC flow",
-     "mtd"
-    ]
-   ]
-  },
-  {
    "id": "hmrc-self-employed-denied",
    "source": "Failures",
    "inputs": [
@@ -818,28 +722,6 @@ export const PERSONA_DATA = {
     [
      "Sign-in username",
      "oauth-provider-error"
-    ]
-   ]
-  },
-  {
-   "id": "sage-bei-only-employment",
-   "source": "Direct Connection",
-   "inputs": [
-    [
-     "Name",
-     "Zara Ali"
-    ],
-    [
-     "Date of birth",
-     "1997-06-15"
-    ],
-    [
-     "NI number",
-     "QQ100023A"
-    ],
-    [
-     "Postcode",
-     "BD1 1HY"
     ]
    ]
   },

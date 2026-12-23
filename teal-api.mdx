@@ -17,27 +17,53 @@ It works alongside the other two. You can let the [hosted webapp](/hosted-webapp
 
 ## How it fits together
 
-Your system only talks to Teal. Teal talks to the payroll providers and HMRC, so you don't connect to any of them yourself. This is a check with the hosted webapp:
+Your system only talks to Teal. Teal talks to the payroll providers and HMRC, so you don't connect to any of them yourself. This is a check with the hosted webapp, with your part in green:
 
-```mermaid
-sequenceDiagram
-  participant You as Your system
-  participant App as Applicant
-  participant Teal
-  participant Src as Payroll or HMRC
-  You->>Teal: Add the applicant
-  Teal-->>You: Their link
-  You->>App: Send the link
-  App->>Teal: Authorise the check
-  Teal->>Src: Look for a direct match
-  opt No match, or missing months
-    App->>Teal: Use another product
-    Teal->>Src: Retrieve the details
-  end
-  App->>Teal: Confirm and share
-  Teal-->>You: Webhook: they've finished
-  You->>Teal: Read the result
-```
+<div className="not-prose" style={{ margin: "20px 0" }}>
+  <div style={{ background: "rgba(13,147,115,0.10)", border: "1px solid rgba(13,147,115,0.45)", borderRadius: "12px", padding: "14px 18px" }}>
+    <div style={{ fontWeight: 600, fontSize: "14px" }}>Your system starts the check</div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>1. Add the applicant</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/users/create"><code>POST /users</code></a></div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>2. Create their link, and send it to them</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/users/tokens"><code>POST /user-tokens</code></a></div>
+    </div>
+  </div>
+  <div aria-hidden="true" style={{ textAlign: "center", opacity: 0.5, margin: "4px 0" }}>↓</div>
+  <div style={{ background: "rgba(128,128,128,0.07)", border: "1px solid rgba(128,128,128,0.28)", borderRadius: "12px", padding: "14px 18px" }}>
+    <div style={{ fontWeight: 600, fontSize: "14px" }}>The applicant and Teal, in the hosted webapp</div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>3. The applicant authorises the check</div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>4. Teal looks for a direct match with payroll providers</div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>5. If there's no match, or months are missing, the applicant uses another product: their payroll sign-in, documents or HMRC</div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>6. The applicant confirms and shares</div>
+    </div>
+  </div>
+  <div aria-hidden="true" style={{ textAlign: "center", opacity: 0.5, margin: "4px 0" }}>↓</div>
+  <div style={{ background: "rgba(13,147,115,0.10)", border: "1px solid rgba(13,147,115,0.45)", borderRadius: "12px", padding: "14px 18px" }}>
+    <div style={{ fontWeight: 600, fontSize: "14px" }}>Your system gets the result</div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>7. Teal tells you they've finished, with a webhook</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/webhooks"><code>user-journey-confirmed</code></a></div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>8. Read their pay and employment</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/payroll/get"><code>GET /payroll/&#123;user_id&#125;</code></a></div>
+    </div>
+    <div className="flex flex-col sm:flex-row sm:justify-between" style={{ gap: "2px 16px", marginTop: "10px", fontSize: "14px", lineHeight: "22px" }}>
+      <div>9. If they used HMRC, read that too</div>
+      <div style={{ fontSize: "12px", whiteSpace: "nowrap" }}><a href="/api-reference/gov-connect/get"><code>GET /gov-connect/&#123;user_id&#125;</code></a></div>
+    </div>
+  </div>
+</div>
 
 With your own screens, your system does the applicant's part and sends it to the API.
 

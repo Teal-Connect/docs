@@ -420,7 +420,6 @@ const encryptionKey = crypto.randomBytes(32);
 // Encode the key as Base64 for use with the API
 const encryptionKeyBase64 = encryptionKey.toString('base64');
 console.log('Encryption Key:', encryptionKeyBase64);
-// Example output: St/73LZ1xHkwX5TanL7V+YAVczn4acozPf3cFySKQXI=
 ```
 
 ```python Python
@@ -433,7 +432,6 @@ encryption_key = os.urandom(32)
 # Encode the key as Base64 for use with the API
 encryption_key_base64 = base64.b64encode(encryption_key).decode('utf-8')
 print(f"Encryption Key: {encryption_key_base64}")
-# Example output: St/73LZ1xHkwX5TanL7V+YAVczn4acozPf3cFySKQXI=
 ```
 
 ```java Java
@@ -450,7 +448,6 @@ public class GenerateEncryptionKey {
         // Encode the key as Base64 for use with the API
         String encryptionKeyBase64 = Base64.getEncoder().encodeToString(key);
         System.out.println("Encryption Key: " + encryptionKeyBase64);
-        // Example output: St/73LZ1xHkwX5TanL7V+YAVczn4acozPf3cFySKQXI=
     }
 }
 ```
@@ -467,7 +464,6 @@ secureRandom.nextBytes(key)
 // Encode the key as Base64 for use with the API
 val encryptionKeyBase64 = Base64.getEncoder().encodeToString(key)
 println("Encryption Key: $encryptionKeyBase64")
-// Example output: St/73LZ1xHkwX5TanL7V+YAVczn4acozPf3cFySKQXI=
 ```
 
 </CodeGroup>

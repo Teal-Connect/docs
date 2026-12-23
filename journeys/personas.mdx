@@ -16,7 +16,7 @@ These six cover most of what you'll want to see. Their pay is dated from today, 
 |---|---|---|
 | **Hannah Price** | Two jobs: monthly pay from Lumio Technologies, weekly pay from Tesco | [Automatic match](/journeys/automatic-match) |
 | **Daniel Moore** | Left his NHS job, now works at Riverside Care Group | Direct Connections finds the old job, and User Connections finds the new one |
-| **Priya Shah** | Two jobs, but three months of pay are missing from one | Adding the missing pay through the API, by payroll sign-in or payslips. Her other job covers those months, so the hosted webapp doesn't ask for them |
+| **Priya Shah** | Two jobs, but three months of pay are missing from one | Adding the missing pay with the API, by payroll sign-in or payslips. Use the API for this one, not the hosted webapp |
 | **Sara Chen-Morgan** | Employed, but not found by Direct Connections | [Payroll sign-in](/journeys/payroll-sign-in), [Payslips as a backup](/journeys/payslips-as-a-backup) and [Payslips only](/journeys/payslips-only) |
 | **Grace Okafor** | Three jobs, all missing the last two months | [Completing missing months](/journeys/completing-missing-months) |
 | **Nadia Holt** | Self-employed or employed, depending on the NI number | [Self-employed income](/journeys/self-employed-income), or HMRC for someone employed |
@@ -55,6 +55,6 @@ The journeys link to the payslips you need for Sara and Grace. Hannah, Daniel an
 
 Use these when you need something specific, such as a wrong password or a job that has ended. Search, or open a product to see its personas.
 
-<PersonaIndex data={PERSONA_DATA} exclude={["direct-mismatched-identity", "direct-gap-recent", "hmrc-employed-authorised", "hmrc-self-employed-authorised"]} />
+<PersonaIndex data={PERSONA_DATA} exclude={["direct-gap-recent"]} />
 
 To follow one from start to finish, use the [example journeys](/journeys/overview).

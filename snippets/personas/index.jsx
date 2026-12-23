@@ -19,7 +19,6 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
     "direct-leaver": "Left their job recently",
     "direct-low-income": "Low pay",
     "direct-monthly-covered": "Monthly pay, no gaps",
-    "direct-ni-only-match": "Found by NI number, with a different postcode on record",
     "direct-non-gbp": "Paid in another currency",
     "direct-short-tenure": "Started their job recently",
     "direct-stale": "Job found, but no recent pay",
@@ -29,7 +28,6 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
     "direct-upstream-error": "The payroll provider is down",
     "direct-weekly-covered": "Weekly pay, no gaps",
     "direct-zero-net": "Take-home pay of zero",
-    "sage-bei-only-employment": "Two jobs, one with no payslips",
     "employer-not-listed": "Employer isn't listed",
     "hmrc-employed-failed": "Employed: HMRC authorisation fails",
     "hmrc-employed-no-record": "Employed: HMRC has no record",
@@ -68,7 +66,7 @@ export const PersonaIndex = ({ data, exclude = [] }) => {
   };
   const SHOWN = ["Employer", "Name", "Date of birth", "NI number", "Postcode", "Payroll provider", "Sign-in username", "MFA code", "HMRC flow"];
   const productOf = (id) =>
-    /^(direct|sage)-/.test(id) ? "Direct Connections" : /^hmrc-/.test(id) ? "Gov Connect" : "User Connections";
+    /^direct-/.test(id) ? "Direct Connections" : /^hmrc-/.test(id) ? "Gov Connect" : "User Connections";
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState("");
   const rows = {};
