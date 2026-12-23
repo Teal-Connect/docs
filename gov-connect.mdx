@@ -37,7 +37,7 @@ If User Connections is on too, applicants start from the employer search instead
 | **Availability** | You can turn it on for all applicants, or for one applicant when you create them. |
 | **Fallback products** | Turn on another product for applicants who can't sign in to HMRC. |
 
-### Enable it
+### Turn it on
 
 In the Console, open **Integration**, then **Configuration**. Tick **HMRC** and click **Publish changes**. It's off until you do this.
 
@@ -115,7 +115,7 @@ To request the latest figures, use [`POST /gov-connect/entries/connections`](/ap
 | `hmrc_enabled` | Turns Gov Connect on or off, for all new applicants or for one |
 | `extra_login_params.flow` | `non_mtd` for employed, `mtd` for self-employed |
 
-After signing in, an employed applicant sees a page that tells them to go back. A self-employed applicant returns to your `client_callback_url`, with `user_id`, `account_id` and `provider` added, plus `error` if the sign-in failed.
+After signing in, an employed applicant sees a page that tells them to go back. A self-employed applicant returns to your `client_callback_url`, with `user_id`, `account_id` and `provider` added, plus `error` if they cancel or the connection fails.
 
   </Accordion>
 </AccordionGroup>

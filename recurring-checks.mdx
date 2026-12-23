@@ -11,7 +11,7 @@ Use them when you need to know about changes after your first decision, such as 
 
 1. **You turn on recurring checks** and choose how often.
 2. **The applicant gives a recurring authorisation.** The hosted webapp requests the correct type.
-3. **The first check finds their income.** Later checks use the account it connected.
+3. **The first check finds their income.** Recurring checks need at least one connected account.
 4. **Teal checks on schedule.** It only retrieves income that's newer than what you already have.
 5. **You get new results.** Teal sends the usual [webhook](/api-reference/webhooks), and the new income appears with the rest.
 
@@ -23,7 +23,7 @@ Use them when you need to know about changes after your first decision, such as 
 | **Duration** | One year from when you create the applicant, unless you set a different duration. |
 | **Availability** | Turn it on in your settings for all new applicants, or for one applicant when you create them. |
 
-### Enable it
+### Turn it on
 
 In the Console, open **Integration**, then **Configuration**. Under **Check again**, choose **Every week** or **Every month**, then click **Publish changes**. If you create applicants with the API, you also need to [send the frequency](#api-settings) for each one. You don't need to contact Teal.
 

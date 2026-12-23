@@ -111,7 +111,7 @@ The applicant sees "Something went wrong. We couldn't load the next step." **Try
   </Accordion>
   <Accordion title="A webhook didn't arrive">
 
-Teal sends each webhook once and doesn't try again. If you're expecting income and haven't received a webhook, read the result with [`GET /payroll/{user_id}`](/api-reference/payroll/get) or [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get).
+Teal sends each webhook once and doesn't retry. If you're expecting income and haven't received a webhook, read the result with [`GET /payroll/{user_id}`](/api-reference/payroll/get) or [`GET /gov-connect/{user_id}`](/api-reference/gov-connect/get).
 
 A missed `user-journey-confirmed` can't be sent again. If you send applicants back to your site, use their [return](/hosted-webapp#what-your-return-address-receives) as a second signal that they've finished.
 

@@ -111,7 +111,7 @@ Write like API documentation: professional, precise and neutral. Keep it plain t
 | "This example uses **Hannah Price**, who has two jobs." | "Meet Hannah. She has two jobs." |
 
 - **Headings and labels:** name the topic: "Key decisions", "Period", "Fallback products", "Troubleshooting". Don't use a question or a chatty phrase, such as "How far back?" or "When something goes wrong".
-- **The same section has the same heading on every page:** "How it works", "Key decisions", "Try it in the sandbox", "Further details".
+- **The same section has the same heading on every page:** "How it works", "Key decisions", "Turn it on", "Try it in the sandbox", "Further details". Journeys use "Try it from the Console".
 - **Say it exactly:** "This check didn't find a match", not "It didn't find them this time".
 - **Applicants are people:** professional doesn't mean cold. Never imply that an applicant is at fault or suspected of something.
 

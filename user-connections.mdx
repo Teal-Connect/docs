@@ -30,7 +30,7 @@ Teal retrieves the pay as soon as the sign-in and any code are accepted, so you 
 | **Fallback products** | Turn on **Payslips (Doc Scan)** too, so applicants who can't sign in can [upload payslips](/doc-scan) instead. |
 | **Period** | In the Console, set **Months of income to check** to the history you need. With the API, you set it for each applicant. |
 
-### Enable it
+### Turn it on
 
 In the Console, open **Integration**, then **Configuration**. Tick **User Connections** and click **Publish changes**. You need to be an admin, and the change applies to all new applicants.
 
@@ -131,7 +131,7 @@ Send the answer to [`PUT /accounts/{account_id}/mfa`](/api-reference/accounts/mf
 
 1. Send [`POST /accounts`](/api-reference/accounts/create) without a username or password. The status is `Pending`.
 2. Send the applicant to the `authorization_url` in the response.
-3. They return to your `client_callback_url`, with `user_id`, `account_id` and `provider` added. If the sign-in failed, `error` is added too.
+3. They return to your `client_callback_url`, with `user_id`, `account_id` and `provider` added. If the applicant cancels or the connection fails, `error` is added too.
 4. Wait for the `user-payroll-submitted` [webhook](/api-reference/webhooks). The account becomes `Authorised` shortly before the pay is ready.
 
 If the sign-in succeeds but there's no pay, no webhook is sent. Set a time limit, then offer another product.
