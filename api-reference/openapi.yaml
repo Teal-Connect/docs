@@ -2836,6 +2836,7 @@ components:
           example: true
         recurring_check_frequency:
           type: string
+          nullable: true
           description: Frequency of the recurring check for the client. Available frequencies in production are [WEEKLY, MONTHLY]. Sandbox allows HOURLY frequency in addition.
           example: WEEKLY
         recurring_check_end_date:
