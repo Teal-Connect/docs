@@ -134,6 +134,7 @@ Write like API documentation: professional, precise and neutral. Keep it plain t
 - **Console screens:** crop to the relevant panel. Highlight the control to use if there's more than one. Keep them in `images/console/`.
 - Capture at double resolution, so text stays sharp.
 - Show Northgate Loans as the lender, with test personas only.
+- **Phone header:** show only the Northgate Loans logo, centred, without the name next to it. Use `images/northgate-loans-logo.png`. Don't show initials on their own, as applicants never see that.
 - **Caption:** step number and action in bold, then one line on why it matters.
 
 > **2. Find your employer**
